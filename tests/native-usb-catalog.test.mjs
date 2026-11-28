@@ -6,6 +6,9 @@ import {nativePilotProfile} from '../scripts/native-pilot-config.mjs';
 import {createUsbCatalogService} from '../scripts/native-usb-catalog-service.mjs';
 import {usbCatalogHeader,usbCatalogPath} from '../scripts/native-usb-catalog-address.mjs';
 import {parseDealReply} from '../src/deal-contract.mjs';
+import {catalog,search} from '../src/deals.mjs';
+import {pilotSourceDomains} from '../src/sources.mjs';
+import {english} from '../src/messages.en.mjs';
 
 test('USB catalog is separate from the protected pilot and automated fixtures',()=>{
   const usb={UDI_NATIVE_USB_CATALOG:'1'};
@@ -15,6 +18,16 @@ test('USB catalog is separate from the protected pilot and automated fixtures',(
   assert.doesNotMatch(profile.meta,/udi-native-(pilot|fixture)/);
   for(const variant of ['UDI_NATIVE_PILOT','UDI_NATIVE_FIXTURE']) {
     assert.throws(()=>nativePilotProfile({...usb,[variant]:'1'}));
+  }
+});
+
+test('each suggested USB catalogue variant has an exact match in German and English',()=>{
+  const choices=catalog.filter(item=>item.sources.some(source=>pilotSourceDomains.includes(source.sourceId)));
+  assert(choices.length>0);
+  for(const item of choices) {
+    for(const variant of [item.variant,english[item.variant]]) {
+      assert.deepEqual(search(item.name+' '+variant).map(product=>product.mpn),[item.mpn]);
+    }
   }
 });
 

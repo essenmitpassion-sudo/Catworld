@@ -14,6 +14,7 @@ import { setupInstall } from './install.mjs';
 import { setupSharing, readSharedSearch } from './share.mjs';
 import {runtimePlatform,discoverOffers,loadObservations} from './runtime.mjs';
 import {searchContext} from './markets.mjs';
+import {pilotSourceDomains} from './sources.mjs';
 import { m,t,setText,uiError,initializeLanguage,setLanguage,formatMoney,formatDate } from './i18n.mjs';
 
 const get = id => document.getElementById(id);
@@ -98,7 +99,7 @@ if(compactLayout) {
   }
   if(pilotConfigured&&!pilotSession)setText(get('native-runtime-status'),m(pilotSystemMessage));
   if(usbCatalogMode) {
-    setText(get('native-runtime-status'),m('Schweizer Händlerangebote · per USB'));
+    setText(get('native-runtime-status'),m('Schweizer SSD-Katalog · per USB'));
     const field=get('search-query');
     field.dataset.i18nPlaceholder='Samsung 990 PRO 2 TB';
     field.placeholder=t('Samsung 990 PRO 2 TB');
@@ -460,12 +461,29 @@ function renderWebResults(result, query) {
     return;
   }
   if(result.kind==='outside-catalog') {
-    const note=message(m('Für diese Suche fehlt eine prüfbare Quelle'),
-      m(usbCatalogMode?'Der Schweizer Katalog deckt diesen Suchwunsch noch nicht ab.':'Der Pilot kann nur bestimmte Angebote prüfen. Dein Suchkontingent bleibt unverändert.'));
+    const note=usbCatalogMode
+      ? message(m('Dieses Produkt ist noch nicht im SSD-Katalog'))
+      : message(m('Für diese Suche fehlt eine prüfbare Quelle'),m('Der Pilot kann nur bestimmte Angebote prüfen. Dein Suchkontingent bleibt unverändert.'));
     const edit=element('button',m('Suchwunsch bearbeiten'),'text-button');
     edit.type='button';
     edit.addEventListener('click',()=>get('search-query').focus());
     note.append(edit);
+    if(usbCatalogMode) {
+      const choices=element('div',null,'actions');
+      for(const product of catalog.filter(item=>item.sources.some(source=>pilotSourceDomains.includes(source.sourceId)))) {
+        const name=m('{name} · {variant}',()=>({name:product.name,variant:t(product.variant)}));
+        const button=element('button',name,'button');
+        button.type='button';
+        button.addEventListener('click',()=>{
+          const field=get('search-query');
+          field.value=product.name+' '+t(product.variant);
+          refreshIntent();
+          field.focus();
+        });
+        choices.append(button);
+      }
+      note.append(choices);
+    }
     target.replaceChildren(note);
     return;
   }

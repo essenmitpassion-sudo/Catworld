@@ -1,4 +1,5 @@
 // Shared identity policy only; listing a source is not permission to fetch it.
+export const pilotSourceDomains=Object.freeze(['dq-solutions.ch','shop.mixel.ch']);
 const swissSources = [
   { domain:'digitec.ch',name:'Digitec',path:/^\/de\/s1\/product\/[\w-]+-\d+$/ },
   { domain:'interdiscount.ch',name:'Interdiscount',path:/^\/de\/product\/[\w-]+-\d+$/ },
