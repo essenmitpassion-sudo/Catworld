@@ -1,33 +1,13 @@
 # UDI selbst testen · 28.11.2026
 
-## Auf diesem Windows-Rechner
+## Android mit echten Händlerangeboten per USB
 
-1. Das Windows-x64-ZIP vollständig entpacken und im entpackten Ordner **UDI testen.cmd** öffnen. Die Laufzeit ist im Paket. Lass das Startfenster geöffnet. Falls der Standardbrowser sich nicht öffnet, kopiere die angezeigte Adresse in den Browser.
-2. Tippe bei «Suche» den Beispielwunsch **Samsung 990 PRO 2 TB** ein oder wähle das Beispiel. Drücke auf «Angebote suchen».
-3. Melde dich im Test mit **plus@udi.test** und dem Code **123456** an. Der bisherige Suchwunsch bleibt stehen. Drücke erneut auf «Angebote suchen».
-4. Du siehst **CHF 99.00** als Test-Artikelpreis mit offenem Versand. Öffne die Preisdetails. Speichere den Wunsch, gehe zu «Gespeichert» und lade die App im Browser neu. Der gespeicherte Testwunsch erscheint wieder, solange das Startfenster läuft.
-5. Gehe zurück zur Suche und probiere einen der Fälle unten. Die lokale Vorschau verwendet die Tastatur. Das Diktat ist Gegenstand des nativen Gerätetests.
+1. Im Projekt `node scripts/native-usb-catalog-service.mjs` starten. Der Dienst hört nur auf dem PC unter `127.0.0.1:4188`.
+2. Auf dem verbundenen Android-Gerät USB-Debugging für diesen Rechner freigeben. Die geprüfte APK «UDI Android Händlerangebote USB.apk» über ADB installieren. Ein Update über die vorhandene Test-App ist mit identischem Signaturzertifikat und `adb -s SERIENNUMMER install -r PFAD_ZUR_APK` möglich. `adb -s SERIENNUMMER reverse --no-rebind tcp:4188 tcp:4188` verbindet die App mit dem Dienst.
+3. UDI öffnen und nach «Samsung 990 PRO 2 TB» suchen. Die Schweiz-Quellen werden bei Bedarf geprüft. Öffne den Preisbeleg und den Händlerlink. Versand und Endpreis können offen bleiben. «Arbeitsspeicher DDR5 128 GB» zeigt derzeit die Kataloglücke.
+4. Für den geschützten Anmeldeablauf gelten die separat freigegebenen HTTPS- und Authentifizierungsziele. Die simulierten Daten dienen den getrennten automatisierten Prüfungen.
 
-| Eingabe | Erwartetes Ergebnis |
-|---|---|
-| Samsung 990 PRO 2 TB confirmed | CHF 104.00 · vollständig bestätigter Betrag im Test |
-| UDI fixture unavailable | Klarer Dienstfehler, Suchwunsch bleibt erhalten |
-| UDI fixture timeout | Ladezustand mit «Suche abbrechen», danach Zeitüberschreitung |
-| UDI fixture invalid | Widersprüchlicher Preis wird zurückgewiesen |
-| Ein ungewöhnlicher Wunsch, z. B. Reparatur für eine alte Uhr | Keine passenden Testtreffer |
-
-Das Testkonto verfügt pro Start über drei abgeschlossene Suchen. Die vorgesehenen Fehler verbrauchen keine. Wenn du von vorne beginnen willst, schliesse das Startfenster und öffne die Startdatei wieder. Der Dienst läuft nur auf diesem Rechner und löscht Testkonten und gespeicherte Testwünsche beim Beenden des Prozesses. Die Preise sind simuliert. Verwende die angezeigten Testzugänge.
-
-Der optionale Windows-Quellstart im Projekt verwendet vorhandenes Node.js ab Version 24. Zum Bauen eines portablen ZIP das offizielle Windows-x64-Node-24-Archiv samt SHA-256 prüfen und entpacken. Danach node scripts/package-personal-test.mjs mit dem Pfad zum entpackten Node-Verzeichnis und dem gewünschten ZIP-Pfad aufrufen. Der Paketinhalt umfasst nur die freigegebenen App-Dateien, den isolierten Dienst und die Node-Laufzeit samt Lizenzhinweisen. [Node.js-Archiv](https://nodejs.org/en/download/archive/v24.22.3).
-
-## Android-Test-APK per USB
-
-1. Auf einem Rechner mit JDK 21, Android-SDK 36 und ADB im Projektverzeichnis UDI_NATIVE_FIXTURE auf 1 setzen. Danach npm run native:prepare und npm run native:check ausführen.
-2. Im Ordner android mit .\gradlew.bat :app:assembleDebug -PudiNativeFixture=1 bauen. Der Ausgabepfad ist android/app/build/outputs/apk/debug/app-debug.apk. Für den Gerätetest ein Android-Gerät ohne bestehende UDI-Installation verwenden, weil das Testprofil dieselbe Paket-ID hat.
-3. In einem eigenen Terminal npm run native:fixture:service starten. Das Gerät per USB verbinden, Debugging für diesen Rechner bestätigen und das gewünschte Gerät mit adb devices -l auswählen. Die APK mit adb -s SERIENNUMMER install PFAD_ZUR_APK installieren. Danach adb -s SERIENNUMMER reverse --no-rebind tcp:4175 tcp:4175 setzen. Der Testdienst bleibt auf dem Rechner an 127.0.0.1 gebunden.
-4. UDI auf dem Gerät öffnen und «Test starten» tippen. Danach «Samsung 990 PRO 2 TB» wählen und «Angebote suchen» tippen. Über «Code-Anmeldung prüfen» ist auch die manuelle Abnahme mit plus@udi.test und 123456 möglich. Beide Preiszustände, Fehler, Speichern und Sitzungswiederherstellung prüfen. Zum Schluss die selbst eingerichtete Rückleitung mit adb -s SERIENNUMMER reverse --remove tcp:4175 entfernen und den Testdienst beenden.
-
-Die ursprüngliche USB-Test-APK wurde auf einem physischen Android-17-Gerät installiert und gestartet. Das signierte Update wurde auf demselben Windows-Rechner mit isoliertem JDK 21 und Android SDK 36 gebaut. Das Update ist auf dem physischen Android-17-Gerät installiert. Der Ein-Tipp-Einstieg erreicht den lokalen Testdienst per USB. [Geräte- und Buildnachweis](evidence/2026-11-28-android-usb-feedback.md). [Android-Tools](https://developer.android.com/tools) · [ADB-Befehle](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/master/docs/user/adb.1.md).
+Zum lokalen Bauen JDK 21, Android SDK 36 und ADB verwenden. Aus dem Projekt `UDI_NATIVE_USB_CATALOG=1`, `npm run native:prepare` und `npm run native:check` ausführen. Im Ordner `android` anschliessend `.\gradlew.bat :app:assembleDebug -PudiNativeUsbCatalog=1`. Die APK liegt danach in `android/app/build/outputs/apk/debug/app-debug.apk`. [Aktueller Abnahmenachweis](evidence/2026-11-28-android-usb-feedback.md#mobile-abnahme-mit-echten-angeboten).
 
 ## Native Prüfung
 

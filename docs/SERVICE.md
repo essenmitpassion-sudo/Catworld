@@ -19,6 +19,10 @@ Setze `UDI_NATIVE_FIXTURE=1` für `npm run native:prepare` und `npm run native:c
 
 Der geschützte Pilot bleibt an seine geprüften HTTPS-Ziele und Arbeitsspeichersitzungen gebunden. Der Standardbuild entfernt beim Vorbereiten die Testdatei und das generierte Simulator-Plist. Der Testtransport kommt nur im ausdrücklich gewählten Build vor. Die WebView-CSP bleibt geschlossen. Der Testtransport verwendet fest zugeordnete Loopback-Routen, verweigert Umleitungen und nimmt bei Sucherfolg nur `dataMode:'test'` an. Android erlaubt unverschlüsselten Verkehr in diesem Debug-Profil nur für `localhost`. Der iOS-Simulator nutzt dafür ein eigenes Plist mit lokaler Netzwerkfreigabe. Testangebote öffnen keine Anbieterlinks und erzeugen keine Passport-Belege. Der Test dient dem nativen Ablauf mit kontrollierten Daten. Der Nachweis eines geschützten Live-Dienstes und die Abnahme auf physischen Geräten stehen aus.
 
+## Echte Händlerangebote für die USB-Entwicklung
+
+`node scripts/native-usb-catalog-service.mjs` stellt auf `127.0.0.1:4188` ausschliesslich den vorhandenen Schweizer Händlerabruf bereit. Das bewusst aktivierte Debug-Profil `UDI_NATIVE_USB_CATALOG=1` nutzt mit Android `-PudiNativeUsbCatalog=1` und ADB-Rückleitung den festen Anbieterpfad. Das Profil ist von Fixture und geschütztem Pilot getrennt. Es weist Cookies und Autorisierungsheader zurück, startet höchstens einen Abruf gleichzeitig und ruft nur die bereits zugelassenen festen DQ- und MIXEL-Produktseiten ab. Der gemeinsame Live-Vertrag prüft Variante, Markt, Aktualität und Kosten. [Startablauf](UDI-TESTEN.md#android-mit-echten-händlerangeboten-per-usb).
+
 ## Kontogeschützter lokaler Pilot · 25.11.2026
 
 `npm run pilot:service` startet den gemeinsamen Such- und Einstellungsdienst auf `127.0.0.1:4174`. Der Dienst verlangt folgende Betreiberkonfiguration:
@@ -48,7 +52,7 @@ Das Zugangstoken verbleibt für die erste Pilotprobe nur im Arbeitsspeicher. Ein
 
 Für einen ausdrücklich freigegebenen Testbuild setze beim Aufruf von `npm run native:prepare` zusätzlich `UDI_NATIVE_PILOT=1` und `UDI_PILOT_SEARCH_ORIGIN` auf den bestätigten HTTPS-Ursprung des getrennten UDI-Dienstes. `UDI_AUTH_ORIGIN` und `UDI_AUTH_PUBLISHABLE_KEY` entsprechen dem Testprojekt des Dienstes. `npm run native:check` mit denselben Einstellungen bestätigt für beide App-Pakete die identischen Inhalte und die zwei konkreten Netzwerkziele. Ein Standardbuild ohne diesen Schalter enthält keine Anmeldekonfiguration und sperrt Netzwerkaufrufe.
 
-Gäste können Wünsche und Kriterien vorbereiten. Der Suchknopf öffnet die Anmeldung. Einmalcode, erneute Zustellung, Abbrechen und Abmelden sind auf Deutsch und Englisch vorhanden. Nach erfolgreicher Bestätigung führt die App zur unveränderten Eingabe zurück. Die Nutzerin startet die kontingentwirksame Suche selbst. Beim Abmelden werden laufende Aufrufe, der sichtbare Entwurf und Resultate entfernt. Alte gerätelokale Wünsche bleiben ohne automatische Übernahme vom Kontopilot getrennt.
+Der erste Bildschirm bietet die Anmeldung an. Gäste können alternativ Wünsche und Kriterien vorbereiten. Einmalcode, erneute Zustellung, Abbrechen und Abmelden sind auf Deutsch und Englisch vorhanden. Nach erfolgreicher Bestätigung führt die App zur unveränderten Eingabe zurück. Die Nutzerin startet die kontingentwirksame Suche selbst. Beim Abmelden werden laufende Aufrufe, der sichtbare Entwurf und Resultate entfernt. Alte gerätelokale Wünsche bleiben ohne automatische Übernahme vom Kontopilot getrennt.
 
 ### Gespeicherte Suchen pro Konto
 

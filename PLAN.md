@@ -2,6 +2,8 @@
 
 ## Rückmeldungen vom physischen Android-Test · 28.11.2026
 
+Der nächste persönliche Abnahmeschritt verwendet das separate lokale Katalogprofil mit echten Händlerabfragen. Am neu verbundenen Android-Handy APK installieren, den kompakten Start und DE/EN prüfen, ein echtes Angebot und eine Kataloglücke aufrufen. Der geschützte E-Mail-Code-Ablauf wird nach Bereitstellung seiner getrennten Zugänge separat abgenommen. [Gates A–F](docs/evidence/2026-11-28-android-usb-feedback.md#mobile-abnahme-mit-echten-angeboten).
+
 1. Anmeldung vor die geschützte Suche setzen. Der persönliche USB-Test startet per Tipp auf «Test starten». Der Code-Ablauf bleibt für die Abnahme erreichbar. Der geschützte Live-Pilot nutzt weiterhin ein freigeschaltetes Konto.
 2. Den Einstieg knapp halten. Beim Diktat erkannte Abschnitte erhalten und direktes Weiterdiktieren anbieten. 128 GB und ausdrücklich genannte Moduleingaben im RAM-Wunsch übernehmen.
 3. Android-Update und Ein-Tipp-Anmeldung sind am physischen Gerät bestätigt. Beide nativen Profile sind für Android-Emulator und iOS-Simulator belegt. Auf dem Handy folgen eine Suche und ein längeres Diktat mit Pausen. Erst nach Freigabe des getrennten UDI-Dienstes denselben Ablauf mit echten Konten und autorisierten Live-Daten abnehmen.

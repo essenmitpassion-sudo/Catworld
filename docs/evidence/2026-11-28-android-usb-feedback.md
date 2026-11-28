@@ -24,3 +24,20 @@ Die normale Quellprüfung rief in DE und EN die bereits zugelassenen Händlersei
 | [MIXEL Shop](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209) | 10:21:58 | CHF 450.90 | Schweizer Lieferziel, Versand, Zustand und vollständiger Gesamtbetrag blieben im Beleg offen. |
 
 Beide Angebote blieben Teilbelege. Daraus folgt keine Endpreis-Empfehlung. Der PC-Lauf verwendete den bestehenden direkten Katalogweg ohne KI-Modellaufruf. Auf dem physischen Android-Handy sind Update und Ein-Tipp-Anmeldung bestätigt. Die Suche und ein längeres Diktat mit Pausen stehen für den persönlichen Gerätetest bereit. Der getrennte Testdienst und die Live-Anbindung haben eigene Abnahmen.
+
+## Mobile Abnahme mit echten Angeboten
+
+APK-Quellstand `b58ca58549b48598c1569580c54a79f328e98d53`. Das USB-Entwicklungsprofil prüft ausschliesslich den bereits zugelassenen öffentlichen Schweizer Katalog. Es hat keine Konto-Endpunkte, veröffentlicht keinen Dienst und verwendet keinen KI-Anbieter. Die App nutzt den bestehenden Live-Vertrag und lehnt Testantworten ab. Sie sendet den Suchwunsch nur an den lokalen PC. Der Händlerabruf verwendet feste zugelassene Produktseiten. Das geschützte Profil behält seine E-Mail-Code-Prüfung vor der Suche.
+
+| Gate | Aktueller Nachweis und offene Abhängigkeit |
+|---|---|
+| A · Anmeldung | Der alte Fixture-Dienst verweigert eine Codeanfrage ausserhalb seiner synthetischen Zulassungsliste mit HTTP 403. Das wurde mit einer Wegwerf-Anfrage reproduziert. Der einzelne historische Nutzerrequest wurde nicht protokolliert. Der aktuelle geschützte Dienst startet ohne Betreiberkonfiguration nicht. Es fehlen das freigegebene Auth-Projekt mit öffentlichem Projektschlüssel, der getrennte UDI-HTTPS-Suchursprung und ein bestätigtes, freigeschaltetes Konto. |
+| B · Suche | Die alte Benutzer-App nutzte den Fixture-Dienst. Dieser lieferte für «RAM 128 GB» HTTP 200 mit leerer Testliste, ohne Händlerabruf. Der neue USB-Dienst lieferte für die Samsung 990 PRO 2 TB echte Preise, Anbieterlinks und Prüfzeitpunkte. Die verpackte UI renderte beide Angebote in Chromium. Der native Abruf am physischen Gerät bleibt bis zur USB-Verbindung offen. |
+| C · Ergebnisstatus | Echter Replay mit Gesamtbudget CHF 1 ergab HTTP 200 und zwei ausgefilterte Angebote. «Arbeitsspeicher DDR5 128 GB» ergab HTTP 422. Die automatisierte Gegenprobe trennt partielle Prüfung und HTTP 503 bei Quellenausfall. DE/EN unterscheiden diese Zustände vom Ausfall der lokalen Verbindung. |
+| D · Oberfläche | Die verpackten UI-Dateien bei 320 px auf Deutsch und 390 px auf Englisch in Chromium geprüft. Kurzer USB-Hinweis, direktes Suchfeld, Preisdetails und Händlerlinks. Diktat- und RAM-Regressionen bestanden. Tatsächlicher Gerätescreen, Bildschirmtastatur und Mikrofonnutzung für diesen APK-Stand offen. |
+| E · APK | Android-Debug-APK gebaut. V2 und identisches Zertifikat zur früheren Installation bestätigt. Die APK enthält keine Fixture-Dateien oder synthetischen Zugangsdaten. Die USB-Installation brach vor dem Gerätezugriff ab, weil ADB kein Gerät meldete. Android- und iOS-Assets wurden in Standard-, Fixture- und USB-Profilen geprüft. iOS-USB wurde hier nicht kompiliert oder installiert. |
+| F · Sicherung | Der Code ist in `b58ca58` festgehalten. Der APK-Download liegt im lokalen Ausgabeordner. 201 Tests, Typprüfung, Build, normaler Chromium-Smoke und DE/EN-Gegenprobe für den isolierten Testdienst waren erfolgreich. |
+
+APK `UDI Android Händlerangebote USB.apk`, 4’216’007 Bytes, SHA-256 `A0225C3996F7CDFA7AEF46C29A8F55376A940DD3C58B71056A8D4E7A280D779D`.
+
+Der laufende lokale USB-Dienst lieferte am 28.11.2026 um 15:27:47 Schweizer Zeit für `MZ-V9P2T0BW` bei DQ Solutions CHF 439.00 und bei MIXEL Shop CHF 450.90. Versand und Endpreis blieben bei beiden offen. [DQ Solutions](https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-pro-nvme-m-2-ssd-m-2-hs2011) · [MIXEL Shop](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209).
