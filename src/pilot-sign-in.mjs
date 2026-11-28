@@ -67,7 +67,7 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
     codeForm.hidden=true;
     introduction.hidden=quick;
     if(testAccess) {
-      setText(introduction,m('Testzugang: plus@udi.test · Code 123456.'));
+      setText(introduction,m('Testzugang {email} · Code {code}',session.fixtureCredentials));
     }
     email.value='';
     code.value='';
@@ -99,8 +99,9 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
     try {
       const options={signal:request.signal};
       if(action==='test') {
-        answer=await session.requestCode('plus@udi.test',options);
-        if(answer.kind==='code-requested')answer=await session.verifyCode('123456',options);
+        const {email,code}=session.fixtureCredentials;
+        answer=await session.requestCode(email,options);
+        if(answer.kind==='code-requested')answer=await session.verifyCode(code,options);
       } else {
         answer=action==='verify'?await session.verifyCode(token,options):await session.requestCode(address,options);
       }
@@ -119,7 +120,7 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
       introduction.hidden=true;
       code.value='';
       code.focus();
-      setText(status,m(testAccess?'Testcode: 123456.':'Wenn deine E-Mail-Adresse für den Test freigeschaltet ist, erhältst du einen Code.'));
+      setText(status,testAccess?m('Testcode {code}',session.fixtureCredentials):m('Gib den Code aus deiner E-Mail ein.'));
     } else {
       setText(status,m(action==='test'?'Testdienst nicht erreichbar. Schliessen und erneut versuchen.':messages[answer.kind]??messages.unavailable));
       if(action!=='test')(codeForm.hidden?email:code).focus();

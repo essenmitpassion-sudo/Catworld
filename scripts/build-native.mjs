@@ -12,9 +12,12 @@ const profile=nativePilotProfile(process.env);
 const files=appFiles.map(([file])=>file).filter(file=>file!=='observations.json');
 const target=new URL('../native-dist/',import.meta.url);
 const transport='native-fixture-transport.mjs';
+const usbFiles=['native-usb-catalog.mjs','native-usb-catalog-address.mjs'];
+const localFiles=profile.fixture?[transport]:profile.usbCatalog?usbFiles:[];
 const fixturePlist=new URL('../ios/App/App/Info.fixture.plist',import.meta.url);
-if(profile.fixture)files.push(transport);
-else await Promise.all([rm(new URL(transport,target),{force:true}),rm(fixturePlist,{force:true})]);
+files.push(...localFiles);
+for(const file of [transport,...usbFiles])if(!localFiles.includes(file))await rm(new URL(file,target),{force:true});
+if(!profile.fixture&&!profile.usbCatalog)await rm(fixturePlist,{force:true});
 await nativeIcons();
 async function validate(directory,prefix='') {
   if((await lstat(directory)).isSymbolicLink())throw new Error('Native assets cannot contain links');
@@ -27,7 +30,7 @@ async function validate(directory,prefix='') {
 await mkdir(target,{recursive:true});await validate(target);
 await mkdir(new URL('assets/',target),{recursive:true});
 for(const file of files) {
-  const source=file===transport?new URL(transport,import.meta.url):new URL('../dist/'+file,import.meta.url);
+  const source=localFiles.includes(file)?new URL(file,import.meta.url):new URL('../dist/'+file,import.meta.url);
   await copyFile(source,new URL(file,target));
 }
 if(profile.fixture) {
@@ -36,6 +39,8 @@ if(profile.fixture) {
   const body=original.replace('return createPilotSession(profile.dataset);','return fixtureOptions && createPilotSession(fixtureOptions);');
   if(body===original)throw new Error('Fixture sign-in hook missing');
   await writeFile(signIn,`import {fixturePilotOptions} from './${transport}';\nconst fixtureOptions=await fixturePilotOptions(globalThis.Capacitor);\n`+body);
+}
+if(profile.fixture||profile.usbCatalog) {
   const plist=await readFile(new URL('../ios/App/App/Info.plist',import.meta.url),'utf8');
   const patched=plist.replace('<dict>',`<dict>
     <key>NSAppTransportSecurity</key>

@@ -145,7 +145,7 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,now
   }
   return Object.freeze({
     isSignedIn:()=>Boolean(session && now()<session.endsAt),
-    ...(fixture?.readAccount?{async getFixtureAccount() {
+    ...(fixture?.readAccount?{fixtureCredentials:fixture.credentials,async getFixtureAccount() {
       if(!session || now()>=session.endsAt)return null;
       const owner=lifetime;
       const account=await fixture.readAccount(session.token,owner.signal);

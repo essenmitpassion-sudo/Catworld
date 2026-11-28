@@ -1,8 +1,12 @@
 import {validatePilotConfig} from '../src/pilot-session.mjs';
 
 export function nativePilotProfile(env) {
-  if(env.UDI_NATIVE_FIXTURE==='1') {
-    if(env.UDI_NATIVE_PILOT==='1')throw new Error('Choose either the native fixture or the protected native pilot');
+  const fixture=env.UDI_NATIVE_FIXTURE==='1';
+  const usbCatalog=env.UDI_NATIVE_USB_CATALOG==='1';
+  const pilot=env.UDI_NATIVE_PILOT==='1';
+  if(Number(fixture)+Number(usbCatalog)+Number(pilot)>1)throw new Error('Choose only one native profile');
+  if(usbCatalog)return {connectSrc:"'none'",meta:'<meta name="udi-native-usb-catalog" content="live">',usbCatalog:true};
+  if(fixture) {
     return {connectSrc:"'none'",meta:'<meta name="udi-native-fixture" content="test">\n<meta name="udi-native-pilot" content="fixture">',fixture:true};
   }
   if(env.UDI_NATIVE_PILOT!=='1')return {connectSrc:"'none'",meta:''};

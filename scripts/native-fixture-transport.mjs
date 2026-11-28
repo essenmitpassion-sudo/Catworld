@@ -99,5 +99,6 @@ async function restoreFixtureSession(fetchImpl,prefs,now) {
   } catch {
     await saveSession(null).catch(()=>{});
   }
-  return {...fixturePilotConfig,fetchImpl,fixture:{restoredSession,saveSession,readAccount},now};
+  const credentials=Object.freeze({email:'plus@udi.test',code:'123456'});
+  return {...fixturePilotConfig,fetchImpl,fixture:{restoredSession,saveSession,readAccount,credentials},now};
 }

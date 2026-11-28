@@ -48,6 +48,8 @@ initializeLanguage();
 const platform=runtimePlatform();
 const localTestMode=localTestEnabled(document,platform);
 const compactLayout=localTestMode || platform!=='web';
+const usbCatalogMode=['android','ios'].includes(platform) && Boolean(document.querySelector('meta[name="udi-native-usb-catalog"][content="live"]'));
+const usbCatalog=usbCatalogMode?(await import('./native-usb-catalog.mjs')).usbCatalogClient(globalThis.Capacitor):null;
 const fixtureMode=localTestMode || (['android','ios'].includes(platform) && Boolean(document.querySelector('meta[name="udi-native-fixture"]')));
 if (fixtureMode) {
   const notice = element('p', m(localTestMode?'Lokale Testansicht im Browser · Nur simulierte Konten und Preise':'Testumgebung · Nur simulierte Konten und Preise'), 'surface shared-notice');
@@ -58,7 +60,7 @@ if (fixtureMode) {
   get('main').querySelector('.shell').prepend(notice);
 }
 const pilotSession=await configuredPilotSession(document,platform);
-const testAccess=fixtureMode && Boolean(pilotSession?.getFixtureAccount);
+const testAccess=fixtureMode && Boolean(pilotSession?.fixtureCredentials);
 let fixtureAccountRead=0;
 async function refreshFixtureAccount(signedIn) {
   const label = get('native-fixture-account');
@@ -90,11 +92,17 @@ if(!pilotConfigured) {
 }
 if(compactLayout) {
   configureNativeUI(document);
-  if(fixtureMode) {
+  if(fixtureMode||usbCatalogMode) {
     get('suche').querySelector('.search-intro p').hidden=true;
     document.querySelector('label[for="search-query"]').classList.add('sr-only');
   }
   if(pilotConfigured&&!pilotSession)setText(get('native-runtime-status'),m(pilotSystemMessage));
+  if(usbCatalogMode) {
+    setText(get('native-runtime-status'),m('Schweizer Händlerangebote · per USB'));
+    const field=get('search-query');
+    field.dataset.i18nPlaceholder='Samsung 990 PRO 2 TB';
+    field.placeholder=t('Samsung 990 PRO 2 TB');
+  }
 }
 let composerPrepared=false;
 function showPilotEntry(signedIn) {
@@ -453,7 +461,7 @@ function renderWebResults(result, query) {
   }
   if(result.kind==='outside-catalog') {
     const note=message(m('Für diese Suche fehlt eine prüfbare Quelle'),
-      m('Der Pilot kann nur bestimmte Angebote prüfen. Dein Suchkontingent bleibt unverändert.'));
+      m(usbCatalogMode?'Der Schweizer Katalog deckt diesen Suchwunsch noch nicht ab.':'Der Pilot kann nur bestimmte Angebote prüfen. Dein Suchkontingent bleibt unverändert.'));
     const edit=element('button',m('Suchwunsch bearbeiten'),'text-button');
     edit.type='button';
     edit.addEventListener('click',()=>get('search-query').focus());
@@ -485,7 +493,7 @@ function renderWebResults(result, query) {
       'invalid-response':m('Die Antwort konnte nicht sicher geprüft werden. Es werden keine Angebote angezeigt.'),
       timeout:m('Die Suche dauert zu lange. Versuche es erneut.'),
       offline:m('Du bist offline. Gespeicherte Suchen bleiben verfügbar.'),
-      'network-error':m('Die Verbindung zum Angebotsdienst ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.'),
+      'network-error':m(usbCatalogMode?'Der lokale Angebotsdienst ist nicht erreichbar. Prüfe die USB-Verbindung.':'Die Verbindung zum Angebotsdienst ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.'),
       cancelled:m('Die Suche wurde abgebrochen. Dein Suchtext bleibt erhalten.'),
       busy: m('Die Websuche ist gerade ausgelastet. Versuche es in einer Minute erneut.'),
       'quota-exhausted': m('Dein Suchkontingent ist aufgebraucht. Im nächsten Abrechnungszeitraum kannst du wieder suchen.'),
@@ -527,7 +535,8 @@ function renderWebResults(result, query) {
   const intro = element('div', null, 'section-heading');
   intro.append(element('p', verdict, 'offer-receipt'),
     element('span',m(count===1?'{count} Angebot':'{count} Angebote',{count}),'unit'));
-  if (result.sourceMode === 'catalog' && !result.testData) intro.append(element('p', m('Prüfung der bekannten Katalogquellen'), 'muted'));
+  if (result.sourceMode === 'catalog' && !result.testData && !usbCatalogMode) intro.append(element('p', m('Prüfung der bekannten Katalogquellen'), 'muted'));
+  if(usbCatalogMode && result.unconfirmed>0)intro.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
   const previousCard = get('results').querySelector('.surface');
   previousCard?.setAttribute('hidden', '');
   const cards = priced.map(({item,status}) => {
@@ -647,7 +656,7 @@ async function submit(query, scope) {
   outcomeDraft=input;
   const context = message(m('Dein Suchwunsch'), query);
   context.classList.add('request-context');
-  get('results').replaceChildren(...(products.length && !fixtureMode ? products.map(productCard) : [context]));
+  get('results').replaceChildren(...(products.length && !fixtureMode && !usbCatalogMode ? products.map(productCard) : [context]));
   const criteriaLabel = describeCriteria(criteria);
   if (criteriaLabel) get('results').append(element('p', criteriaLabel, 'muted'));
   get('results').append(saveSearchButton(input));
@@ -676,7 +685,7 @@ async function submit(query, scope) {
   try {
     const result = await discoverOffers(input, {
       signal: AbortSignal.any([request.signal, deadline]),
-      client:pilotSession??undefined,
+      client:pilotSession??usbCatalog??undefined,
     });
     if (!request.signal.aborted) {
       pilotSignIn?.updateButton();

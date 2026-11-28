@@ -1,0 +1,64 @@
+
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import test from 'node:test';
+import {nativePilotProfile} from '../scripts/native-pilot-config.mjs';
+import {createUsbCatalogService} from '../scripts/native-usb-catalog-service.mjs';
+import {usbCatalogHeader,usbCatalogPath} from '../scripts/native-usb-catalog-address.mjs';
+import {parseDealReply} from '../src/deal-contract.mjs';
+
+test('USB catalog is separate from the protected pilot and automated fixtures',()=>{
+  const usb={UDI_NATIVE_USB_CATALOG:'1'};
+  const profile=nativePilotProfile(usb);
+  assert.equal(profile.connectSrc,"'none'");
+  assert.match(profile.meta,/udi-native-usb-catalog/);
+  assert.doesNotMatch(profile.meta,/udi-native-(pilot|fixture)/);
+  for(const variant of ['UDI_NATIVE_PILOT','UDI_NATIVE_FIXTURE']) {
+    assert.throws(()=>nativePilotProfile({...usb,[variant]:'1'}));
+  }
+});
+
+test('USB HTTP boundary separates verified, no-match, uncovered and failed searches',async t=>{
+  let mode='available',calls=0;
+  const service=createUsbCatalogService({verify:async row=>{
+    calls++;
+    const proof={url:row.url,sourceId:row.sourceId,marketId:'CH',checkedAt:new Date().toISOString()};
+    if(mode==='unavailable' || (mode==='partial'&&row.sourceId==='shop.mixel.ch'))return {...proof,status:'unconfirmed',reason:'fetch-failed'};
+    return {...proof,status:'partial',httpStatus:200,availability:'active',mpn:row.mpn,
+      seller:'Automated test seller',condition:'Neu',currency:'CHF',price:32500};
+  }});
+  t.after(()=>new Promise((resolve,reject)=>service.close(error=>error?reject(error):resolve())));
+  service.listen(0,'127.0.0.1');
+  await once(service,'listening');
+  const url='http://127.0.0.1:'+service.address().port+usbCatalogPath;
+  const query='Samsung 990 PRO 2 TB';
+  const input={query,marketId:'CH',deliveryCountry:'CH',currency:'CHF'};
+  const requestId='0123456789abcdef0123456789abcdef';
+  const request=(overrides={},headers={})=>fetch(url,{method:'POST',headers:{
+    [usbCatalogHeader]:'1','Content-Type':'application/json',...headers,
+  },body:JSON.stringify({...input,schemaVersion:1,requestId,...overrides})});
+  assert.equal((await request({}, {Origin:'https://example.test'})).status,403);
+  assert.equal((await request({}, {[usbCatalogHeader]:'0'})).status,403);
+  assert.equal((await request({query:'https://example.test'})).status,400);
+  assert.equal((await request({query:'DDR5 RAM 128 GB'})).status,422);
+  assert.equal(calls,0,'rejected and uncovered requests do not query a source');
+  const available=await request();
+  assert.equal(available.status,200);
+  const parse=(raw,criteria=input)=>parseDealReply(raw,criteria,Date.now(),false,requestId);
+  const payload=await available.json();
+  assert.equal(payload.dataMode,'live','the separate service uses the same live contract as the pilot');
+  const result=parse(payload);
+  assert.equal(result.items.length,2);
+  assert(result.items.every(row=>row.check.total===null));
+  assert.equal(result.unconfirmed,0);
+  mode='partial';
+  const partial=parse(await (await request()).json());
+  assert.equal(partial.items.length,1);
+  assert.equal(partial.unconfirmed,1);
+  mode='available';
+  const empty=parse(await (await request({maxPrice:'1'})).json(),{...input,maxPrice:'1'});
+  assert.equal(empty.items.length,0);
+  assert.equal(empty.excluded,2,'evaluated prices are distinguished from missing source coverage');
+  mode='unavailable';
+  assert.equal((await request()).status,503);
+});

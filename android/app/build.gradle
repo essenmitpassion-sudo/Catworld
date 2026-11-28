@@ -1,9 +1,11 @@
 apply plugin: 'com.android.application'
 
 def nativeFixtureBuild = providers.gradleProperty("udiNativeFixture").orNull == "1"
+def usbCatalogBuild = providers.gradleProperty("udiNativeUsbCatalog").orNull == "1"
 def nativeFixtureAssets = file("src/main/assets/public/native-fixture-transport.mjs").isFile()
-if (nativeFixtureBuild != nativeFixtureAssets) {
-    throw new GradleException("Match fixture assets and -PudiNativeFixture=1, or prepare standard native assets.")
+def usbCatalogAssets = file("src/main/assets/public/native-usb-catalog.mjs").isFile()
+if ((nativeFixtureBuild && usbCatalogBuild) || nativeFixtureBuild != nativeFixtureAssets || usbCatalogBuild != usbCatalogAssets) {
+    throw new GradleException("Match the prepared native assets and the selected debug profile.")
 }
 
 android {
@@ -30,7 +32,7 @@ android {
     }
 }
 
-if (nativeFixtureBuild) {
+if (nativeFixtureBuild || usbCatalogBuild) {
     android.sourceSets.debug {
         manifest.srcFile 'src/nativeFixture/AndroidManifest.xml'
         res.srcDir 'src/nativeFixture/res'
