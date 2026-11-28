@@ -1,5 +1,9 @@
 # Status · 28.11.2026
 
+## Rückmeldung zur Übersicht und zum Sortiment
+
+Erster Ausbau vorbereitet. Zwei Kingston-RAM-Varianten und eine Logitech-Maus sind anhand konkreter Schweizer Detailseiten belegt. Im bisherigen App-Stand ist der Suchweg auf SSDs begrenzt. «Tägliches Update» steht im Bereich gespeicherter Suchen und wird ohne Kontoverbindung aufgerufen. Der bestehende Serverendpunkt und die getrennte Zustellung haben eigene Abnahmen. Der Suchkompass fragt bisher vor allem nach der Kapazität. [Pareto-Reihenfolge](PLAN.md#pareto-fortsetzung--übersichtliche-suche-und-tägliche-updates) · [Quellenbelege](docs/SOURCES.md#weitere-kategorien--28-november-2026).
+
 ## Mobile Abnahme · echte Händlerangebote per USB
 
 Der neue Android-Entwicklungsbuild nutzt den bestehenden Schweizer Katalog auf dem USB-PC. Der lokale Dienst lieferte am 28.11.2026 um 15:27 Schweizer Zeit zwei echte Belege für die Samsung 990 PRO 2 TB. Er unterscheidet Kataloglücke, gefilterte Treffer und Dienstfehler. DE und EN wurden mit den verpackten App-Dateien und echten Dienstantworten in Chromium geprüft. Der erste signierte Live-Build ist auf dem Android-Handy installiert. Die installierte App hat zwei echte Händlerbelege über USB erhalten. Das Folgepaket mit klarer SSD-Kataloggrenze und drei auswählbaren Varianten ist installiert. Die Geräteprüfsumme stimmt. Der Debugkanal antwortete nach dem Update nicht mehr, daher sind die Wiederherstellung des bisherigen Entwurfs und die neue Ansicht am Gerät noch nicht bestätigt. Für die geschützte Anmeldung fehlen das freigegebene Auth-Projekt, der UDI-HTTPS-Suchdienst und ein bestätigtes Konto. [Abnahme A–F](docs/evidence/2026-11-28-android-usb-feedback.md#mobile-abnahme-mit-echten-angeboten).

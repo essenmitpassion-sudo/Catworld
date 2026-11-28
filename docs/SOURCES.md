@@ -1,5 +1,19 @@
 # Quellenrealität · UDI-Pilot
 
+## Weitere Kategorien · 28. November 2026
+
+Drei öffentliche DQ-Detailseiten lieferten beim lesenden Abruf HTTP 200, strukturierte Hersteller-ID, Preis in CHF, Zustand «Neu» und Lagerstatus `InStock`. Die Abrufregeln antworteten mit HTTP 200 und zehn Sekunden Crawl-delay. Die Detailseiten wurden mit mindestens diesem Abstand aufgerufen. Die Prüfung betrifft diese konkreten Produktseiten im lokalen Entwicklungsumfang. Versand und Gesamtbetrag sind offen. [Abrufregeln](https://www.dq-solutions.ch/de/robots.txt) · [Händlerbedingungen](https://www.dq-solutions.ch/de/wissenswert/agb).
+
+| Kategorie und Variante | Hersteller-ID | Artikelpreis beim Abruf |
+|---|---|---|
+| [Kingston 16 GB DDR4 ECC RDIMM](https://www.dq-solutions.ch/de/kingston-ddr4-ecc-r-dimm-16gb-ddr4-ecc-memory-r01648) | KSM29RD8/16MEI | CHF 169.00 |
+| [Kingston 8 GB DDR3L SO-DIMM](https://www.dq-solutions.ch/de/kingston-ddr3l-so-dimm-8gb-ddr3l-sodimm-r00861) | KF318LS11IB/8 | CHF 99.00 |
+| [Logitech MX Anywhere 3S Graphit](https://www.dq-solutions.ch/de/logitech-mx-anywhere-3s-maus-elm044) | 910-006929 | CHF 74.00 |
+
+Für 128 GB DDR5 ist in dieser Quelle kein konkretes Angebot belegt. Die belegten Kingston-Module haben DDR3L bzw. DDR4 ECC. Die Kompatibilität muss zum konkreten Gerät passen. [Kingston-Datenblatt zum 16-GB-Modul](https://www.kingston.com/dataSheets/KSM29RD8_16MEI.pdf).
+
+Die öffentlich dokumentierten Digitec-/Galaxus-Integrationen beschreiben Datenlieferungen von Partnern an den Marktplatz. Ein für UDI freigegebener allgemeiner Abruf von Angeboten ist daraus nicht belegt. [Technische Integration für Händler](https://www.digitec.ch/de/page/werden-sie-haendler-12462).
+
 ## MIXEL Shop · begrenzte zweite Quelle · 27.11.2026
 
 Die fest eingetragene öffentliche [MIXEL-Produktseite](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209) belegt die konkrete 990 PRO 2 TB. MPN in der Produktansicht und GTIN im Angebot müssen übereinstimmen. Der Händler erlaubt den Abruf öffentlicher Produktseiten in [robots.txt](https://shop.mixel.ch/robots.txt). Preis, aktiver Status und Direktlink wurden gemeinsam mit DQ Solutions erneut geprüft. Der konkrete Versandpreis, der Zustand und der vollständige Endpreis bleiben offen. Das Quellenprofil schaltet weder den Checkout noch die MIXEL-API frei. [Nachweis](evidence/2026-11-27-mixel-second-source.md).

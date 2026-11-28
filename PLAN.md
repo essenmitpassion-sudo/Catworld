@@ -1,5 +1,18 @@
 # Universal Deal Intelligence
 
+## Pareto-Fortsetzung · übersichtliche Suche und tägliche Updates
+
+Massstab bleiben die [UI-Abnahme](docs/requirements/2026-11-24-visual-product-quality.md), der [Suchkompass](docs/requirements/2026-11-20-search-experience.md) und der [Auftrag zur einfachen KI-Suche](docs/requirements/2026-11-28-simple-ai-search.md). Der Nutzer möchte nach einem frei formulierten Wunsch passende Angaben einfach ergänzen und Updates mit wenig Aufwand einstellen.
+
+| Reihenfolge | Nächster umsetzbarer Schritt und Abnahme |
+|---|---|
+| 1 · Einstieg und Specs | Auf Android bei sichtbarer Tastatur Einstieg, Ergebnis und Einstellungen prüfen. Beim Start ein Suchfeld, Mikrofon und eine Hauptaktion. Erkennt UDI eine Produktart, stellt es höchstens eine entscheidende Frage direkt am Suchfeld. RAM beginnt mit fehlender Speichergeneration oder Kapazität. Bereits genannte Werte bleiben stehen. Auswahlfelder dürfen nur durch bewussten Tipp übernehmen und niemals automatisch suchen. Budget und Zustand bleiben kompakt erreichbar. DE/EN auf 320/390 px sowie Diktat, Korrektur und Fokus praktisch prüfen. |
+| 2 · Tägliches Update | Einen unmittelbar erreichbaren Eintrag «Tägliches Update» in den kompakten Einstellungen anbieten. Den vorhandenen kontogeschützten GET/PUT-Endpunkt erst nach Anmeldung binden. Ein und Aus serverseitig bestätigen, erneutes Öffnen und Abmelden testen. Der Schalter bleibt ohne aktiven Zustellweg erklärbar deaktiviert. Einen getrennt freigegebenen Zustellkanal erst danach prüfen. Ein Suchwunsch, ein Plus-Abonnement oder ein lokaler Wert zählen nie als Einwilligung. |
+| 3 · Mehr Kategorien mit belegten Quellen | RAM und Peripherie zuerst anhand der bereits geprüften DQ-Detailseiten integrieren. Hersteller-ID, Kapazität, Steckplatz/Generation, Zustand, Quelle, Zeitpunkt und offene Kosten im bestehenden Vertrag erhalten. Produktidentität und Kandidatensuche zentral halten. Bei mehr Varianten die UI auf Kategorien statt auf eine wachsende Buttonliste stützen. Der lokale USB- und der geschützte Client verwenden denselben Prüfer. |
+| 4 · Breite autorisierte Suche | Einen offiziellen Händlerfeed oder eine freigegebene Such-API mit begrenztem Betreiberbudget an die vorhandene Kandidatensuche anschliessen. Quelle, Identität und Kosten vor Anzeige prüfen. Unabhängige Modelle erst nach messbarer Verbesserung mit gleichen Aufgaben und vergleichbarem Budget zuschalten. Auth, Zustellung und Abdeckung getrennt abnehmen. |
+
+[Quellen- und UI-Befund](docs/SOURCES.md#weitere-kategorien--28-november-2026).
+
 ## Rückmeldungen vom physischen Android-Test · 28.11.2026
 
 Der nächste persönliche Abnahmeschritt verwendet das separate lokale Katalogprofil mit echten Händlerabfragen. Der erste Live-Build und der Händlerabruf der installierten App sind auf dem Android-Handy verifiziert. Das Folgepaket mit klarer SSD-Kataloggrenze ist installiert. Auf dem wieder geöffneten Handy die gerenderten Treffer, Kataloglücke und sichtbaren Varianten praktisch prüfen. Der geschützte E-Mail-Code-Ablauf wird nach Bereitstellung seiner getrennten Zugänge separat abgenommen. [Gates A–F](docs/evidence/2026-11-28-android-usb-feedback.md#mobile-abnahme-mit-echten-angeboten).
