@@ -1,10 +1,17 @@
+import {catalog} from './catalog.mjs';
+
 // Shared identity policy only; listing a source is not permission to fetch it.
 export const pilotSourceDomains=Object.freeze(['dq-solutions.ch','shop.mixel.ch']);
+const registeredDqPaths = catalog.filter(product => product.category !== 'ssd')
+  .flatMap(product => product.sources.filter(source => source.sourceId === 'dq-solutions.ch'))
+  .map(source => new URL(source.url).pathname)
+  .filter(path => /^\/de\/[a-z0-9-]+$/.test(path));
+const dqPaths = new RegExp('^(?:' + ['/de/[a-z0-9-]+-hs\\d+', ...registeredDqPaths].join('|') + ')$');
 const swissSources = [
   { domain:'digitec.ch',name:'Digitec',path:/^\/de\/s1\/product\/[\w-]+-\d+$/ },
   { domain:'interdiscount.ch',name:'Interdiscount',path:/^\/de\/product\/[\w-]+-\d+$/ },
   { domain:'conrad.ch',name:'Conrad',path:/^\/de\/p\/[\w-]+-\d+\.html$/ },
-  { domain:'dq-solutions.ch',name:'DQ Solutions',path:/^\/de\/[a-z0-9-]+-hs\d+$/,verifiable:true,interval:10_000 },
+  { domain:'dq-solutions.ch',name:'DQ Solutions',path:dqPaths,verifiable:true,interval:10_000 },
   { domain:'shop.mixel.ch',hostname:'shop.mixel.ch',name:'MIXEL Shop',path:/^\/product\/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209$/,verifiable:true,interval:10_000 },
   { domain:'ricardo.ch',name:'Ricardo',path:/^\/de\/a\/[\w-]+-(\d{8,})\/?$/,marketplace:true,verifiable:true },
   { domain:'tutti.ch',name:'tutti.ch',path:/^\/de\/vi\/(?:[\w-]+\/)*(\d{6,})\/?$/,marketplace:true,verifiable:true },

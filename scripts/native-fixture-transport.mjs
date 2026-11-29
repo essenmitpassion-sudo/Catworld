@@ -94,7 +94,8 @@ async function restoreFixtureSession(fetchImpl,prefs,now) {
         throw new Error('Invalid fixture session');
       }
       await readAccount(candidate.token);
-      restoredSession={token:candidate.token,endsAt:candidate.endsAt};
+      restoredSession={token:candidate.token,endsAt:candidate.endsAt,
+        ...(/^[a-f0-9]{64}$/.test(candidate.draftScope??'')?{draftScope:candidate.draftScope}:{})};
     }
   } catch {
     await saveSession(null).catch(()=>{});

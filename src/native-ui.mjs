@@ -52,9 +52,8 @@ export function configureNativeUI(document) {
   });
   const inputLabel=document.querySelector('label[for="search-query"]');
   inputLabel.classList.remove('sr-only');setText(inputLabel,m('Dein Wunsch'));
-  input.dataset.i18nPlaceholder='Zum Beispiel: Samsung 990 PRO mit 2 TB, bis CHF 500.';
+  input.dataset.i18nPlaceholder='Beschreibe, was du suchst';
   input.placeholder=t(input.dataset.i18nPlaceholder);
-  setText(get('suche').querySelector('.search-options summary'),m('Budget und Zustand'));
   const status=document.createElement('p');status.id='native-runtime-status';status.className='shared-notice';
   setText(status,m('Diese App zeigt noch keine aktuellen Angebote. Deine Suchwünsche kannst du speichern.'));
   get('suche').querySelector('.composer-submit').after(status);

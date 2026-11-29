@@ -284,6 +284,8 @@ try {
         assert(await evaluate("!document.querySelector('#web-results').textContent"));
         await send('Page.navigate',{url:origin+'/?reset-share=1#suche'});
         await until(()=>evaluate("location.search==='?reset-share=1' && document.getElementById('suche')?.hidden===false"),'ordinary search after share test');
+        assert.equal(await evaluate("document.querySelector('#max-price').value"),'500.00','draft criteria survive a reload');
+        await click('#delete-draft');
         await click('[data-example]');
       }
       assert(await evaluate("Boolean(document.querySelector('#search-query').tagName === 'TEXTAREA')"));
@@ -313,6 +315,8 @@ try {
       if(liveCompleteCosts) {
         await pointerClick('.search-options summary');
         await pointerClick('[name=completeCostsOnly]');
+        await pointerClick('#refine-apply');
+        await until(()=>evaluate("!document.querySelector('#search-options').open"),'search criteria applied');
       }
       await pointerClick('.primary-search');
       if(liveCompleteCosts) {
@@ -448,7 +452,11 @@ try {
       assert(await evaluate("document.querySelector('#web-results').textContent.includes('Unvollständig / Schätzung')"));
       assert(await evaluate("!document.querySelector('#web-results').textContent.includes('Verkaufter PC')"));
       assert(await evaluate("document.querySelector('#web-results').textContent.includes('Gesamtkosten noch offen')"));
-      assert(await evaluate("document.querySelector('#web-results .cost-open').textContent.includes('Pflichtgebühren')"));
+      assert(await evaluate("document.querySelector('#web-results .offer-cost .cost-open').textContent.includes('Versandkosten offen')"));
+      await click('#web-results .offer summary');
+      assert(await evaluate("document.querySelector('#web-results .offer details[open] .cost-open').textContent.includes('Pflichtgebühren')"));
+      await click('#web-results .offer-back');
+      await until(()=>evaluate("location.hash==='#ergebnis'"),'offer back returns to results');
       await noOverflow();
       if (process.env.UDI_SCREENSHOT_DIR) {
         await evaluate("document.querySelector('#web-results').scrollIntoView()");
@@ -495,6 +503,8 @@ try {
         const shot = await send('Page.captureScreenshot', { format: 'png' });
         await writeFile(join(process.env.UDI_SCREENSHOT_DIR, 'criteria-' + width + '.png'), Buffer.from(shot.data, 'base64'));
       }
+      await click('#refine-cancel');
+      await until(()=>evaluate("location.hash==='#suche' && !document.querySelector('#search-options').open"),'validation refinement can be cancelled');
       // Intent refinement happens before a request and never modifies the draft silently.
       await evaluate("document.querySelector('#max-price').value = ''; document.querySelector('#condition').value = ''; document.querySelector('#search-query').value = 'RAM für meinen PC'; document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))");
       assert.equal(await evaluate("document.querySelectorAll('#intent-question h3').length"), 1);
@@ -576,7 +586,7 @@ try {
         const evidenceQuery = '?evidence=' + (matchingDestination ? 'matching' : 'different');
         await send('Page.navigate',{url:origin+'/'+evidenceQuery+'#suche'});
         await until(()=>evaluate(`location.search === ${JSON.stringify(evidenceQuery)} && document.readyState === 'complete' && document.getElementById('suche')?.hidden === false`),'comparison evidence start');
-        await evaluate("document.querySelector('#search-query').focus()");
+        await evaluate("if(!document.querySelector('#delete-draft').hidden)document.querySelector('#delete-draft').click();document.querySelector('#search-query').focus()");
         await type('Samsung 990 PRO 2 TB'); await key('Enter');
         await until(()=>evaluate("Boolean(document.querySelector('#results .button'))"),'product comparison action');
         await click('#results a[href="#vergleich"]');
@@ -626,7 +636,7 @@ try {
     const direct=await evaluate("document.querySelector('#web-results a[target=_blank]').href");
     if(process.env.UDI_SCREENSHOT_DIR){await evaluate("document.querySelector('#web-results').scrollIntoView()");const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(join(process.env.UDI_SCREENSHOT_DIR,'english-offers-'+width+'.png'),Buffer.from(shot.data,'base64'));}
     await click('#web-results a[href="#passport"]');assert(await visible('passport'));
-    assert(await evaluate("document.querySelector('#detail').textContent.includes('Incomplete / estimate') && document.querySelector('#detail').textContent.includes('Total cost') && document.querySelector('#detail').textContent.includes('Unknown')"));
+    assert(await evaluate("document.querySelector('#detail').textContent.includes('Incomplete / estimate') && document.querySelector('#detail').textContent.includes('Total cost') && document.querySelector('#detail').textContent.includes('Final price unknown')"));
     assert.equal(await evaluate("document.querySelector('#detail a[target=_blank]').href"),direct);
     await click('nav a[href="#vergleich"]');assert(await evaluate("document.querySelector('#comparison').textContent.includes('Buying decision open')"));await noOverflow();
     await click('nav a[href="#suche"]');await click('#results button');

@@ -1,5 +1,6 @@
 import { catalog, search, compare, costFields, directLink, isAmount, maxObservationAge } from './deals.mjs';
-import { criteriaFor } from './criteria.mjs';
+import { criteriaFor, unverifiedCriteriaFor } from './criteria.mjs';
+import {catalogueCategories} from './catalog.mjs';
 import { readSearches, storeSearch, removeSearch, searchStorageKey } from './saved-searches.mjs';
 import {createSearchPersistence,nativeSearchPreferences} from './search-persistence.mjs';
 import {bindDailyUpdate} from './daily-update.mjs';
@@ -28,6 +29,13 @@ const priceLabels = {
   unverifiable: m('Nicht verifizierbar'),
 };
 const routes = ['radar', 'suche', 'vergleich', 'passport', 'watchlist', 'hilfe'];
+const searchSteps = ['ergebnis','angebot','verfeinern','anmelden'];
+const refineFields = ['maxPrice','condition','deliveryLocation','mustHave','preferences','allowAlternatives','completeCostsOnly'];
+const offerDetails = new Map();
+const routeHash = () => location.hash.slice(1).split('?')[0];
+let pendingFocus;
+let refinementSnapshot;
+let retainedOutcome=false;
 let activeProduct = null;
 let activeSeller = null;
 let observations = [];
@@ -99,13 +107,12 @@ if(compactLayout) {
   }
   if(pilotConfigured&&!pilotSession)setText(get('native-runtime-status'),m(pilotSystemMessage));
   if(usbCatalogMode) {
-    setText(get('native-runtime-status'),m('Schweizer SSD-Katalog · per USB'));
-    const field=get('search-query');
-    field.dataset.i18nPlaceholder='Samsung 990 PRO 2 TB';
-    field.placeholder=t('Samsung 990 PRO 2 TB');
+    setText(get('native-runtime-status'),m('Schweizer Produktkatalog · per USB'));
   }
 }
 let composerPrepared=false;
+let draftScope=pilotConfigured?null:'device-'+(usbCatalogMode?'usb':platform);
+let lastAccountDraftScope=null;
 function showPilotEntry(signedIn) {
   const search=get('suche');
   const show=!signedIn && !composerPrepared;
@@ -120,6 +127,8 @@ const pilotSignIn=pilotSession && bindPilotSignIn({
   searchButton:get('suche').querySelector('.primary-search'),
   session:pilotSession,
   testAccess,
+  onOpen(){navigate('anmelden',{udiParent:routeHash()},false);},
+  onClose(anchor){if(routeHash()==='anmelden')backFrom('suche',anchor);},
   async beforeOpen() {
     let timer;
     try {
@@ -132,7 +141,27 @@ const pilotSignIn=pilotSession && bindPilotSignIn({
     } finally {clearTimeout(timer);}
   },
   onSessionChange(signedIn) {
-    if(signedIn)composerPrepared=true;
+    if(signedIn) {
+      composerPrepared=true;
+      const scope=pilotSession.draftScope();
+      draftScope=scope;
+      if(scope!==lastAccountDraftScope) {
+        if(lastAccountDraftScope) {
+          activeSearch?.abort();
+          activeSearch=null;
+          clearTimeout(resultsExpiry);
+          outcomeDraft=undefined;
+          retainedOutcome=false;
+          offerDetails.clear();
+          get('web-results').replaceChildren();
+          get('results').replaceChildren();
+        }
+        if(lastAccountDraftScope || !get('search-query').value)restoreDraft(scope);
+        lastAccountDraftScope=scope;
+        refreshIntent();
+      }
+      saveDraft();
+    } else draftScope=null;
     showPilotEntry(signedIn);
     void refreshFixtureAccount(signedIn);
     const status=get('native-runtime-status');
@@ -143,6 +172,9 @@ const pilotSignIn=pilotSession && bindPilotSignIn({
     else field.setAttribute('aria-describedby',status.id);
   },
   onSignOut() {
+    draftScope=null;
+    lastAccountDraftScope=null;
+    refinementSnapshot=null;
     void voice?.stop();
     activeSearch?.abort();
     clearTimeout(resultsExpiry);
@@ -153,6 +185,7 @@ const pilotSignIn=pilotSession && bindPilotSignIn({
     get('shared-notice').hidden=true;
     get('results').replaceChildren();
     outcomeDraft=undefined;
+    retainedOutcome=false;
     get('search-outcome').hidden=true;
     get('web-results').replaceChildren();
     get('comparison').replaceChildren();
@@ -187,17 +220,77 @@ if(pilotSignIn) {
 bindDailyUpdate(get('daily-update'));
 if (!localTestMode) setupInstall();
 
+function formValues() {
+  const form=get('search-query').form;
+  return Object.fromEntries(['query',...refineFields].map(name=>{
+    const field=form.elements[name];
+    return [name,field.type==='checkbox'?field.checked:field.value];
+  }));
+}
+
+function fillForm(values) {
+  const form=get('search-query').form;
+  for(const [name,value] of Object.entries(values)) {
+    const field=form.elements[name];
+    if(field.type==='checkbox')field.checked=value===true;
+    else field.value=value??'';
+  }
+}
+
 function draftInput(query = get('search-query').value.trim()) {
-  const form = get('search-query').form;
-  return { ...searchContext(),query, maxPrice: form.elements.maxPrice.value.trim(), condition: form.elements.condition.value || undefined,
-    completeCostsOnly: form.elements.completeCostsOnly.checked };
+  const values=formValues();
+  const input={...searchContext(),query,maxPrice:values.maxPrice.trim(),condition:values.condition||undefined,
+    completeCostsOnly:values.completeCostsOnly};
+  for(const name of ['deliveryLocation','mustHave','preferences']) {
+    const value=values[name].trim();
+    if(value)input[name]=value;
+  }
+  if(values.allowAlternatives)input.allowAlternatives=true;
+  return input;
 }
 
 function matchesOutcome(input) {
-  return outcomeDraft && Object.keys(input).every(key=>input[key]===outcomeDraft[key]);
+  if(!outcomeDraft)return false;
+  const fields=new Set([...Object.keys(input),...Object.keys(outcomeDraft)]);
+  return [...fields].every(key=>(key==='scope'&&!Object.hasOwn(input,key))||input[key]===outcomeDraft[key]);
+}
+
+function draftKey(scope) {
+  return scope?'udi.search.draft.v1.'+scope:null;
+}
+
+function saveDraft() {
+  const values=formValues();
+  const present=Object.values(values).some(value=>typeof value==='string'?value.trim():value);
+  get('delete-draft').hidden=!present;
+  const key=draftKey(draftScope);
+  if(!key)return;
+  try {
+    if(present)localStorage.setItem(key,JSON.stringify(values));
+    else localStorage.removeItem(key);
+  } catch { /* The editable form remains available if device storage is unavailable. */ }
+}
+
+function restoreDraft(scope) {
+  const form=get('search-query').form;
+  form.reset();
+  if(!scope)return;
+  try {
+    const saved=JSON.parse(localStorage.getItem(draftKey(scope))??'null');
+    if(!saved||typeof saved!=='object')return;
+    const values={};
+    for(const name of ['query',...refineFields]) {
+      const field=form.elements[name];
+      const value=saved[name];
+      if(field.type==='checkbox')values[name]=value===true;
+      else if(typeof value==='string')values[name]=field.maxLength>0?value.slice(0,field.maxLength):value;
+    }
+    fillForm(values);
+  } catch { /* A bad draft must not prevent the app from opening. */ }
 }
 
 function refreshIntent({invalidate=true}={}) {
+  if(!refinementSnapshot)saveDraft();
   if(invalidate)sharer?.invalidate();
   const input = draftInput();
   if(outcomeDraft && !matchesOutcome(input)) {
@@ -226,6 +319,10 @@ function refreshIntent({invalidate=true}={}) {
   const tags = element('div', null, 'intent-tags');
   const criteriaLabel = describeCriteria(intent.criteria);
   if (criteriaLabel) tags.append(element('span', criteriaLabel, 'intent-tag'));
+  for(const [field,label] of [['deliveryLocation','Lieferort: {value}'],['mustHave','Muss: {value}'],['preferences','Wunsch: {value}']]) {
+    if(intent.criteria[field])tags.append(element('span',m(label,{value:intent.criteria[field]}),'intent-tag'));
+  }
+  if(intent.criteria.allowAlternatives)tags.append(element('span',m('Alternativen einbeziehen'),'intent-tag'));
   if (skippedQuestion === input.query) tags.append(element('span', m('Kapazität offen · von dir bestätigt'), 'intent-tag'));
   if(tags.childNodes.length)target.append(tags);
   if (intent.question && skippedQuestion !== input.query) {
@@ -256,10 +353,8 @@ function refreshIntent({invalidate=true}={}) {
 }
 
 function restoreSearch(request) {
-  get('max-price').value = request.maxPrice;
-  get('condition').value = request.condition;
-  get('search-query').form.elements.completeCostsOnly.checked = request.completeCostsOnly;
-  submit(request.query, request.scope ?? undefined);
+  fillForm(Object.fromEntries(refineFields.map(name=>[name,request[name]])));
+  submit(request.query,request.scope??undefined);
 }
 
 function renderRecent() {
@@ -358,7 +453,8 @@ function productAction(label, route, product, seller = null) {
 
 function message(title, body) {
   const box = element('div', null, 'surface');
-  box.append(element('h2', title), element('p', body, 'muted'));
+  box.append(element('h2', title));
+  if(body!=null)box.append(element('p', body, 'muted'));
   return box;
 }
 
@@ -440,9 +536,19 @@ function renderRadar() {
   }
 }
 
+function appendUnverifiedCriteria(target,result) {
+  const limits=result.unverifiedCriteria??unverifiedCriteriaFor(activeCriteria,result.items??[]);
+  if(!limits.length)return;
+  const labels={delivery:'Lieferort nicht bestätigt: {value}','must-have':'Muss-Kriterium nicht geprüft: {value}',preference:'Wunsch nicht geprüft: {value}'};
+  const list=element('ul',null,'offer-limitations muted');
+  for(const {kind,value} of limits)if(labels[kind])list.append(element('li',m(labels[kind],{value})));
+  target.append(list);
+}
+
 function renderWebResults(result, query) {
   clearTimeout(resultsExpiry);
   const target = get('web-results');
+  offerDetails.clear();
   try{searchContext(result);}catch(error){target.replaceChildren(message(m('Bitte prüfe deine Kaufkriterien'),uiError(error)));return;}
   if(!result.testData)observations = applyChecks(observations, catalog, result);
   refreshAtExpiry();
@@ -462,28 +568,35 @@ function renderWebResults(result, query) {
   }
   if(result.kind==='outside-catalog') {
     const note=usbCatalogMode
-      ? message(m('Dieses Produkt ist noch nicht im SSD-Katalog'))
+      ? message(m('Dieses Produkt ist noch nicht im Katalog'))
       : message(m('Für diese Suche fehlt eine prüfbare Quelle'),m('Der Pilot kann nur bestimmte Angebote prüfen. Dein Suchkontingent bleibt unverändert.'));
     const edit=element('button',m('Suchwunsch bearbeiten'),'text-button');
     edit.type='button';
-    edit.addEventListener('click',()=>get('search-query').focus());
+    edit.addEventListener('click',backToSearch);
     note.append(edit);
     if(usbCatalogMode) {
-      const choices=element('div',null,'actions');
-      for(const product of catalog.filter(item=>item.sources.some(source=>pilotSourceDomains.includes(source.sourceId)))) {
-        const name=m('{name} · {variant}',()=>({name:product.name,variant:t(product.variant)}));
-        const button=element('button',name,'button');
-        button.type='button';
-        button.addEventListener('click',()=>{
-          const field=get('search-query');
-          field.value=product.name+' '+t(product.variant);
-          refreshIntent();
-          field.focus();
-        });
-        choices.append(button);
+      const disclosure=element('details',null,'offer-details');
+      disclosure.append(element('summary',m('Prüfbare Produkte ansehen')));
+      for(const [category,label] of Object.entries(catalogueCategories)) {
+        const products=catalog.filter(item=>item.category===category&&item.sources.some(source=>pilotSourceDomains.includes(source.sourceId)));
+        if(!products.length)continue;
+        disclosure.append(element('h3',m(label)));
+        const choices=element('div',null,'actions');
+        for(const product of products) {
+          const button=element('button',m('{name} · {variant}',()=>({name:product.name,variant:t(product.variant)})),'button');
+          button.type='button';
+          button.addEventListener('click',()=>{
+            get('search-query').value=product.mpn;
+            refreshIntent();
+            backToSearch();
+          });
+          choices.append(button);
+        }
+        disclosure.append(choices);
       }
-      note.append(choices);
+      note.append(disclosure);
     }
+    appendUnverifiedCriteria(note,result);
     target.replaceChildren(note);
     return;
   }
@@ -492,11 +605,11 @@ function renderWebResults(result, query) {
     const review = element('button', m('Kostenfilter prüfen'), 'text-button');
     review.type = 'button';
     review.addEventListener('click', () => {
-      const form = get('search-query').form;
-      form.querySelector('.search-options').open = true;
-      form.elements.completeCostsOnly.focus();
+      openRefinement();
+      get('search-query').form.elements.completeCostsOnly.focus();
     });
     note.append(review);
+    appendUnverifiedCriteria(note,result);
     target.replaceChildren(note);
     return;
   }
@@ -523,7 +636,7 @@ function renderWebResults(result, query) {
         : m('Keine passenden aktuellen Angebote gefunden. Ändere deinen Suchwunsch oder versuche es später erneut.'),
       expired: m('Die Angebotsprüfung ist abgelaufen. Suche erneut für den aktuellen Stand.'),
     };
-    if (pilotSignIn && ['authentication-required','authentication-expired'].includes(result.kind)) {
+    if (pilotSignIn && ['authentication-required','authentication-expired','access-denied'].includes(result.kind)) {
       const note=element('div',null,'surface');
       const login=element('button',m('Erneut anmelden'),'button');
       login.type='button';
@@ -533,12 +646,16 @@ function renderWebResults(result, query) {
       target.replaceChildren(note);
       return;
     }
-    if (['expired', 'unavailable', 'invalid-response', 'network-error', 'timeout', 'offline'].includes(result.kind) ||
-      (result.kind === 'results' && !result.excluded && result.unconfirmed)) {
-      target.replaceChildren(message(priceLabels.unverifiable, messages[result.kind]));
-    } else {
-      target.replaceChildren(element('p', messages[result.kind] ?? messages.unavailable, 'surface muted'));
-    }
+    const failed=['expired','unavailable','invalid-response','network-error','timeout','offline','busy','disabled','native-unavailable','configuration-error'].includes(result.kind)
+      || (result.kind==='results' && result.unconfirmed>0 && !result.excluded);
+    const note=failed?message(priceLabels.unverifiable,messages[result.kind]):element('div',null,'surface');
+    if(!failed)note.append(element('p',messages[result.kind]??messages.unavailable,'muted'));
+    appendUnverifiedCriteria(note,result);
+    const next=element('button',m(failed&&outcomeDraft?'Erneut versuchen':'Suche anpassen'),'text-button');
+    next.type='button';
+    next.addEventListener('click',()=>failed&&outcomeDraft?void submit(query,outcomeDraft.scope):backToSearch());
+    note.append(next);
+    target.replaceChildren(note);
     return;
   }
   const priced = result.items.map(item => ({ item, status:priceStatus(item.check) }));
@@ -554,13 +671,14 @@ function renderWebResults(result, query) {
   intro.append(element('p', verdict, 'offer-receipt'),
     element('span',m(count===1?'{count} Angebot':'{count} Angebote',{count}),'unit'));
   if (result.sourceMode === 'catalog' && !result.testData && !usbCatalogMode) intro.append(element('p', m('Prüfung der bekannten Katalogquellen'), 'muted'));
-  if(usbCatalogMode && result.unconfirmed>0)intro.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
+  if(result.unconfirmed>0)intro.append(element('p',m('Teilweise geprüfte Quellen'),'muted'));
+  appendUnverifiedCriteria(intro,result);
   const previousCard = get('results').querySelector('.surface');
   previousCard?.setAttribute('hidden', '');
   const cards = priced.map(({item,status}) => {
     const box = element('article', null, 'surface offer');
     const heading = element('div', null, 'offer-heading');
-    const source = element('p', item.source, 'eyebrow');
+    const source=element('p',item.check.seller||item.source,'eyebrow');
     source.prepend(icon('shop'));
     const check = item.check;
     heading.append(source, element('span', priceLabels[status], 'badge ' + status));
@@ -577,8 +695,7 @@ function renderWebResults(result, query) {
         ? m('Bestätigter Endpreis für {postalCode} (CH)', {postalCode:check.priceConfirmation.postalCode})
         : check.total === null ? m('Artikelpreis · Gesamtkosten noch offen')
         : m('Gesamtkosten laut Quelle'), 'price-caption'));
-    const costNote = openCosts(check);
-    if (costNote) amount.append(costNote);
+    if(!isAmount(check.shipping))amount.append(element('p',m('Versandkosten offen'),'cost-open'));
     const costSummary = costs(check);
     if (costSummary.total === null && costSummary.minimum > check.price) amount.append(element('p',
       m('Bisher bekannte Kosten: {amount}. Der Endpreis ist noch offen.',()=>({amount:money(costSummary.minimum)})), 'price-caption'));
@@ -587,17 +704,29 @@ function renderWebResults(result, query) {
     meta.prepend(icon('clock'));
     box.append(heading, layout, meta);
     if (item.budgetStatus === 'unknown-total') box.append(element('p', m('Ob der Endpreis in dein Budget passt, ist noch offen.'), 'muted'));
-    const details = element('details');
-    details.append(element('summary', m('Preisdetails und Quelle')));
-    details.append(facts([
-      [m('Herstellernummer'), check.mpn ?? m('Unbestätigt')],
-      [m('Zustand laut Quelle'), conditionText(check.condition,m('Unbestätigt'))],
-      [m('Verkäufer laut Quelle'), check.seller ?? m('Unbestätigt')],
-      ...costFields.map(([key, label]) => [label, isAmount(check[key]) ? money(check[key]) : m('Unbekannt')]),
-      [m('Angerechneter Rabatt'), isAmount(check.discount) ? money(check.discount) : m('Nicht belegt')],
-      [m('Lieferziel des Preises'), checkedDelivery(check)],
-      [m('Funktionszustand'), m('Nicht unabhängig getestet')],
+    const details=element('details',null,'offer-details');
+    const summary=element('summary',m('Preisdetails und Quelle'));
+    const identifier=item.url;
+    summary.addEventListener('click',event=>{
+      event.preventDefault();
+      if(details.open)backFrom('ergebnis',summary);
+      else navigate('angebot',{udiParent:routeHash(),udiOffer:identifier});
+    });
+    const back=element('button',m('Zurück zu den Ergebnissen'),'text-button offer-back');
+    back.type='button';
+    back.addEventListener('click',()=>backFrom('ergebnis',summary));
+    details.append(summary,back,facts([
+      [m('Preisquelle'),new URL(item.url).hostname],
+      ...(check.mpn?[[m('Herstellernummer'),check.mpn]]:[]),
+      ...(check.condition?[[m('Zustand laut Quelle'),conditionText(check.condition)]]:[]),
+      ...(check.seller&&check.seller!==item.source?[[m('Quelle'),item.source]]:[]),
+      ...costFields.filter(([key])=>isAmount(check[key])).map(([key,label])=>[label,money(check[key])]),
+      ...(isAmount(check.discount)?[[m('Angerechneter Rabatt'),money(check.discount)]]:[]),
+      ...(check.deliveryDestination?[[m('Lieferziel des Preises'),checkedDelivery(check)]]:[]),
     ]));
+    const costNote=openCosts(check);
+    if(costNote)details.append(costNote);
+    offerDetails.set(identifier,{details,summary,back});
     const action = result.testData?element('p',m('Testdaten: Anbieterlink deaktiviert.'),'muted')
       :link(item.type === 'listing' ? m('Inserat öffnen') : m('Angebotsseite öffnen'), item.url, 'button', true);
     action.addEventListener('click', event => {
@@ -616,6 +745,7 @@ function renderWebResults(result, query) {
   });
   target.replaceChildren(intro, ...cards);
   if(result.testData)intro.append(element('p',m('TESTDATEN – keine aktuellen Kaufangebote. Es wurde kein Anbieter geprüft.'),'fixture-price-note'));
+  applyOfferHistory();
   const expiry = Math.min(...result.items.map(item => Date.parse(item.expiresAt)));
   resultsExpiry = setTimeout(() => renderWebResults({ kind: 'expired' }, query), Math.max(1, expiry - Date.now()));
 }
@@ -647,11 +777,10 @@ async function submit(query, scope) {
   } catch (error) {
     clearTimeout(resultsExpiry);
     outcomeDraft=input;
-    get('search-outcome').hidden=false;
+    retainedOutcome=true;
     get('results').replaceChildren(message(m('Bitte prüfe deine Kaufkriterien'), uiError(error)));
     get('web-results').replaceChildren();
-    navigate('suche');
-    form.querySelector('.search-options').open = true;
+    openRefinement();
     get('max-price').setAttribute('aria-invalid', 'true');
     get('max-price').focus();
     return;
@@ -672,6 +801,8 @@ async function submit(query, scope) {
   get('search-home').hidden = true;
   activeCriteria = criteria;
   outcomeDraft=input;
+  retainedOutcome=true;
+  offerDetails.clear();
   const context = message(m('Dein Suchwunsch'), query);
   context.classList.add('request-context');
   get('results').replaceChildren(...(products.length && !fixtureMode && !usbCatalogMode ? products.map(productCard) : [context]));
@@ -693,9 +824,14 @@ async function submit(query, scope) {
   });
   loading.append(status, cancel);
   get('web-results').replaceChildren(loading);
-  navigate('suche');
+  if(routeHash()==='angebot') {
+    history.replaceState({udiParent:'suche'},'','#ergebnis');
+    renderRoute();
+  } else if(routeHash()!=='ergebnis') {
+    if(routeHash()!=='suche')navigate('suche',null,false);
+    navigate('ergebnis',{udiParent:'suche'});
+  } else renderRoute();
   const outcome = get('search-outcome');
-  outcome.hidden=false;
   get('search-outcome-title').focus({preventScroll:true});
   // This anchor survives loading and the final reply, so focus remains stable.
   outcome.scrollIntoView({block:'start',behavior:'instant'});
@@ -746,13 +882,13 @@ function checkedDelivery(observation) {
 
 function factsFor(offer) {
   const observation = offer.observation;
-  const available = observation?.stock === 'in-stock' ? m('Verfügbar')
-    : observation?.stock === 'out-of-stock' ? m('Nicht verfügbar') : m('Unbestätigt');
+  const available=observation?.stock==='in-stock'?m('Verfügbar')
+    : observation?.stock==='out-of-stock'?m('Nicht verfügbar'):m('Verfügbarkeit nicht belegt');
   return [
-    [m('Artikelpreis'), isAmount(observation?.price) && observation.price > 0 ? money(observation.price) : m('Unbekannt')],
-    [m('Gesamtkosten'), offer.total === null ? m('Unbekannt') : money(offer.total)],
-    [m('Zustand laut Quelle'), conditionText(observation?.condition,m('Nicht belegt'))],
-    [m('Lieferziel des Preises'), checkedDelivery(observation)],
+    ...(isAmount(observation?.price)&&observation.price>0?[[m('Artikelpreis'),money(observation.price)]]:[]),
+    [m('Gesamtkosten'), offer.total === null ? m('Endpreis offen') : money(offer.total)],
+    ...(observation?.condition?[[m('Zustand laut Quelle'),conditionText(observation.condition)]]:[]),
+    ...(observation?.deliveryDestination?[[m('Lieferziel des Preises'),checkedDelivery(observation)]]:[]),
     [m('Verfügbarkeit'), available],
     [m('Prüfzeitpunkt'), observation ? m('{checkedAt} (CH)',()=>({checkedAt:formatDate(observation.checkedAt)})) : m('Keine aktuelle Prüfung')],
   ];
@@ -761,7 +897,7 @@ function factsFor(offer) {
 function renderComparison() {
   const target = get('comparison');
   if (!activeProduct) {
-    const box = message(m('Wähle eine SSD'), m('Öffne die Suche und wähle ein Produkt für den Händlervergleich.'));
+    const box = message(m('Wähle ein Produkt'), m('Öffne die Suche und wähle ein Produkt für den Händlervergleich.'));
     box.append(link(m('Zur Suche'), '#suche'));
     target.replaceChildren(box);
     return;
@@ -779,8 +915,10 @@ function renderComparison() {
   const heading = message(m('{name} · {variant}',()=>({name:activeProduct.name,variant:t(activeProduct.variant)})), activeProduct.mpn);
   const criteriaLabel = describeCriteria(activeCriteria);
   if (criteriaLabel) heading.append(element('p', criteriaLabel, 'muted'));
-  heading.append(element('p', recommendationText(recommendation, comparisonStatus)));
-  appendPriceAdvantage(heading, priceAdvantage);
+  const unresolved=unverifiedCriteriaFor(activeCriteria,offers.filter(offer=>!offer.excluded&&offer.observation).map(offer=>({check:offer.observation})))
+    .some(item=>item.kind==='must-have'||item.kind==='delivery');
+  heading.append(element('p',unresolved?m('Muss-Kriterien sind noch nicht bestätigt.'):recommendationText(recommendation,comparisonStatus)));
+  if(!unresolved)appendPriceAdvantage(heading,priceAdvantage);
   target.replaceChildren(heading, columns);
 }
 
@@ -809,15 +947,12 @@ function renderPassport() {
       : m('Die Produktvariante wurde der Händlerseite zugeordnet. Preis, Bestand, Lieferbedingungen und Weiterleitungen sind derzeit nicht aktuell bestätigt.'),
     unconfirmed: m('Die letzte Prüfung konnte dieses Angebot nicht bestätigen. Eine aktuelle passende Angebotsprüfung fehlt.'),
   };
-  const expenses = costFields.map(([key, label]) => {
-    const amount = observation?.[key];
-    return [label, isAmount(amount) && (key !== 'price' || amount > 0) ? money(amount) : m('Unbekannt')];
-  });
+  const expenses=costFields.filter(([key])=>isAmount(observation?.[key])).map(([key,label])=>[label,money(observation[key])]);
   const delivery = typeof observation?.delivery === 'string' && observation.delivery.trim();
   box.append(element('span', priceLabels[priceStatus(offer.observation)], 'badge ' + offer.state),
     facts([...factsFor(offer), ...expenses,
-      [m('Angerechneter Rabatt'), isAmount(observation?.discount) ? money(observation.discount) : m('Nicht belegt')],
-      [m('Lieferbedingungen'), delivery || m('Unbestätigt')],
+      ...(isAmount(observation?.discount)?[[m('Angerechneter Rabatt'),money(observation.discount)]]:[]),
+      ...(delivery?[[m('Lieferbedingungen'),delivery]]:[]),
       [m('Quelle'), new URL(offer.url).hostname]]), element('p', risk[offer.state], 'muted'));
   const costNote = openCosts(observation);
   if (costNote) box.append(costNote);
@@ -826,10 +961,11 @@ function renderPassport() {
   if (url && offer.state !== 'unconfirmed') actions.append(link(m('{seller} öffnen',{seller:offer.seller}), url, 'button', true));
   if(!pilotConfigured)actions.append(watchAction(activeProduct));
   box.append(actions);
-  const guidance = message(m('Kaufentscheid'), recommendationText(recommendation, comparisonStatus));
-  if (recommendation?.seller === offer.seller) appendPriceAdvantage(guidance, priceAdvantage);
+  const unresolved=unverifiedCriteriaFor(activeCriteria,observation?[{check:observation}]:[]).some(item=>item.kind==='must-have'||item.kind==='delivery');
+  const guidance=message(m('Kaufentscheid'),unresolved?m('Muss-Kriterien sind noch nicht bestätigt.'):recommendationText(recommendation,comparisonStatus));
+  if (!unresolved && recommendation?.seller===offer.seller)appendPriceAdvantage(guidance,priceAdvantage);
   guidance.append(element('p', m(activeProduct.compatibility)),
-    link(m('Technische Daten bei Samsung'), activeProduct.manufacturer, 'text-button', true),
+    link(m('Technische Daten beim Hersteller'), activeProduct.manufacturer, 'text-button', true),
     link(m('Händler vergleichen'), '#vergleich'));
   target.replaceChildren(box, guidance);
 }
@@ -944,16 +1080,70 @@ function renderWatchlist() {
   get('saved').replaceChildren(...boxes);
 }
 
+function applyOfferHistory() {
+  const selected=routeHash()==='angebot'?history.state?.udiOffer:null;
+  for(const [identifier,entry] of offerDetails)entry.details.open=identifier===selected;
+  get('search-outcome').toggleAttribute('data-offer-view',offerDetails.has(selected));
+}
+
+function openRefinement() {
+  if(refinementSnapshot)return;
+  const values=formValues();
+  refinementSnapshot=Object.fromEntries(refineFields.map(name=>[name,values[name]]));
+  try {
+    const detected=criteriaFor(draftInput());
+    const suggested={};
+    if(!values.maxPrice&&Number.isSafeInteger(detected.maxTotal))suggested.maxPrice=String(detected.maxTotal/100);
+    if(!values.condition&&detected.condition!=='any')suggested.condition=detected.condition;
+    for(const name of ['deliveryLocation','mustHave','preferences'])if(!values[name]&&detected[name])suggested[name]=detected[name];
+    fillForm(suggested);
+  } catch { /* Keep invalid fields available for editing. */ }
+  get('refine-status').hidden=true;
+  get('search-options').open=true;
+  get('search-query').form.setAttribute('data-refining','');
+  navigate('verfeinern',{udiParent:routeHash()},false);
+  get('search-options').querySelector('summary').focus();
+}
+
+function finishRefinement(apply) {
+  if(apply) {
+    try {criteriaFor(draftInput());}
+    catch(error) {
+      setText(get('refine-status'),uiError(error));
+      get('refine-status').hidden=false;
+      return;
+    }
+  } else if(refinementSnapshot)fillForm(refinementSnapshot);
+  refinementSnapshot=null;
+  get('search-options').open=false;
+  get('search-query').form.removeAttribute('data-refining');
+  refreshIntent();
+  backFrom('suche',get('search-options').querySelector('summary'));
+}
+
 function renderRoute(focus = false) {
-  const hash = location.hash.slice(1).split('?')[0];
-  const current = routes.find(id => !get(id).hidden);
-  const requestedRoute = routes.includes(hash) ? hash : (hash === 'main' ? current ?? 'suche' : 'suche');
+  const hash=routeHash();
+  const current=routes.find(id=>!get(id).hidden);
+  const requestedRoute=searchSteps.includes(hash)?'suche':routes.includes(hash)?hash:(hash==='main'?current??'suche':'suche');
+  if(hash!=='verfeinern' && refinementSnapshot) {
+    fillForm(refinementSnapshot);
+    refinementSnapshot=null;
+    get('search-options').open=false;
+    get('search-query').form.removeAttribute('data-refining');
+  }
+  if(hash!=='anmelden' && get('pilot-sign-in').open)pilotSignIn?.close();
   const route = fixtureMode && !['suche','watchlist','hilfe'].includes(requestedRoute) ? 'suche' : requestedRoute;
   if(route!=='watchlist')savedLoad?.abort();
   if(route!=='suche')cancelSearch();
   if (route !== 'suche' && voice?.isRecording()) voice.stop();
   if (route === 'suche') renderRecent();
   for (const id of routes) get(id).hidden = id !== route;
+  const step=['anmelden','verfeinern'].includes(hash)?history.state?.udiParent:hash;
+  const showOutcome=route==='suche' && retainedOutcome && (step==='ergebnis'||step==='angebot');
+  get('search-outcome').hidden=!showOutcome;
+  get('suche').classList.toggle('has-search',showOutcome);
+  get('search-home').hidden=showOutcome;
+  applyOfferHistory();
   for (const anchor of document.querySelectorAll('nav a')) {
     const tab=compactLayout?(route==='watchlist'?'watchlist':'suche'):(route==='passport'?'vergleich':route);
     if (anchor.hash === '#' + tab) anchor.setAttribute('aria-current', 'page');
@@ -962,22 +1152,60 @@ function renderRoute(focus = false) {
   if (route === 'vergleich') renderComparison();
   if (route === 'passport') renderPassport();
   if (route === 'watchlist') renderWatchlist();
-  if (focus && hash !== 'main') {
-    const title = get(route).querySelector('h1');
-    title.tabIndex = -1;
-    title.focus();
+  if(focus && hash!=='main') {
+    const destination=pendingFocus?.isConnected?pendingFocus:hash==='angebot'&&offerDetails.has(history.state?.udiOffer)
+      ?offerDetails.get(history.state.udiOffer).back:showOutcome?get('search-outcome-title'):
+      route==='suche' && !get('pilot-entry').hidden?get('pilot-entry-title'):get(route).querySelector('h1');
+    pendingFocus=null;
+    if(!destination.matches('button, a, textarea, input, select, summary, [tabindex]'))destination.tabIndex=-1;
+    destination.focus({preventScroll:true});
+    if(destination===get('search-query')||destination===get('search-outcome-title'))destination.scrollIntoView({block:'nearest'});
   }
 }
 
-function navigate(route) {
-  if (location.hash !== '#' + route) history.pushState(null, '', '#' + route);
-  renderRoute(true);
+function navigate(route,state={udiParent:routeHash()},focus=true) {
+  if(location.hash!=='#'+route)history.pushState(state,'','#'+route);
+  renderRoute(focus);
 }
 
-get('outcome-edit').addEventListener('click',()=>get('search-query').focus());
+function backFrom(fallback,focus) {
+  pendingFocus=focus;
+  if(history.state?.udiParent)history.back();
+  else {
+    history.replaceState(null,'','#'+fallback);
+    renderRoute(true);
+  }
+}
+
+function backToSearch() {
+  const field=get('search-query');
+  if(routeHash()==='ergebnis')backFrom('suche',field);
+  else if(routeHash()!=='suche')navigate('suche');
+  field.focus({preventScroll:true});
+  field.scrollIntoView({block:'nearest'});
+}
+
+get('outcome-edit').addEventListener('click',backToSearch);
+for(const button of document.querySelectorAll('[data-route-back]'))button.addEventListener('click',()=>backFrom(button.dataset.routeBack));
+get('search-options').querySelector('summary').addEventListener('click',event=>{
+  event.preventDefault();
+  if(refinementSnapshot)finishRefinement(false);
+  else openRefinement();
+});
+get('refine-apply').addEventListener('click',()=>finishRefinement(true));
+get('refine-cancel').addEventListener('click',()=>finishRefinement(false));
+get('delete-draft').addEventListener('click',()=>{
+  try {const key=draftKey(draftScope??lastAccountDraftScope);if(key)localStorage.removeItem(key);}catch { /* The current draft can still be cleared. */ }
+  get('search-query').form.reset();
+  skippedQuestion=null;
+  suggestionReceipt=null;
+  refreshIntent();
+  backToSearch();
+});
 for (const form of document.querySelectorAll('[data-search]')) {
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if(refinementSnapshot&&form===get('search-query').form){finishRefinement(true);return;}
     const query = new FormData(form).get('query').trim();
     if (query) submit(query);
     else form.querySelector('input').focus();
@@ -1004,8 +1232,10 @@ get('ui-language').addEventListener('change',event=>{
   refreshIntent({invalidate:false});renderRadar();renderRoute();
   setText(get('notice'),m(saved?'Sprache geändert. Dein Suchtext und deine Kriterien bleiben erhalten.':'Sprache für diese Sitzung geändert. Die Einstellung konnte nicht gespeichert werden.'));
 });
-composer.addEventListener('input', refreshIntent);
-composer.addEventListener('change', refreshIntent);
+for(const type of ['input','change'])composer.addEventListener(type,event=>{
+  if(refinementSnapshot&&get('search-options').contains(event.target))return;
+  refreshIntent();
+});
 get('search-query').addEventListener('keydown', event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault(); composer.requestSubmit();
@@ -1013,24 +1243,29 @@ get('search-query').addEventListener('keydown', event => {
 });
 voice = setupVoice(composer, refreshIntent,{allowBrowser:!localTestMode});
 if (!localTestMode) sharer = setupSharing(document, draftInput);
+let lastImportedSearch;
 function importSharedSearch() {
   try {
+    if(location.hash===lastImportedSearch)return;
     const input=readSharedSearch(location.hash);
     if(!input)return;
+    lastImportedSearch=location.hash;
     if(voice?.isRecording())throw new Error('Beende zuerst deine Aufnahme. Dein Text bleibt erhalten; öffne den geteilten Link danach erneut.');
     activeSearch?.abort();clearTimeout(resultsExpiry);
     get('results').replaceChildren();
     get('web-results').replaceChildren();
     outcomeDraft=undefined;
+    retainedOutcome=false;
     get('search-outcome').hidden=true;
     get('suche').classList.remove('has-search');get('search-home').hidden=false;
-    get('search-query').value=input.query;get('max-price').value=input.maxPrice;get('condition').value=input.condition;
-    composer.elements.completeCostsOnly.checked=input.completeCostsOnly;
+    fillForm({query:input.query,...Object.fromEntries(refineFields.map(name=>[name,input[name]]))});
     refreshIntent();
     get('shared-notice').hidden=false;
     setText(get('shared-notice'),m('Geteilte Suche übernommen. Prüfe oder ändere Text und Kriterien und starte die Prüfung bewusst. Nach einer Installation kannst du den Original-Link erneut öffnen; eine automatische Übergabe ist nicht garantiert.'));
   }catch(error){get('shared-notice').hidden=false;setText(get('shared-notice'),m('Geteilte Suche nicht übernommen. {error} Du kannst deinen Wunsch selbst eingeben.',()=>({error:uiError(error)})));}
 }
+if(!pilotConfigured)restoreDraft(draftScope);
+if(!routeHash())history.replaceState(null,'','#suche');
 refreshIntent();
 importSharedSearch();
 window.addEventListener('hashchange', event => {

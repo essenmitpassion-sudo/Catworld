@@ -1,6 +1,6 @@
 // @ts-check
 import {searchContext} from './markets.mjs';
-import {criteriaFor,acceptsOffer} from './criteria.mjs';
+import {criteriaFor,acceptsOffer,refinementFields,offerForDelivery,unverifiedCriteriaFor} from './criteria.mjs';
 import {costs,isAmount,matchesPriceConfirmation,validDiscount} from './costs.mjs';
 import {sourceFor} from './sources.mjs';
 import {catalog,maxObservationAge,partNumbers} from './deals.mjs';
@@ -26,12 +26,15 @@ function deliveryDestination(value) {
 }
 /** @param {SearchInput} input @returns {SearchInput & import('./deal-types.d.ts').SearchContext} */
 export function prepareSearch(input) {
-  const fields=['query','marketId','deliveryCountry','currency','scope','maxPrice','condition','completeCostsOnly'];
+  const fields=['query','marketId','deliveryCountry','currency','scope','maxPrice','condition','completeCostsOnly',...refinementFields];
   if(!input||Object.keys(input).some(key=>!fields.includes(key)))throw new Error('Invalid search');
-  const query=text(input.query,300).trim();if(/https?:\/\/|www\./i.test(query))throw new Error('No user URLs');
+  const query=text(typeof input.query==='string'?input.query.replace(/[\r\n\t]/g,' '):input.query,300).trim();
+  if(/https?:\/\/|www\./i.test(query))throw new Error('No user URLs');
   if(input.scope!=null&&!['component','secondhand','both'].includes(input.scope))throw new Error('Invalid scope');
-  criteriaFor({...input,query});
-  return {...input,query,.../** @type {import('./deal-types.d.ts').SearchContext} */(searchContext(input))};
+  const {maxTotal,condition,completeCostsOnly,...refinements}=criteriaFor({...input,query});
+  const prepared={...input,query};
+  for (const field of refinementFields) delete prepared[field];
+  return {...prepared,...refinements,.../** @type {import('./deal-types.d.ts').SearchContext} */(searchContext(input))};
 }
 /** @param {unknown} raw @param {SearchInput} input @param {number} now @param {boolean} allowTestData @param {string} requestId @returns {DealReply} */
 export function parseDealReply(raw,input,now,allowTestData,requestId) {
@@ -40,7 +43,8 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
   if(data.requestId!==requestId||data.schemaVersion!==1||!['live','test'].includes(/** @type {string} */(data.dataMode))||(data.dataMode==='test'&&!allowTestData))throw new Error('Unsupported response');
   if(data.marketId!==context.marketId||data.deliveryCountry!==context.deliveryCountry||data.currency!==context.currency)throw new Error('Wrong market');
   const c=record(data.criteria);
-  if(c.maxTotal!==criteria.maxTotal||c.condition!==criteria.condition||c.completeCostsOnly!==criteria.completeCostsOnly)throw new Error('Wrong criteria');
+  if(c.maxTotal!==criteria.maxTotal||c.condition!==criteria.condition||c.completeCostsOnly!==criteria.completeCostsOnly
+    || refinementFields.some(field=>c[field]!==criteria[field]))throw new Error('Wrong criteria');
   const base={.../** @type {import('./deal-types.d.ts').SearchContext} */(context),criteria,...(data.dataMode==='test'?{testData:/** @type {const} */(true)}:{})};
   if(data.kind==='clarification')return {kind:'clarification',...base};
   if(data.kind!=='results'||!Array.isArray(data.items)||data.items.length>3)throw new Error('Invalid results');
@@ -88,8 +92,10 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     if(expires<=now||now-checked>=300000){stale++;continue;}
     if(!acceptsOffer(observation,criteria)){excluded++;continue;}
     if(seen.has(key))continue;seen.add(key);
-    items.push({title,url:key,source:source.name,sourceId:source.id,marketId:'CH',type:'marketplace' in source?'listing':'shop',status:'partial',check:observation,expiresAt,
-      ...(observation.mpn?{mpn:observation.mpn}:{}),budgetStatus:criteria.maxTotal===null?'none':summary.total===null?'unknown-total':'within'});
+    const buyerObservation=offerForDelivery(observation,criteria);
+    const buyerCosts=costs(buyerObservation);
+    items.push({title,url:key,source:source.name,sourceId:source.id,marketId:'CH',type:'marketplace' in source?'listing':'shop',status:'partial',check:{...buyerObservation,...buyerCosts},expiresAt,
+      ...(observation.mpn?{mpn:observation.mpn}:{}),budgetStatus:criteria.maxTotal===null?'none':buyerCosts.total===null?'unknown-total':'within'});
   }
   /** @type {import('./deal-types.d.ts').Results['invalidations']} */
   let invalidations;
@@ -112,7 +118,9 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     }
   }
   if(stale&&!items.length&&!invalidations?.length)return {kind:'expired'};
+  const unverifiedCriteria=unverifiedCriteriaFor(criteria,items);
   return {kind:'results',...base,items,completedAt,unconfirmed:stale+/** @type {number} */(data.unconfirmed??0),excluded:excluded+/** @type {number} */(data.excluded??0),
+    ...(unverifiedCriteria.length?{unverifiedCriteria}:{}),
     ...(invalidations===undefined?{}:{invalidations}),...(missingCompleteCosts?{missingCompleteCosts}:{}),
     ...(data.sourceMode?{sourceMode:/** @type {'catalog'|'web'} */(data.sourceMode)}:{})};
 }

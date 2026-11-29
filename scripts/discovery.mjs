@@ -21,13 +21,15 @@ export async function discover(input, webSearch, {excludedSources=[]}={}) {
   const completePc = /\b(komplett.pc|gaming.pc|desktop.pc|gebraucht\w* (?:gaming[- ]?)?pc|fertig.pc)\b/i.test(query);
   const outcome = /\b(mehr speicher|zu wenig speicher|zu langsam|pc aufrüsten|more storage|more memory|not enough storage|too slow|upgrade (?:my |a )?pc)\b/i.test(query);
   const newOnly = criteria.condition === 'new';
-  if (!requestedScope && !secondhand && criteria.condition === 'any' && (outcome || completePc)) {
+  if (!requestedScope && !secondhand && !criteria.allowAlternatives && criteria.condition === 'any' && (outcome || completePc)) {
     return { kind: 'clarification', criteria,...context };
   }
-  const scope = newOnly ? 'component' : requestedScope ?? (secondhand || criteria.condition === 'used' ? 'secondhand' : 'component');
+  const scope = newOnly ? 'component' : requestedScope ?? (secondhand || criteria.condition === 'used' ? 'secondhand' : criteria.allowAlternatives ? 'both' : 'component');
   const sources = webSources.filter(source => source.marketId===context.marketId && !excludedSources.includes(source.id)
     && (scope === 'both' || Boolean(source.marketplace) === (scope === 'secondhand')));
-  const rows = await webSearch({ query, scope, domains: sources.map(source => source.domain), criteria,...context });
+  // Keep locally entered delivery and arbitrary details out of provider metadata.
+  const {maxTotal,condition,completeCostsOnly}=criteria;
+  const rows = await webSearch({ query, scope, domains: sources.map(source => source.domain), criteria:{maxTotal,condition,completeCostsOnly},...context });
   const items = new Map();
   const [requestedPart] = partNumbers(query);
   for (const row of rows) {

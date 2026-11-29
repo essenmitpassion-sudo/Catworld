@@ -23,7 +23,7 @@ final class UDIFlowTests: XCTestCase {
 
         let main = web.otherElements["main"].firstMatch
         let field = web.textViews.firstMatch
-        let submit = web.buttons["Find offers"].firstMatch
+        let submit = web.buttons["Search"].firstMatch
         let wish = "Samsung 990 PRO 2 TB"
         let offerMarker = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "TEST DATA")).firstMatch
         let sellerLinkDisabled = web.staticTexts["Test data: seller link disabled."].firstMatch
@@ -221,7 +221,7 @@ final class UDIFlowTests: XCTestCase {
             let field = web.textViews.firstMatch
             XCTAssertTrue(field.waitForExistence(timeout: 5)); field.tap(); field.typeText(wishes[index])
             XCTAssertEqual(field.value as? String, wishes[index], "Native text must match the intended wish")
-            let submit = web.buttons[index == 0 ? "Find offers" : "Angebote suchen"].firstMatch
+            let submit = web.buttons[index == 0 ? "Search" : "Suchen"].firstMatch
             XCTAssertTrue(submit.waitForExistence(timeout: 5))
             let content = web.otherElements["main"].firstMatch
             XCTAssertTrue(content.exists)

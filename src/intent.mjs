@@ -1,4 +1,5 @@
 import { criteriaFor } from './criteria.mjs';
+import { search } from './deals.mjs';
 
 const componentPattern=/\b(ram|arbeitsspeicher|ssd)\b/i;
 const ramCapacities=['16 GB','32 GB','64 GB','128 GB'];
@@ -16,7 +17,8 @@ export function intentFor(input) {
   const hasCapacity = ram
     ? /\b(?:ram|arbeitsspeicher)\s*(?:(?:mit|von|à|a|with)\s+)?(?:ddr[345]\s+)?(?:\d+\s*[x×]\s*\d+\s+(?:oder|or)\s+)?(?:\d+\s*[x×]\s*)?\d+\s*gb\b|\b\d+\s*gb\s*(?:ddr\d\s*)?(?:ram|arbeitsspeicher)\b/i.test(query)
     : /\b\d+(?:[.,]\d+)?\s*tb\b|\bssd\s*(?:(?:mit|von|à|a|with)\s*)?\d+\s*gb\b|\b\d+\s*gb\s*ssd\b/i.test(query);
-  if (!hasCapacity) intent.question = {
+  const identifiedRam = ram && !hasCapacity && search(query).some(product => product.category === 'ram');
+  if (!hasCapacity && !identifiedRam) intent.question = {
     key: ram ? 'ram-capacity' : 'ssd-capacity',
     title: ram ? 'Wie viel Arbeitsspeicher soll es sein?' : 'Wie viel SSD-Speicher brauchst du?',
     reason: 'Die Kapazität entscheidet, welche Angebote vergleichbar sind. Du kannst sie auch offenlassen.',

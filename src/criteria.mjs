@@ -1,5 +1,80 @@
 import { costs } from './costs.mjs';
-import {searchContext} from './markets.mjs';
+import { activeMarket, searchContext } from './markets.mjs';
+
+export const refinementFields = /** @type {const} */ (['deliveryLocation', 'allowAlternatives', 'mustHave', 'preferences']);
+
+const deliveryLocationPattern = /^(?:[1-9]\d{3}(?: [\p{L}\p{M}][\p{L}\p{M} .'’\-]*)?|[\p{L}\p{M}][\p{L}\p{M} .'’\-]*)$/u;
+const deliveryClause = /\b(?:(?:versand|lieferung)\s+nach|(?:shipping|delivery)\s+to)\s+([^\r\n,;!?]+)(?=[\r\n,;!?]|$)/giu;
+const moduleClause = /(?:^|[,;]\s*)(?:(?:kein(?:e|en)?|no|not)\s+\d{1,2}\s+(?:riegel|module(?:s)?|sticks?|dimms?))(?=\s*[,;.!?]|\s*$)/giu;
+
+function refinementText(value, max, name) {
+  if (value === undefined) return '';
+  if (typeof value !== 'string' || value.length > max
+    || /https?:\/\/|www\.|[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/i.test(value)) {
+    throw new Error(name);
+  }
+  return value.trim().replace(/\s+/gu, ' ');
+}
+
+function deliveryMentions(query) {
+  return [...query.matchAll(deliveryClause)].filter(match =>
+    match[1].length <= 60 && deliveryLocationPattern.test(match[1].trim().replace(/\s+/gu, ' '))
+      && !/\b(?:kein(?:e|en)?|ohne|no|without)\s*$/iu.test(query.slice(0, match.index)));
+}
+
+export function withoutRefinements(query) {
+  const draft = withoutBudget(query);
+  let product = draft;
+  const mentions = [...deliveryMentions(draft), ...draft.matchAll(moduleClause)].sort((a,b) => b.index - a.index);
+  for (const match of mentions) product = product.slice(0, match.index) + ' ' + product.slice(match.index + match[0].length);
+  return product.replace(/^[\s,;]+|[\s,;]+$/g, '').trim();
+}
+
+export function refinementsFor(input) {
+  const explicitLocation = refinementText(input.deliveryLocation, 60, 'Gib einen Schweizer Ort oder eine vierstellige PLZ ein.');
+  if (explicitLocation && !deliveryLocationPattern.test(explicitLocation)) {
+    throw new Error('Gib einen Schweizer Ort oder eine vierstellige PLZ ein.');
+  }
+  if (input.allowAlternatives !== undefined && typeof input.allowAlternatives !== 'boolean') {
+    throw new Error('Die Option für Alternativen ist ungültig.');
+  }
+  const inferredLocation = input.deliveryLocation === undefined
+    ? deliveryMentions(withoutBudget(input.query))[0]?.[1].trim().replace(/\s+/gu,' ').replace(/\.$/u, '') : '';
+  const deliveryLocation = explicitLocation || inferredLocation;
+  const explicitMust = refinementText(input.mustHave, 120, 'Beschreibe Muss-Kriterien mit höchstens 120 Zeichen ohne Webadresse.');
+  const mustHave = input.mustHave === undefined
+    ? [...input.query.matchAll(moduleClause)][0]?.[0].replace(/^[,;]\s*/u,'').trim() : explicitMust;
+  const preferences = refinementText(input.preferences, 120, 'Beschreibe Wünsche mit höchstens 120 Zeichen ohne Webadresse.');
+  return {
+    ...(deliveryLocation || input.deliveryLocation !== undefined ? {deliveryLocation:deliveryLocation ?? ''} : {}),
+    ...(input.allowAlternatives ? {allowAlternatives: true} : {}),
+    ...(mustHave || input.mustHave !== undefined ? {mustHave:mustHave ?? ''} : {}),
+    ...(preferences ? {preferences} : {}),
+  };
+}
+
+function matchesDelivery(observation, location) {
+  const postalCode = /^([1-9]\d{3})(?: |$)/u.exec(location)?.[1];
+  const destination = observation?.deliveryDestination;
+  return Boolean(postalCode && destination?.country === activeMarket.deliveryCountry && destination.postalCode === postalCode);
+}
+
+export function offerForDelivery(observation, criteria = {}) {
+  if (!observation || !criteria.deliveryLocation || matchesDelivery(observation, criteria.deliveryLocation)) return observation;
+  return {...observation, shipping:null, taxes:null, imports:null, fees:null, total:null,
+    delivery:null, deliveryDestination:null, priceConfirmation:undefined};
+}
+
+export function unverifiedCriteriaFor(criteria, offers = []) {
+  /** @type {import('./deal-types.d.ts').UnverifiedCriterion[]} */
+  const missing = [];
+  if (criteria.deliveryLocation && (!offers.length || offers.some(offer => !matchesDelivery(offer.check, criteria.deliveryLocation)))) {
+    missing.push({kind:'delivery', value:criteria.deliveryLocation});
+  }
+  if (criteria.mustHave) missing.push({kind:'must-have', value:criteria.mustHave});
+  if (criteria.preferences) missing.push({kind:'preference', value:criteria.preferences});
+  return missing;
+}
 
 const foreignCurrencyCodes = new Set(Intl.supportedValuesOf('currency').filter(code=>code!=='CHF'));
 function foreignCurrencyIn(query) {
@@ -61,11 +136,11 @@ export function criteriaFor(input) {
     maxTotal = Math.min(maxTotal ?? formBudget, formBudget);
   }
   if (maxTotal !== null && maxTotal <= 0) throw new Error('Das Gesamtbudget muss mindestens CHF 0.01 betragen.');
-  return { maxTotal, condition, completeCostsOnly: input.completeCostsOnly ?? false };
+  return { maxTotal, condition, completeCostsOnly: input.completeCostsOnly ?? false, ...refinementsFor(input) };
 }
 
 export function acceptsOffer(observation, criteria = {}) {
-  const summary = costs(observation);
+  const summary = costs(offerForDelivery(observation, criteria));
   const conditionMatches = !criteria.condition || criteria.condition === 'any'
     || (criteria.condition === 'new' && observation?.condition === 'Neu')
     || (criteria.condition === 'used' && ['Gebraucht', 'Generalüberholt'].includes(observation?.condition));

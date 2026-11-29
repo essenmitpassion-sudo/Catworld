@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, writeFile, unlink } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { catalog, maxObservationAge } from '../src/deals.mjs';
 import { costs } from '../src/costs.mjs';
-import { acceptsOffer } from '../src/criteria.mjs';
+import { acceptsOffer, offerForDelivery, unverifiedCriteriaFor } from '../src/criteria.mjs';
 import {activeMarket,searchContext} from '../src/markets.mjs';
 import {sourceFor} from './sources.mjs';
 
@@ -53,6 +53,7 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
   signal?.throwIfAborted();
   if (discovery.kind !== 'results') return discovery;
   const context=searchContext(discovery);
+  const criteria = discovery.criteria ?? {};
   const checks = [];
   const invalidations = [];
   const items = [];
@@ -105,8 +106,8 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
       && check.httpStatus === 200 && check.currency === activeMarket.currency
       && check.availability === 'active' && Number.isSafeInteger(check.price) && check.price > 0
       && check.price <= 100_000_000) {
-      const summary = costs(check);
-      const criteria = discovery.criteria ?? {};
+      const buyerCheck = offerForDelivery(check,criteria);
+      const summary = costs(buyerCheck);
       if (!acceptsOffer(check, criteria)) {
         excluded++;
         const identified = candidate.mpn && check.seller
@@ -116,7 +117,7 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
         if (canonicalOffer) invalidations.push({ url: candidate.url, checkedAt: check.checkedAt, olderOnly: true });
         continue;
       }
-      items.push({ ...candidate, status: 'partial', check: { ...check, ...summary },
+      items.push({ ...candidate, status: 'partial', check: { ...buyerCheck, ...summary },
         budgetStatus: criteria.maxTotal == null ? 'none' : summary.total === null ? 'unknown-total' : 'within',
         expiresAt: new Date(checkedAt + maxObservationAge).toISOString() });
     }
@@ -129,7 +130,9 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
   signal?.throwIfAborted();
   // Source downtime with no usable evidence is an interrupted search.
   if (interrupted && !evidence && !items.length) return { kind: 'unavailable' };
+  const unverifiedCriteria=unverifiedCriteriaFor(criteria,items);
   return { kind: 'results',...context,items, unconfirmed: discovery.items.length - items.length - excluded,
+    ...(unverifiedCriteria.length?{unverifiedCriteria}:{}),
     excluded, ...(missingCompleteCosts ? { missingCompleteCosts } : {}),
     criteria: discovery.criteria, attemptedUrls: candidates.map(candidate => candidate.url), invalidations,
     completedAt: new Date(now()).toISOString() };

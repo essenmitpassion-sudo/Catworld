@@ -90,7 +90,10 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,now
       if(combined.aborted)return interrupted();
       if(answer.kind==='code-requested')pendingEmail=body.email;
       if(answer.kind==='confirmed') {
-        const confirmation={token:answer.token,endsAt:now()+answer.expires*1000};
+        const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(authOrigin+'\u0000'+body.email.toLowerCase()));
+        if(combined.aborted)return interrupted();
+        const draftScope=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+        const confirmation={token:answer.token,endsAt:now()+answer.expires*1000,draftScope};
         if(fixture?.saveSession) {
           try {await fixture.saveSession(confirmation);}
           catch {return result('unavailable');}
@@ -145,6 +148,7 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,now
   }
   return Object.freeze({
     isSignedIn:()=>Boolean(session && now()<session.endsAt),
+    draftScope:()=>session && now()<session.endsAt && session.draftScope || null,
     ...(fixture?.readAccount?{fixtureCredentials:fixture.credentials,async getFixtureAccount() {
       if(!session || now()>=session.endsAt)return null;
       const owner=lifetime;

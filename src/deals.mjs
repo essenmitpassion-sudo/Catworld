@@ -1,58 +1,20 @@
+import {catalog} from './catalog.mjs';
 import { costs, maxObservationAge } from './costs.mjs';
 import { acceptsOffer, withoutBudget } from './criteria.mjs';
 import {activeMarket} from './markets.mjs';
+export {catalog};
 export { costFields, isAmount, maxObservationAge } from './costs.mjs';
 
-export const catalog = [{
-  name: 'Samsung 990 PRO',
-  model: '990 PRO',
-  variant: '2 TB · ohne Kühlkörper',
-  mpn: 'MZ-V9P2T0BW',
-  gtin13: '8806094215038',
-  compatibility: 'Für einen M.2-2280-Steckplatz mit NVMe-Unterstützung. PCIe 4.0 für die volle Schnittstellengeschwindigkeit.',
-  manufacturer: 'https://www.samsung.com/ch/support/model/MZ-V9P2T0BW/',
-  terms: 'samsung 990 pro 2tb nvme m2 2280 ssd',
-  qualifiers: ['ohne kühlkörper', 'ohne heatsink', 'without a heatsink', 'without heatsink', 'no heatsink'],
-  sources: [
-    { seller: 'Digitec', marketId:'CH',sourceId:'digitec.ch',url: 'https://www.digitec.ch/de/s1/product/samsung-990-pro-2000-gb-m2-2280-ssd-22097721' },
-    { seller: 'Conrad', marketId:'CH',sourceId:'conrad.ch',url: 'https://www.conrad.ch/de/p/samsung-990-pro-2-tb-interne-m-2-pcie-nvme-ssd-2280-pcie-nvme-40-x4-retail-mz-v9p2t0bw-2705384.html' },
-    { seller: 'DQ Solutions', marketId:'CH',sourceId:'dq-solutions.ch',url: 'https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-pro-nvme-m-2-ssd-m-2-hs2011' },
-    { seller: 'MIXEL Shop', marketId:'CH',sourceId:'shop.mixel.ch',url: 'https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209' },
-  ],
-}, {
-  name: 'Samsung 990 EVO Plus',
-  model: '990 EVO Plus',
-  variant: '2 TB · M.2 2280',
-  mpn: 'MZ-V9S2T0BW',
-  compatibility: 'Für einen M.2-2280-Steckplatz mit NVMe-Unterstützung.',
-  manufacturer: 'https://www.samsung.com/ch/memory-storage/nvme-ssd/990-evo-plus-2tb-nvme-pcie-gen-4-mz-v9s2t0bw/',
-  terms: 'samsung 990 evo plus 2tb nvme m2 2280 ssd',
-  sources: [
-    { seller: 'DQ Solutions', marketId:'CH', sourceId:'dq-solutions.ch', url:'https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-evo-plus-nvme-m-2-ssd-m-2-hs2010' },
-  ],
-}, {
-  name: 'Samsung T7 Shield',
-  model: 'T7 Shield',
-  variant: '1 TB · Schwarz',
-  mpn: 'MU-PE1T0S/EU',
-  compatibility: 'Externe SSD mit USB-C. Unterstützt USB 3.2 Gen 2.',
-  manufacturer: 'https://www.samsung.com/ch/memory-storage/portable-ssd/t7-shield-1tb-black-external-storage-nvme-1050-mbs-mu-pe1t0s-eu/',
-  terms: 'samsung t7 shield 1tb ssd externe extern external portable usb c type typ schwarz black',
-  lookupGroups: [['ssd'], ['1tb'], ['externe', 'extern', 'external', 'portable'], ['usb c', 'usb typ c', 'usb type c']],
-  sources: [
-    { seller: 'DQ Solutions', marketId:'CH', sourceId:'dq-solutions.ch', url:'https://www.dq-solutions.ch/de/samsung-1-tb-t7-shield-portable-ssd-schwarz-hs1114' },
-  ],
-}];
-
 export function partNumbers(value) {
-  return [...value.toUpperCase().matchAll(/\b[A-Z]{2,6}-[A-Z0-9]{5,}(?:\/[A-Z0-9]+)?\b/g)]
+  return [...value.toUpperCase().matchAll(/\b(?:[A-Z]{2,6}-[A-Z0-9]{5,}(?:\/[A-Z0-9]+)?|[A-Z]{2,6}\d[A-Z0-9]{3,}\/[A-Z0-9]+|\d{3}-\d{6})\b/g)]
     .map(match => match[0]).filter(value => /\d/.test(value));
 }
 
 function tokens(value) {
   return value.toLowerCase().normalize('NFC')
     .replace(/\b([1-9]\d*)000\s*gb\b/g, '$1tb')
-    .replace(/(\d+)\s*tb\b/g, '$1tb')
+    .replace(/(\d+)\s*(tb|gb)\b/g, '$1$2')
+    .replace(/\b(so|r|u)[ -]dimm\b/g, '$1dimm')
     .replace(/\bm\.2\b/g, 'm2').match(/[\p{L}\d]+/gu) ?? [];
 }
 

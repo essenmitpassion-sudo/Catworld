@@ -46,7 +46,18 @@ textarea::placeholder { color: #5b6a83; } .composer-tools { display: flex; align
 .search-options { margin: 0 1.25rem; border-top: 1px solid var(--line); }
 summary { cursor: pointer; min-height: 2.75rem; font-weight: 650; padding-block: .7rem; }
 .search-options summary { display: flex; gap: .5rem; align-items: center; list-style: none; font-size: .8125rem; color: #42516c; }
-.search-options summary::-webkit-details-marker { display: none; } .search-options summary::after { content: '+'; font-size: 1.2rem; margin-left: auto; } .search-options[open] summary::after { content: '−'; }
+.search-options summary { min-height:44px; }
+.search-options summary::-webkit-details-marker { display: none; }
+.route-back, #outcome-edit, #delete-draft, .offer-back { min-height:44px; }
+#delete-draft { margin-inline:.8rem; color:var(--muted); }
+.refine-actions { margin-block:.45rem .65rem; }
+.composer[data-refining] :is(.composer-submit,#delete-draft) { display:none; }
+.search-outcome[data-offer-view] #outcome-edit { display:none; }
+.outcome-bar #outcome-edit::before, .offer-back::before, .route-back::before { content:'←'; margin-inline-end:.4rem; }
+.offer-details { margin-block:.65rem; }
+.offer-details .offer-back { margin-block:.2rem; }
+.offer-limitations { margin-block:.6rem; }
+ .search-options summary::after { content: '+'; font-size: 1.2rem; margin-left: auto; } .search-options[open] summary::after { content: '−'; }
 .optional-label { font-weight: 400; font-size: .75rem; color: var(--muted); }
 .filter-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .5rem 0 1rem; } .filter-fields label { display: block; font-size: .8rem; font-weight: 650; margin-bottom: .4rem; } .filter-fields input,.filter-fields select { width: 100%; min-height: 2.8rem; border: 1px solid #cdd5e4; border-radius: .5rem; padding: .6rem .7rem; background: white; color: var(--ink); } .filter-fields select { appearance: none; padding-right: 2rem; background-image: linear-gradient(45deg,transparent 50%,#5b667b 50%),linear-gradient(135deg,#5b667b 50%,transparent 50%); background-position: calc(100% - 17px) 50%,calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat; } .checkbox-label { display: flex; gap: .65rem; align-items: center; min-height: 2.8rem; font-size: .8rem; } .checkbox-label input { width: 1.15rem; height: 1.15rem; accent-color: var(--blue); flex-shrink: 0; }
 .composer-submit { display: flex; justify-content: end; padding: .7rem 1.25rem 1.1rem; }

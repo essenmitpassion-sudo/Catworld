@@ -1,4 +1,4 @@
-import { criteriaFor } from './criteria.mjs';
+import { criteriaFor, refinementFields } from './criteria.mjs';
 import {searchContext,legacySearchMarket} from './markets.mjs';
 
 export const searchStorageKey = 'udi.searches.v2';
@@ -13,7 +13,7 @@ export function normalizeSearch(input) {
   if(Object.hasOwn(input??{},'schemaVersion')&&input.schemaVersion!==2)throw new Error('Dieser gespeicherte Suchauftrag wird nicht unterstützt.');
   if(input?.schemaVersion===2) {
     const fields=['schemaVersion','marketId','deliveryCountry','currency','query','scope','maxPrice','condition','completeCostsOnly'];
-    if(fields.some(key=>!Object.hasOwn(input,key))||Object.keys(input).some(key=>!fields.includes(key))
+    if(fields.some(key=>!Object.hasOwn(input,key))||Object.keys(input).some(key=>![...fields,...refinementFields].includes(key))
       ||typeof input.maxPrice!=='string'||typeof input.completeCostsOnly!=='boolean'||!['any','new','used'].includes(input.condition)
       ||(input.scope!==null&&!['component','secondhand','both'].includes(input.scope)))throw new Error('Dieser gespeicherte Suchauftrag wird nicht unterstützt.');
   }
@@ -21,12 +21,12 @@ export function normalizeSearch(input) {
   const query = typeof input?.query === 'string' ? input.query.trim() : '';
   if (!query || query.length > 300) throw new Error('Der Suchwunsch muss 1 bis 300 Zeichen enthalten.');
   if (input.scope != null && !['component', 'secondhand', 'both'].includes(input.scope)) throw new Error('Ungültiger Suchumfang.');
-  const criteria = criteriaFor({ ...input, query });
+  const {maxTotal,condition,completeCostsOnly,...refinements} = criteriaFor({ ...input, query });
   return {
     schemaVersion:2,...context,
     query, scope: input.scope ?? null,
-    maxPrice: criteria.maxTotal === null ? '' : (criteria.maxTotal / 100).toFixed(2),
-    condition: criteria.condition, completeCostsOnly: criteria.completeCostsOnly,
+    maxPrice: maxTotal === null ? '' : (maxTotal / 100).toFixed(2),
+    condition, completeCostsOnly, ...refinements,
   };
 }
 

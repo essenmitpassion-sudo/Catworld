@@ -30,7 +30,7 @@ export function configuredPilotSession(document,platform) {
   return createPilotSession(profile.dataset);
 }
 
-export function bindPilotSignIn({dialog,openButton,searchButton,session,testAccess,onSignOut,onSessionChange,beforeOpen}) {
+export function bindPilotSignIn({dialog,openButton,searchButton,session,testAccess,onSignOut,onSessionChange,beforeOpen,onOpen,onClose}) {
   const emailForm=dialog.querySelector('[data-pilot-email]');
   const codeForm=dialog.querySelector('[data-pilot-code]');
   const email=emailForm.elements.email;
@@ -73,10 +73,12 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
     code.value='';
     setText(status,'');
     dialog.showModal();
+    onOpen?.();
     if(quick)void run('test');
     else email.focus();
   }
   function close(anchor=returnFocus) {
+    if(!dialog.open)return;
     const current=operation;
     operation=null;
     current?.abort();
@@ -86,6 +88,7 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
     email.value='';
     code.value='';
     anchor?.focus();
+    onClose?.(anchor);
   }
   async function run(action) {
     if(operation)return;
@@ -139,5 +142,5 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
   emailForm.addEventListener('submit',event=>{event.preventDefault();void run('request');});
   codeForm.addEventListener('submit',event=>{event.preventDefault();void run('verify');});
   resend.addEventListener('click',()=>void run('request'));
-  return {open,updateButton};
+  return {open,close,updateButton};
 }

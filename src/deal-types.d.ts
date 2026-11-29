@@ -1,6 +1,8 @@
-export type SearchInput = {query:string; marketId?:'CH'; deliveryCountry?:'CH'; currency?:'CHF'; scope?:'component'|'secondhand'|'both'|null; maxPrice?:string; condition?:'any'|'new'|'used'; completeCostsOnly?:boolean};
+export type Refinements = {deliveryLocation?:string; allowAlternatives?:boolean; mustHave?:string; preferences?:string};
+export type SearchInput = Refinements & {query:string; marketId?:'CH'; deliveryCountry?:'CH'; currency?:'CHF'; scope?:'component'|'secondhand'|'both'|null; maxPrice?:string; condition?:'any'|'new'|'used'; completeCostsOnly?:boolean};
 export type SearchContext = {marketId:'CH'; deliveryCountry:'CH'; currency:'CHF'};
-export type Criteria = {maxTotal:number|null; condition:'any'|'new'|'used'; completeCostsOnly:boolean};
+export type Criteria = Refinements & {maxTotal:number|null; condition:'any'|'new'|'used'; completeCostsOnly:boolean};
+export type UnverifiedCriterion = {kind:'delivery'|'must-have'|'preference'; value:string};
 export type PriceConfirmation = {kind:'checkout'|'merchant-quote';total:number;country:'CH';postalCode:string};
 export type Observation = {url:string; marketId:'CH'; sourceId:string; status:'http-200'; productMatch:true; availability:'active'; checkedAt:string; currency:'CHF';
   mpn?:string; seller:string; condition:'Neu'|'Gebraucht'|'Generalüberholt'|'Beschädigt'|null; price:number; shipping:number|null; taxes:number|null; imports:number|null; fees:number|null;
@@ -8,7 +10,7 @@ export type Observation = {url:string; marketId:'CH'; sourceId:string; status:'h
 export type Offer = {title:string; url:string; source:string; sourceId:string; marketId:'CH'; type:'shop'|'listing'; status:'partial'; mpn?:string; expiresAt:string; check:Observation; budgetStatus:'none'|'unknown-total'|'within'};
 export type FailureKind = 'native-unavailable'|'configuration-error'|'authentication-required'|'authentication-expired'|'access-denied'|'invalid'|'invalid-response'|'timeout'|'offline'|'network-error'|'unavailable'|'outside-catalog'|'busy'|'quota-exhausted'|'cancelled'|'expired';
 export type Failure = {kind:FailureKind};
-export type Results = SearchContext & {kind:'results'; items:Offer[]; criteria:Criteria; completedAt:string; unconfirmed:number; excluded:number; missingCompleteCosts?:number; invalidations?:{url:string;checkedAt:string;olderOnly?:true}[]; sourceMode?:'catalog'|'web'; testData?:true};
+export type Results = SearchContext & {kind:'results'; items:Offer[]; criteria:Criteria; completedAt:string; unconfirmed:number; excluded:number; unverifiedCriteria?:UnverifiedCriterion[]; missingCompleteCosts?:number; invalidations?:{url:string;checkedAt:string;olderOnly?:true}[]; sourceMode?:'catalog'|'web'; testData?:true};
 export type Clarification = SearchContext & {kind:'clarification'; criteria:Criteria; testData?:true};
 export type DealReply = Results|Clarification|Failure;
 export type ServiceRequest = SearchInput & SearchContext & {schemaVersion:1; requestId:string};
