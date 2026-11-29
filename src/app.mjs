@@ -70,6 +70,12 @@ if (fixtureMode) {
 }
 const pilotSession=await configuredPilotSession(document,platform);
 const testAccess=fixtureMode && Boolean(pilotSession?.fixtureCredentials);
+if(usbCatalogMode || (pilotSession && !fixtureMode)) {
+  get('suche').querySelector('.suggestions').hidden=true;
+  const example=get('hilfe').querySelector('[data-example]');
+  example.hidden=true;
+  setText(example.previousElementSibling,m('Suche mit deinen eigenen Worten. Prüfe Preis, Quelle und offene Kosten am Angebot.'));
+}
 let fixtureAccountRead=0;
 async function refreshFixtureAccount(signedIn) {
   const label = get('native-fixture-account');
@@ -611,6 +617,7 @@ function renderWebResults(result, query) {
       get('search-query').form.elements.completeCostsOnly.focus();
     });
     note.append(review);
+    if(result.unconfirmed>0)note.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
     appendUnverifiedCriteria(note,result);
     target.replaceChildren(note);
     return;
@@ -652,6 +659,9 @@ function renderWebResults(result, query) {
       || (result.kind==='results' && result.unconfirmed>0 && !result.excluded);
     const note=failed?message(priceLabels.unverifiable,messages[result.kind]):element('div',null,'surface');
     if(!failed)note.append(element('p',messages[result.kind]??messages.unavailable,'muted'));
+    if(result.kind==='results' && result.excluded>0 && result.unconfirmed>0) {
+      note.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
+    }
     appendUnverifiedCriteria(note,result);
     const retry=failed && outcomeDraft && !['disabled','native-unavailable','configuration-error'].includes(result.kind);
     const next=element('button',m(retry?'Erneut versuchen':'Suche anpassen'),'text-button');

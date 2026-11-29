@@ -37,12 +37,19 @@ export async function androidFixtureFlow(page,afterRestart) {
     await wait('document.activeElement===' + node(target));
     await send('Input.insertText',{text:input});
   }
-  async function search(input) {
+  async function search(input,{touch=false}={}) {
     await tap(query);
     await evaluate(node(query)+'.select()');
     await send('Input.insertText',{text:input});
     assert.equal(await evaluate(value(query)),input,'Installed Android composer must retain the typed wish');
-    await tap(submit,{touch:true});
+    if(touch) {
+      await tap(submit,{touch:true});
+      return;
+    }
+    await wait('document.activeElement===' + node(query));
+    const enter={key:'Enter',code:'Enter',windowsVirtualKeyCode:13};
+    await send('Input.dispatchKeyEvent',{type:'keyDown',text:'\r',...enter});
+    await send('Input.dispatchKeyEvent',{type:'keyUp',...enter});
   }
   async function expectOffer(badge,amount) {
     await wait(text(results)+'?.includes("TESTDATEN")');
@@ -91,7 +98,7 @@ export async function androidFixtureFlow(page,afterRestart) {
   assert(!(await evaluate(node(results)+'?.querySelector("article")!==null')),'Sign-in alone must never submit the search');
   console.log('Android fixture: protected login, rejected code and explicit search gate passed');
 
-  await search(wish);
+  await search(wish,{touch:true});
   await expectOffer('Unvollständig / Schätzung','99.00');
   await tap('#results button.text-button');
   await wait(text('#results button.text-button')+'==="Suche gespeichert"');

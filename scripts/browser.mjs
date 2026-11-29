@@ -427,6 +427,19 @@ try {
       await type('Samsung 990 PRO 1 TB');
       await key('Enter');
       await until(() => evaluate("document.querySelector('#web-results').textContent.includes('Keine passenden aktuellen Angebote')"), 'empty web search');
+      await evaluate(`(()=>{
+        const original=window.fetch;
+        window.fetch=(path,options)=>{
+          if(path!=='./api/discovery')return original(path,options);
+          window.fetch=original;
+          return Promise.resolve(Response.json({kind:'results',marketId:'CH',deliveryCountry:'CH',currency:'CHF',
+            items:[],excluded:1,unconfirmed:1}));
+        };
+        document.querySelector('#search-query').form.requestSubmit();
+      })()`);
+      await until(() => evaluate("document.querySelector('#web-results').textContent.includes('erfüllen deine Kaufkriterien nicht')"), 'mixed source and filter result');
+      assert(await evaluate("document.querySelector('#web-results').textContent.includes('Weitere Quellen blieben ungeprüft.')"),'a filtered result with unresolved sources must still disclose incomplete coverage');
+      assert(!(await evaluate("document.querySelector('#web-results').textContent.includes('Keine passenden aktuellen Angebote')")));
       const searchRequests=()=>evaluate("performance.getEntriesByType('resource').filter(entry=>new URL(entry.name).pathname==='/api/discovery').length");
       const scansBeforeDictation=await searchRequests();
       assert(await evaluate("window.SpeechRecognition?.toString().includes('udiSpeechError')"), 'dictation test adapter installed');
@@ -859,10 +872,12 @@ try {
     await until(()=>evaluate("!document.querySelector('#pilot-entry').hidden && !document.querySelector('#suche').hidden"),'configured pilot entry');
     assert.equal(await evaluate('window.qaPilotCalls.length'),0);
     assert(await evaluate("!document.querySelector('#search-query').getClientRects().length && document.querySelector('#pilot-manual').hidden"),'protected pilot offers sign-in before the composer and has no fixture access');
+    assert(await evaluate("document.querySelector('#suche .suggestions').hidden && document.querySelector('#hilfe [data-example]').hidden"),'the protected user flow starts from a personal query, without fixed examples');
     await pointerClick('#pilot-enter');
     await until(()=>evaluate("document.querySelector('#pilot-sign-in').open"),'first action opens sign-in');
     await pointerClick('[data-pilot-close]');
     await pointerClick('#pilot-prepare');
+    assert.equal(await evaluate("document.querySelector('.primary-search').textContent.trim()"),language==='de'?'Zur Suche anmelden':'Sign in to search');
     await pointerClick('#search-query');
     await type('Kingston NV3 2 TB');
     assert.equal(await evaluate("document.querySelector('#search-query').value"),'Kingston NV3 2 TB');
@@ -899,6 +914,7 @@ try {
     await type('123456');
     await pointerClick('[data-pilot-code] [type=submit]');
     await until(()=>evaluate("!document.querySelector('#pilot-sign-in').open && document.activeElement.matches('.primary-search')"),'confirmation returns to search');
+    assert.equal(await evaluate("document.querySelector('.primary-search').textContent.trim()"),language==='de'?'Suchen':'Search');
     const artworkFits=()=>evaluate(`(()=>{
       const logo=document.querySelector('.brand-mark svg[aria-hidden="true"]');
       const artwork=document.querySelector('.udi-search-art').getBoundingClientRect();

@@ -52,6 +52,7 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
   function updateButton() {
     const signedIn=session.isSignedIn();
     setText(openButton,m(signedIn?'Abmelden':'Anmelden'));
+    setText(searchButton,m(signedIn?'Suchen':'Zur Suche anmelden'));
     onSessionChange(signedIn);
   }
   async function open(anchor=openButton,{manual=false}={}) {
