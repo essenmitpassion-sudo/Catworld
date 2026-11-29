@@ -1,4 +1,8 @@
-# Status · 28.11.2026
+# Status · 29.11.2026
+
+## Mobiler Suchablauf
+
+Freie Eingabe nach Anmeldung, Verfeinerung, sichtbare Rückwege und kontogetrennte lokale Entwürfe sind im Browser auf Deutsch und Englisch geprüft. Der lokale USB-Dienst bestätigte echte Händlerdaten und die Budgetfilterung. Die 96-GB-DDR5-Anfrage bleibt ohne belegte Quelle. Die signierte Android-APK ist gebaut. ADB meldete kein Gerät. Der iOS-Live-Nachweis ist offen. Die zugehörigen fünf Anforderungen stehen im [Pilot-Testbogen](docs/PILOT-TEST.md#mobiler-suchablauf--ui-01-bis-ui-05--29112026).
 
 ## Rückmeldung zur Übersicht und zum Sortiment
 

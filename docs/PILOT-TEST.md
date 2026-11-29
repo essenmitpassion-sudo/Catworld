@@ -2,6 +2,22 @@
 
 Für einen begleiteten Bedien-/Fehlertest verwendbar; ein echter Angebots-/Nutzentest benötigt zusätzlich freigegebenen Dienst, Quellenzugang und Geräteabnahme. Dieser leere Bogen ist kein bestandener Nutzertest und keine Übergabefreigabe. Keine automatisierte Telemetrie vorhanden. Bericht nur mit freiwilliger Zustimmung an den Testbetreuer geben. Keine Namen, E-Mail-Adressen, Aufnahme, vollständigen persönlichen Suchtexte, Zugangsdaten oder genaue Lieferadresse erfassen. Eine selbst gewählte Kennung P01 reicht; keine Geräte-Fingerprints oder IP-Adressen.
 
+## Mobiler Suchablauf · UI-01 bis UI-05 · 29.11.2026
+
+| ID | Status und konkreter Nachweis | Offener Praxisschritt |
+|---|---|---|
+| UI-01 | Sichtbares Freitextfeld und «Suchen» im Einstieg nach Anmeldung. Freie Eingabe in DE/EN bei 320 und 390 px geprüft. Diktat und Korrektur im Browser mit simulierten Sprachschnittstellen geprüft. | Tippen, Einfügen und Diktat am physischen Gerät prüfen. |
+| UI-02 | Verfeinerung beim Suchfeld mit Budget, Zustand, Lieferort, Muss-Kriterien, Wünschen und Alternativen. Der 96-GB-Satz ergibt CHF 600, Bern und «keine 4 Riegel». Der lokale Dienst antwortete dafür mit 422 ohne passenden Katalogeintrag. Ein reales Logitech-Angebot erschien offen für CHF 74.00 und wurde mit Budget CHF 1 ausgeschlossen. Offenbleibende Muss-Kriterien und Lieferorte sind am Ergebnis benannt. | Passende 96-GB-DDR5-Quelle und Live-Alternativen fehlen. Eingabe mit nativer Tastatur prüfen. |
+| UI-03 | Verfeinerung, Ergebnis, Angebotsdetails und Anmeldung haben nachvollziehbare Schritte in der Browser-Historie. Sichtbarer Rückweg. Browser-Abnahme prüfte Abbrechen, Zurück aus Angebotsdetails, erneute Anmeldung, Neuladen und getrennte Entwürfe für zwei Konten. Android-Systemtaste und iOS-Wischgeste verwenden die WebView-Historie. | Physische Systemnavigation auf Android und iOS separat durchspielen. |
+| UI-04 | Detailansicht greift auf den Angebotsbeleg des Treffers zu. Händler, Variante, Preis, Quelle, Prüfzeit und Link sind vorhanden, wenn belegt. Versand und Endpreis werden bei fehlendem Beleg ausdrücklich offen angezeigt. Technische Platzhalter entfallen. Der englische Chromium-Live-Lauf zeigte zwei echte SSD-Angebote. MIXEL meldete CHF 450.90 und offenen Endpreis. | Anbieterlink und Preisdetails auf dem installierten neuen APK-Stand prüfen. |
+| UI-05 | Ladezustand, ausgewertetes Leerergebnis, fehlende Katalogabdeckung, teilweise Prüfung, Fehler und Anmeldung erhalten eigene Hinweise und nächste Aktionen. Fehler- und Anmeldeabläufe werden mit gekennzeichneten Testdaten geprüft. | Geschützte native Live-Anmeldung nach Bereitstellung der freigegebenen Kontoumgebung abnehmen. |
+
+**Android:** Beim Start der Abnahme war kein Gerät über ADB erreichbar. Die neue APK für das USB-Entwicklungsprofil ist gebaut und signiert. Paket `stream.soundweave.udi`, SHA-256 `98D116E4E3E967A7E17931B2BB81B0235D3B67A33990501AE4E6D7A1709CA87B`. Der lokale USB-Dienst mit echten Händlerdaten wurde am 29.11. geprüft. Installation und Live-Lauf auf dem Handy stehen für diesen Build aus.
+
+**iOS:** Geteilte UI-Dateien des USB-Profils wurden auf beiden Plattformen bytegleich vorbereitet und geprüft. Der CI-Lauf für Android-Emulator und iOS-Simulator ist gestartet. Echte Händlerdaten auf dem iPhone stehen aus. [Nativer Prüflauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46245948194).
+
+Revision `0521cd5`. 210 Unit-Tests, Typprüfung, Build und die DE/EN-Chromium-Prüfungen einschliesslich grosser Schrift bestanden. Der lokale Live-Dienst prüfte eine freie Logitech-Suche, Budget CHF 1 und die präzise 96-GB-Anfrage. [Logitech-Händlerseite](https://www.dq-solutions.ch/de/logitech-mx-anywhere-3s-maus-elm044) · [MIXEL-Händlerseite](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209).
+
 ## Reproduzierbare Vergleichsaufgaben · Betreiberprüfung
 
 Evolutionsauftrag24.11.: Dies ist ein Katalog, kein durchgeführter Nutzertest. Dieselben Aufgaben mit gleicher Region CH, Währung CHF, Zustand, Lieferort und Zeitfenster auf UDI und der gewöhnlichen Methode der Testperson prüfen. Kein Kauf erforderlich. Modell-/Gerätekompatibilität nur nach tatsächlicher Geräteangabe beurteilen. Bei fehlendem Zugang «nicht prüfbar» statt0Treffer oder0Fehler erfassen. Keine Namens-/Altersdaten nötig; unterschiedliche Erfahrungs-/Seh-/Bedienanforderungen freiwillig und grob dokumentieren.

@@ -1,5 +1,9 @@
 # Universal Deal Intelligence
 
+## Mobiler Suchablauf · 29.11.2026
+
+Die Anforderungen UI-01 bis UI-05 stehen mit Nachweisen und offenen Schritten im [bestehenden Abnahmebogen](docs/PILOT-TEST.md#mobiler-suchablauf--ui-01-bis-ui-05--29112026). Diese Liste ist der Einstieg für die Fortsetzung. Native Live-Nachweise je Plattform getrennt halten.
+
 ## Pareto-Fortsetzung · übersichtliche Suche und tägliche Updates
 
 Massstab bleiben die [UI-Abnahme](docs/requirements/2026-11-24-visual-product-quality.md), der [Suchkompass](docs/requirements/2026-11-20-search-experience.md) und der [Auftrag zur einfachen KI-Suche](docs/requirements/2026-11-28-simple-ai-search.md). Der Nutzer möchte nach einem frei formulierten Wunsch passende Angaben einfach ergänzen und Updates mit wenig Aufwand einstellen.
@@ -11,7 +15,7 @@ Massstab bleiben die [UI-Abnahme](docs/requirements/2026-11-24-visual-product-qu
 | 3 · Mehr Kategorien mit belegten Quellen | RAM und Peripherie zuerst anhand der bereits geprüften DQ-Detailseiten integrieren. Hersteller-ID, Kapazität, Steckplatz/Generation, Zustand, Quelle, Zeitpunkt und offene Kosten im bestehenden Vertrag erhalten. Produktidentität und Kandidatensuche zentral halten. Bei mehr Varianten die UI auf Kategorien statt auf eine wachsende Buttonliste stützen. Der lokale USB- und der geschützte Client verwenden denselben Prüfer. |
 | 4 · Breite autorisierte Suche | Einen offiziellen Händlerfeed oder eine freigegebene Such-API mit begrenztem Betreiberbudget an die vorhandene Kandidatensuche anschliessen. Quelle, Identität und Kosten vor Anzeige prüfen. Unabhängige Modelle erst nach messbarer Verbesserung mit gleichen Aufgaben und vergleichbarem Budget zuschalten. Auth, Zustellung und Abdeckung getrennt abnehmen. |
 
-[Quellen- und UI-Befund](docs/SOURCES.md#weitere-kategorien--28-november-2026).
+[Quellen- und UI-Befund](docs/SOURCES.md#weitere-kategorien--28-november-2026). Nach der Reparatur des Suchablaufs Astras überarbeitetes Logo aus dem identifizierten Original übernehmen und den Look gemäss UI-Auftrag auf kleinen Displays prüfen.
 
 ## Rückmeldungen vom physischen Android-Test · 28.11.2026
 
