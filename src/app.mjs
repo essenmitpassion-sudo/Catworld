@@ -107,6 +107,7 @@ if(compactLayout) {
   }
   if(pilotConfigured&&!pilotSession)setText(get('native-runtime-status'),m(pilotSystemMessage));
   if(usbCatalogMode) {
+    get('suche').classList.add('search-art-ready');
     setText(get('native-runtime-status'),m('Schweizer Produktkatalog · per USB'));
   }
 }
@@ -118,6 +119,7 @@ function showPilotEntry(signedIn) {
   const show=!signedIn && !composerPrepared;
   get('pilot-entry').hidden=!show;
   search.querySelector('.search-desk').hidden=show;
+  search.classList.toggle('search-art-ready',Boolean(signedIn));
   get('pilot-account').hidden=show;
   search.setAttribute('aria-labelledby',show?'pilot-entry-title':'search-title');
 }

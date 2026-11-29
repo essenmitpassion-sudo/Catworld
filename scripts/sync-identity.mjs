@@ -1,5 +1,6 @@
+import {master,searchArt,paper} from './icon-artwork.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
-import {brand,brandTemplate,brandSvg} from '../src/brand.mjs';
+import {brand,brandTemplate} from '../src/brand.mjs';
 import {iconPng,writeIconFile} from './generate-icons.mjs';
 
 // Generate display metadata from one trusted source. Technical identities are
@@ -21,9 +22,16 @@ export async function syncIdentity() {
   const plist='ios/App/App/Info.plist';
   await write(plist,(await read(plist)).replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/,(_,a,b)=>a+xml(brand.installName)+b));
   await mkdir(new URL('../docs/design/',import.meta.url),{recursive:true});
-  for(const variant of ['light','dark','mono'])await write('docs/design/udi-mark-'+variant+'.svg',brandSvg(variant,32));
-  await write('android/app/src/main/res/values/ic_launcher_background.xml','<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">'+brand.colors.paper+'</color>\n</resources>\n');
+  const inlineMark=master.replace('width="1024" height="1024"','aria-hidden="true" focusable="false"');
+  const art=searchArt.replace('<svg ','<svg class="udi-search-art" ');
+  for(const variant of ['light','dark','mono']){
+    const artwork=variant==='mono'?master.replaceAll('#D6F58B','#FFFEF9'):variant==='light'?master.replace('#15372D','#FFFEF9').replace('fill="#FFFEF9" d=','fill="#15372D" d=').replace('#D6F58B','#54763F'):master;
+    await write('docs/design/udi-mark-'+variant+'.svg',artwork.replaceAll('1024','32')+'\n');
+  }
+  await write('android/app/src/main/res/values/ic_launcher_background.xml','<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">'+paper+'</color>\n</resources>\n');
   const index='src/index.html';let html=await read(index);
+  html=html.replace(/<!-- udi-icon -->[\s\S]*?<!-- \/udi-icon -->/,()=> '<!-- udi-icon -->'+inlineMark+'<!-- /udi-icon -->')
+    .replace(/<!-- udi-search -->[\s\S]*?<!-- \/udi-search -->/,()=> '<!-- udi-search -->'+art+'<!-- /udi-search -->');
   html=html.replace(/(<span class="brand-descriptor" data-brand-descriptor="">)[^<]*(<\/span>)/,(_,a,b)=>a+xml(brand.labels.de.descriptor)+b)
     .replace(/(<span data-brand-wordmark="">)[^<]*(<\/span>)/,(_,a,b)=>a+xml(brand.labels.de.shortName)+b)
     .replace(/(<title data-i18n=")([^"]+)(">)[^<]*(<\/title>)/,(_,a,key,b,c)=>a+key+b+xml(brandTemplate(key,'de'))+c)

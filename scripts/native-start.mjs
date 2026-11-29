@@ -76,7 +76,7 @@ function checkSurface(text) {
   console.log('Rendered native surface:\n' + text);
   // The warning is populated by app.mjs; static HTML or a splash screen cannot pass.
   assert(/cannot\s+show\s+current\s+offers|keine\s+aktuellen\s+Angebote/i.test(text), 'Native service warning was not rendered.');
-  assert(/Find\s+offers|Angebote\s+suchen/i.test(text), 'Search action was not rendered.');
+  assert(/^(?:Search|Suchen)$/im.test(text), 'Search action was not rendered.');
   assert(/Saved|Gespeichert/i.test(text), 'Saved searches navigation was not rendered.');
   assert(/Describe\s+what\s+you\s+need|Beschreibe\s+deinen\s+Wunsch/i.test(text), 'Native introduction still promises unavailable voice input.');
 }

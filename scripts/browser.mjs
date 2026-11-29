@@ -897,6 +897,32 @@ try {
     await type('123456');
     await pointerClick('[data-pilot-code] [type=submit]');
     await until(()=>evaluate("!document.querySelector('#pilot-sign-in').open && document.activeElement.matches('.primary-search')"),'confirmation returns to search');
+    const artworkFits=()=>evaluate(`(()=>{
+      const logo=document.querySelector('.brand-mark svg[aria-hidden="true"]');
+      const artwork=document.querySelector('.udi-search-art').getBoundingClientRect();
+      const mic=document.querySelector('[data-mic]').getBoundingClientRect();
+      const input=document.querySelector('#search-query').getBoundingClientRect();
+      const search=document.querySelector('.primary-search').getBoundingClientRect();
+      return Boolean(logo?.querySelector('path') && artwork.width && mic.width && input.height &&
+        mic.right<=artwork.left && input.bottom<=artwork.top && artwork.bottom<=search.top);
+    })()`);
+    assert(await artworkFits(),'Astra artwork fits between the input and search action without covering the microphone');
+    await evaluate("document.documentElement.style.fontSize='200%'");
+    await noOverflow();
+    assert(await evaluate(`(()=>{
+      const art=document.querySelector('.udi-search-art');
+      const input=document.querySelector('#search-query').getBoundingClientRect();
+      const mic=document.querySelector('[data-mic]').getBoundingClientRect();
+      const search=document.querySelector('.primary-search').getBoundingClientRect();
+      return getComputedStyle(art).display==='none' && input.height>0 && mic.height>0 && search.height>0 &&
+        input.bottom<=mic.top && mic.bottom<=search.top;
+    })()`),'On narrow screens the decoration makes room for the controls at 200% text size');
+    await evaluate("document.documentElement.style.fontSize=''");
+    if(process.env.UDI_SCREENSHOT_DIR) {
+      await evaluate("document.querySelector('main').scrollTop=0");
+      const shot=await send('Page.captureScreenshot',{format:'png'});
+      await writeFile(join(process.env.UDI_SCREENSHOT_DIR,'astra-search-'+platform+'.png'),Buffer.from(shot.data,'base64'));
+    }
     assert(await evaluate("document.querySelector('#search-query').value==='Kingston NV3 2 TB' && !window.qaPilotCalls.includes('/api/v1/search')"));
     await evaluate("(()=>{const fields=document.querySelector('#search-query').form.elements;fields.maxPrice.value='350';fields.condition.value='new';fields.completeCostsOnly.checked=true})()");
     await pointerClick('.primary-search');

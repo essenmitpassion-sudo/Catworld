@@ -1,12 +1,10 @@
 import {m,setText,t} from './i18n.mjs';
-import {icon} from './ui.mjs';
 import {nativeSpeech} from './native-voice.mjs';
 
 // Presentation only. Search, markets, evidence and storage stay in their modules.
 export function configureNativeUI(document) {
   const get=id=>document.getElementById(id);
   document.documentElement.setAttribute('data-native-ui','');
-  document.querySelector('.brand-mark').replaceChildren(icon('waymark'));
   const language=get('ui-language'),languageGroup=document.createElement('div');
   const settings=document.createElement('details'),toggle=document.createElement('summary');
   settings.className='native-settings';toggle.id='native-settings-toggle';
