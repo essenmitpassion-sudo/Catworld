@@ -331,13 +331,14 @@ html[data-native-ui] #saved > .surface { padding-inline:.65rem; border-inline-st
     grid-template-columns:minmax(0,1fr) auto;
     align-items:center;
     column-gap:.5rem;
-    > textarea { grid-area:1 / 1 / 2 / -1; }
-    > .composer-tools { grid-area:2 / 1; }
-    > .voice-panel { grid-area:3 / 1 / 4 / -1; }
-    > .voice-privacy { grid-area:4 / 1 / 5 / -1; }
+    > label { grid-area:1 / 1 / 2 / -1; }
+    > textarea { grid-area:2 / 1 / 3 / -1; }
+    > .composer-tools { grid-area:3 / 1; }
+    > .voice-panel { grid-area:4 / 1 / 5 / -1; }
+    > .voice-privacy { grid-area:5 / 1 / 6 / -1; }
     > .udi-search-art {
       display:block;
-      grid-area:2 / 2;
+      grid-area:3 / 2;
       width:clamp(2.5rem,14vw,4.5rem);
       height:auto;
     }

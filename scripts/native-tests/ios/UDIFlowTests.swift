@@ -219,7 +219,20 @@ final class UDIFlowTests: XCTestCase {
             XCTAssertTrue(selected.waitForExistence(timeout: 20), "The chosen UI language must remain selected")
             translatedSettings.tap()
             let field = web.textViews.firstMatch
-            XCTAssertTrue(field.waitForExistence(timeout: 5)); field.tap(); field.typeText(wishes[index])
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            field.tap()
+            if index > 0 {
+                XCTAssertEqual(field.value as? String, wishes[index - 1], "The previous draft survives returning from Saved and changing language")
+                // Replace the previous wish after changing language, with the keyboard open.
+                field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+                field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: wishes[index - 1].count))
+                let cleared = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    let value = field.value as? String
+                    return field.exists && (value == nil || value == "" || value == field.placeholderValue)
+                }, object: nil)
+                XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed, "Replacing the wish must clear the previous text")
+            }
+            field.typeText(wishes[index])
             XCTAssertEqual(field.value as? String, wishes[index], "Native text must match the intended wish")
             let submit = web.buttons[index == 0 ? "Search" : "Suchen"].firstMatch
             XCTAssertTrue(submit.waitForExistence(timeout: 5))
@@ -265,20 +278,6 @@ final class UDIFlowTests: XCTestCase {
             web.links.matching(NSPredicate(format: "label == %@ OR label == %@", "Saved", "Gespeichert")).firstMatch.tap()
             XCTAssertTrue(web.staticTexts[wishes[index]].firstMatch.waitForExistence(timeout: 5))
             print("iOS \(language): text search, real missing-service error and saved search passed")
-            // Replace the textarea contents before the next language case.
-            if index == 0 {
-                web.links["Search"].firstMatch.tap(); field.tap()
-                // Put the caret after the known single-line CI wish before
-                // deleting; a centre tap alone does not guarantee caret position.
-                field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-                field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: wishes[index].count))
-                let cleared = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-                    guard field.exists else { return false }
-                    let value = field.value as? String
-                    return value == nil || value == "" || value == field.placeholderValue
-                }, object: nil)
-                XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed, "Replacing the wish must clear the previous text")
-            }
         }
         app.terminate(); app.launch()
         XCTAssertTrue(web.links["Suche"].firstMatch.waitForExistence(timeout: 10), "German selection survives relaunch")

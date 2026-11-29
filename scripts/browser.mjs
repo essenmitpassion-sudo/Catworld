@@ -903,10 +903,11 @@ try {
       const logo=document.querySelector('.brand-mark svg[aria-hidden="true"]');
       const artwork=document.querySelector('.udi-search-art').getBoundingClientRect();
       const mic=document.querySelector('[data-mic]').getBoundingClientRect();
+      const label=document.querySelector('label[for="search-query"]').getBoundingClientRect();
       const input=document.querySelector('#search-query').getBoundingClientRect();
       const search=document.querySelector('.primary-search').getBoundingClientRect();
       return Boolean(logo?.querySelector('path') && artwork.width && mic.width && input.height &&
-        mic.right<=artwork.left && input.bottom<=artwork.top && artwork.bottom<=search.top);
+        label.bottom<=input.top && mic.right<=artwork.left && input.bottom<=artwork.top && artwork.bottom<=search.top);
     })()`);
     assert(await artworkFits(),'Astra artwork fits between the input and search action without covering the microphone');
     await evaluate("document.documentElement.style.fontSize='200%'");
