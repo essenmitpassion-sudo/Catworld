@@ -1,0 +1,20 @@
+# Mobile Suche mit Astra-Logo · 29.11.2026
+
+Der Funktionscheckpoint `0521cd54964a3dc5e5de690721192f7f852de97c` verbindet eigenen Suchtext, Verfeinerung, nachvollziehbare Quellenabdeckung und Rücknavigation. `cffda739223854ec773c0a92f2b50fc97ffde7db` übernimmt Astras Logo und Suchgrafik aus `3ae45281b585dd6d2df9b40d84391ead55e106ff`. `24aebd55d15588577d0d4f07030f30ee00146142` kürzt die native Ansicht ohne Suchdienst und rückt die Speicheraktion näher an die Statusmeldung. `3266c2cc5c6015aa3190bcf0239e2787bada8d68` hält die Beschriftung direkt über dem Suchfeld und ergänzt die iOS-Prüfung des Entwurfs nach dem Sprachwechsel. Die Prüfschritte pro Anforderung stehen im [Abnahmebogen](../PILOT-TEST.md#mobiler-suchablauf--ui-01-bis-ui-05--29112026).
+
+| Umgebung | Anonymisierter Prüfbeleg |
+|---|---|
+| Chromium am PC, DE/EN | 210 Unit-Tests, Typprüfung, Build und Browser-Smoke bestanden. Der getrennte lokale Testdienst deckt Anmeldung, Entwurf und Fehler ab. Bei 320 px und 200 % Schrift bleibt Platz für die Such- und Diktierfunktionen. |
+| Schweizer Händlerdaten am PC | Echtabruf für Logitech MX Anywhere 3S bei DQ Solutions mit CHF 74.00 Artikelpreis und offenem Versand. Budget CHF 1 schloss das Angebot aus. Die präzise Anfrage nach 96 GB DDR5 ergab HTTP 422 wegen fehlender Katalogabdeckung. MIXEL bestätigte auf der Logo-Revision CHF 450.90 als Artikelpreis für Samsung 990 PRO 2 TB am 29.11. um 10:19 Schweizer Zeit. Der Endpreis blieb offen. |
+| Android-Emulator mit und ohne Testdienst | Beide Profile bestanden auf `cffda73`. Der Testdienst belegt Code-Anmeldung, offene und bestätigte Testpreise, Fehlerbehandlung und Wiederherstellung der Sitzung nach Neustart. |
+| iOS-Simulator mit Testdienst | `0521cd5` bestand Code-Anmeldung, offene und bestätigte Testpreise, Dienstfehler und Wiederherstellung der Sitzung und des gespeicherten Wunsches. Dienstzähler am Ende `{"otp":2,"verify":1,"partial":1,"confirmed":1,"timeout":1,"invalid":1,"unavailable":1,"list":1,"save":1}`. |
+| iOS-Simulator ohne Dienst | `0521cd5` erreichte die Suchantwort und die Speicheraktion. Nach dem Tippen fehlte die Bestätigung. Der erfasste Simulatorbildschirm `ios-flow` hat SHA-256 `c62cb517585de458a6726cca18511d5702417b2d69efecbea2542af75ffa745e`. Auf `cffda73` gelang die vollständige englische Suche mit Speichern. Der anschliessende Sprachwechsel erreichte bei offener Tastatur den Menüknopf nicht. Die Wiederholung auf `3266c2c` ist verlinkt. |
+| Physische Geräte | Windows und ADB fanden kein Android-Gerät. Echte Händlerdaten, Hardware-Mikrofon und Systemnavigation bleiben auf den Telefonen für diese Revision offen. |
+
+**Lokales Paket.** `UDI Android Mobilsuche mit Astra-Logo v3.apk` aus `3266c2c` hat SHA-256 `CC5D3AC89DAB456CF92B112616E5F7EA174713D1877A82A4FBEA7A47BDDD53A9` und dieselbe Signatur wie die frühere USB-Installation. Die 37 UI-Dateien in der APK stimmen byteweise mit dem vorbereiteten Paket überein. Wiederherstellung aus demselben Quellcommit mit dem Profil `UDI_NATIVE_USB_CATALOG=1`, `npm run native:prepare`, `npm run native:check` und dem Android-Debug-Build mit `-PudiNativeUsbCatalog=1`. Für ein Update der bestehenden Testinstallation ist dasselbe lokale Entwicklungszertifikat erforderlich.
+
+## Modellvergleich
+
+Der lokale Vergleich auf `3266c2c` wiederholte zwölf synthetische Fälle. Beide Varianten lösten alle elf Qualitätsfälle ohne harte Faktenfehler. Die Gegenprüfung brauchte neun statt sieben simulierte Aufrufe und löste keinen zusätzlichen Fall. Der Lauf kontaktierte keine externen Modelle und verursachte keine Kosten. Für den Vergleich mit echten Antworten fehlen freigegebene Daten- und Abrechnungswege zu zwei unabhängigen Modellanbietern. [Testsatz und Schwelle](2026-11-27-multi-ai-quality-baseline.md).
+
+[Suchcheckpoint mit Android- und iOS-Belegen](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46245948194) · [Zwischenstand mit Astra](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46246785271) · [Prüflauf des v3-APK-Stands](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46248084145).
