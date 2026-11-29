@@ -737,6 +737,8 @@ try {
     await evaluate("document.querySelector('#search-query').focus()");await type('Samsung 990 PRO 2 TB');
     await noOverflow();await pointerClick('.primary-search');
     await until(()=>evaluate("document.querySelector('#web-results').textContent.includes('not connected')"),'native search explains missing service');
+    assert.equal(await evaluate("document.querySelector('#web-results button').textContent"),'Refine search','a disconnected build offers an action that can help');
+    assert(await evaluate("!document.querySelector('#results .surface:not(.request-context)')"),'native result keeps unverified catalogue cards out of the save path');
     assert.equal(await evaluate("document.querySelector('#search-query').value"),'Samsung 990 PRO 2 TB','service failure preserves the exact editable wish');
     assert(await evaluate("(()=>{const title=document.querySelector('#search-outcome-title').getBoundingClientRect(),main=document.querySelector('main').getBoundingClientRect();return title.top>=main.top && title.bottom<=main.bottom})()"),'a submitted search reveals the outcome instead of leaving it below the composer');
     await send('Emulation.setDeviceMetricsOverride',{width:nativeSmall?320:390,height:nativeSmall?640:780,deviceScaleFactor:1,mobile:true});

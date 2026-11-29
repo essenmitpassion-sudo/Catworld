@@ -653,9 +653,10 @@ function renderWebResults(result, query) {
     const note=failed?message(priceLabels.unverifiable,messages[result.kind]):element('div',null,'surface');
     if(!failed)note.append(element('p',messages[result.kind]??messages.unavailable,'muted'));
     appendUnverifiedCriteria(note,result);
-    const next=element('button',m(failed&&outcomeDraft?'Erneut versuchen':'Suche anpassen'),'text-button');
+    const retry=failed && outcomeDraft && !['disabled','native-unavailable','configuration-error'].includes(result.kind);
+    const next=element('button',m(retry?'Erneut versuchen':'Suche anpassen'),'text-button');
     next.type='button';
-    next.addEventListener('click',()=>failed&&outcomeDraft?void submit(query,outcomeDraft.scope):backToSearch());
+    next.addEventListener('click',()=>retry?void submit(query,outcomeDraft.scope):backToSearch());
     note.append(next);
     target.replaceChildren(note);
     return;
@@ -807,7 +808,7 @@ async function submit(query, scope) {
   offerDetails.clear();
   const context = message(m('Dein Suchwunsch'), query);
   context.classList.add('request-context');
-  get('results').replaceChildren(...(products.length && !fixtureMode && !usbCatalogMode ? products.map(productCard) : [context]));
+  get('results').replaceChildren(...(products.length && !compactLayout ? products.map(productCard) : [context]));
   const criteriaLabel = describeCriteria(criteria);
   if (criteriaLabel) get('results').append(element('p', criteriaLabel, 'muted'));
   get('results').append(saveSearchButton(input));
