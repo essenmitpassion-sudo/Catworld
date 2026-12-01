@@ -1,5 +1,9 @@
 # Status · 29.11.2026
 
+## Fortsetzung · 01.12.2026
+
+Der Auftrag «Verified Deal Intelligence» ist im Original versioniert. Nächster Umsetzungsschritt ist der Loaded-Strukturtest und die erste belegte Kaufentscheidung im vorhandenen Suchpfad. Die Umsetzung ist pausiert. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026).
+
 ## Mobiler Suchablauf
 
 Freie Eingabe nach Anmeldung, Verfeinerung, sichtbare Rückwege und kontogetrennte lokale Entwürfe sind im Browser auf Deutsch und Englisch geprüft. Der lokale USB-Dienst bestätigte echte Händlerdaten und die Budgetfilterung. Die 96-GB-DDR5-Anfrage bleibt ohne belegte Quelle. Astras Logo und Suchgrafik sind im signierten Android-USB-Build enthalten. Der Android-Emulator bestand beide Profile auf der ersten Logo-Revision. Der iOS-Simulator bestand das Profil mit Testdienst auf dem Suchstand davor. Die englische Speicherbestätigung ohne Dienst ist auf der ersten Logo-Revision nachgewiesen. Der anschliessende Wechsel auf Deutsch bei offener Tastatur blieb dort offen und ist Teil des Wiederholungslaufs. ADB meldete kein physisches Gerät. Live-Händlerdaten am iPhone bleiben offen. Die fünf Anforderungen stehen im [Pilot-Testbogen](docs/PILOT-TEST.md#mobiler-suchablauf--ui-01-bis-ui-05--29112026). [Plattformnachweise und APK-Prüfsumme](docs/evidence/2026-11-29-mobile-search-astra.md).
@@ -7,6 +11,10 @@ Freie Eingabe nach Anmeldung, Verfeinerung, sichtbare Rückwege und kontogetrenn
 ## Rückmeldung zur Übersicht und zum Sortiment
 
 Der aktuelle Katalog umfasst SSDs sowie zwei belegte Kingston-RAM-Varianten und eine Logitech-Maus aus konkreten Schweizer Detailseiten. «Tägliches Update» steht im Bereich gespeicherter Suchen und wird ohne Kontoverbindung aufgerufen. Der bestehende Serverendpunkt und die getrennte Zustellung haben eigene Abnahmen. Der Suchkompass fragt bisher vor allem nach der Kapazität. [Pareto-Reihenfolge](PLAN.md#pareto-fortsetzung--übersichtliche-suche-und-tägliche-updates) · [Quellenbelege](docs/SOURCES.md#weitere-kategorien--28-november-2026).
+
+## Aktuelle Mobile-Abnahme A–F
+
+Die Anmeldung ist vor der geschützten Suche sichtbar. Ein vorbereiteter Entwurf bleibt als Nebenweg möglich und zeigt «Zur Suche anmelden». Die Ergebnisanzeige weist auch bei ausgefilterten Treffern auf ungeprüfte Quellen hin. Der echte USB-Abruf ist am PC erneut belegt. Die signierte USB-APK liegt vor. Windows und ADB melden kein Handy, der geschützte Live-Zugang ist unkonfiguriert. iOS hat auf dem vorherigen Quellstand beide Simulatorprofile bestanden. [Abschlussgates, Version und offene Voraussetzungen](docs/evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f).
 
 ## Mobile Abnahme · echte Händlerangebote per USB
 

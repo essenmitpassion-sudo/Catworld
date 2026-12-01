@@ -1,5 +1,7 @@
 # Universal Deal Intelligence
 
+- [Verified Deal Intelligence vom 01.12.2026](docs/requirements/2026-12-01-verified-deal-intelligence.md) ist der Produktmassstab für Recherche und Ergebnisansicht. Identität, Verfügbarkeit, Nutzbarkeit, Endpreis und erforderliche Gutscheine vor einer Empfehlung belegen. Offene Kandidaten erst nach bewusster Auswahl zeigen. Mehrwert und Grenzen mit demselben Suchfall nachweisen. Der Fortsetzungspunkt steht in PLAN.md.
+
 - Der [Auftrag zu Konto und Spracheingabe](docs/requirements/2026-11-25-account-and-dictation.md) gilt für Android und iOS. Erklärung, Beispiele und Entwurf bleiben ohne Konto nutzbar. Live-Suche und persönliche Daten verlangen ein Konto. Das Mikrofon bleibt optional und verlangt eine bewusste Aktion nach der Erklärung. Erkennung auf dem Gerät ist bevorzugt, Texteingabe steht immer bereit. Sprache der Erkennung und Sprache der Oberfläche getrennt behandeln. Transkript vor bewusstem Suchstart zur Bearbeitung anzeigen, keine dauerhafte Audioablage. Abnahmen in PLAN.
 
 - Der [Originalauftrag zu Konto, Plus und Kosten](docs/requirements/2026-11-25-account-plus-costs.md) und die ergänzende Kundeneinstellung «Tägliches Update» sind dauerhaft in PLAN priorisiert. Öffentliche Vorschau, persönliche Suche erst mit geprüftem Konto, serverseitigem Kontingent und Betreiberbudget. Für tägliche Updates gilt ausdrückliches Opt-in, jederzeit widerrufbar. Abo-, Such- und Versandberechtigungen haben unterschiedliche Bedeutungen. Ein Plus-Kauf erteilt keine Benachrichtigungseinwilligung.

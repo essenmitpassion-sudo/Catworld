@@ -1,5 +1,15 @@
 # Universal Deal Intelligence
 
+## Verified Deal Intelligence · Fortsetzung ab 01.12.2026
+
+Der [Originalauftrag](docs/requirements/2026-12-01-verified-deal-intelligence.md) ist gesichert. Die Umsetzung wartet auf die nächste Sitzung.
+
+1. Bestehende Quellen-, Kosten- und Anzeigeverträge prüfen. Den Loaded-Fall als Strukturtest abbilden. Falsche Edition, fehlender Bestand oder CH-Aktivierung, unbekannte Pflichtkosten und unbestätigte Gutscheine dürfen keinen Spitzentreffer ergeben. Der historische Endpreis und Code sind unbekannt.
+2. Den kleinsten vollständigen Kaufablauf mit einer bereits freigegebenen Schweizer Quelle prüfen. Einen belegbaren Sieger zeigen. Alternativen brauchen einen konkreten Vorteil. Offene Kandidaten bleiben auf ausdrücklichen Wunsch sichtbar.
+3. Danach einen zweiten zulässigen Suchweg auf Mehrwert testen. Vergleich mit denselben Anforderungen, Quellenzeitpunkten und Kostenregeln dokumentieren. Neue Kategorien folgen nach dem belastbaren End-to-End-Nachweis.
+
+Öffentliche Startpunkte für den digitalen Strukturtest sind die [Steam-Ankündigung zur Commander Edition](https://store.steampowered.com/news/app/2272360/view/696530703376976771) und [Loaded zu Edition, Plattform und Region](https://support.loaded.com/hc/en-gb/articles/32204526412060-Warhammer-40-000-Dawn-of-War-IV-Release-Information).
+
 ## Mobiler Suchablauf · 29.11.2026
 
 Die Anforderungen UI-01 bis UI-05 stehen mit Nachweisen und offenen Schritten im [bestehenden Abnahmebogen](docs/PILOT-TEST.md#mobiler-suchablauf--ui-01-bis-ui-05--29112026). Diese Liste ist der Einstieg für die Fortsetzung. Native Live-Nachweise je Plattform getrennt halten.
