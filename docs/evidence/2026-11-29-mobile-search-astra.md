@@ -28,7 +28,7 @@ Quellstand `2655e5ff6f636c564cd4403feb0e3e6686aeb5c0`. Neues Paket `UDI Android 
 
 [Reales DQ-Angebot](https://www.dq-solutions.ch/de/logitech-mx-anywhere-3s-maus-elm044) · [Früherer Geräte- und Codebefund](2026-11-28-android-usb-feedback.md#mobile-abnahme-mit-echten-angeboten) · [Abgeschlossene iOS-Läufe auf 3266c2c](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46248084145) · [Native Prüfung der neuen Revision](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46251603572).
 
-Am 01.12. abgelesener Abschluss auf 2655e5f. Die Testprofile auf Android und iOS bestanden. Android ohne Dienst wurde abgebrochen. iOS ohne Dienst schlug fehl. Die physischen Live-Gates bleiben offen.
+Am 01.12. abgelesener Abschluss auf 2655e5f. Die Testprofile auf Android und iOS bestanden. Android ohne Dienst wurde abgebrochen. Bei iOS ohne Dienst überschritt `simctl bootstatus` das Zeitlimit, bevor der UI-Lauf begann. Die physischen Live-Gates bleiben offen.
 
 ## Modellvergleich
 

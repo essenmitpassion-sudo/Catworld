@@ -2,7 +2,7 @@
 
 ## Fortsetzung · 01.12.2026
 
-Der Auftrag «Verified Deal Intelligence» ist im Original versioniert. Nächster Umsetzungsschritt ist der Loaded-Strukturtest und die erste belegte Kaufentscheidung im vorhandenen Suchpfad. Die Umsetzung ist pausiert. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026).
+Der Originalauftrag und die mobile Abnahme sind bis `a9c6131` gesichert. Erster Umsetzungsschritt bei Wiederaufnahme ist der Loaded-Strukturtest am bestehenden Kosten- und Angebotsvertrag. Danach folgt eine belegte Kaufentscheidung im Schweizer Live-Pfad. Die Umsetzung bleibt pausiert. Die Android-USB-APK ist per SHA-256 bestätigt. Im jüngsten nativen Lauf hat iOS ohne Dienst beim Simulatorstart das Zeitlimit erreicht. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026) · [Mobile Abnahme](docs/evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f).
 
 ## Mobiler Suchablauf
 
