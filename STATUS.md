@@ -2,7 +2,9 @@
 
 ## Fortsetzung · 01.12.2026
 
-Der Originalauftrag und die mobile Abnahme sind bis `a9c6131` gesichert. Erster Umsetzungsschritt bei Wiederaufnahme ist der Loaded-Strukturtest am bestehenden Kosten- und Angebotsvertrag. Danach folgt eine belegte Kaufentscheidung im Schweizer Live-Pfad. Die Umsetzung bleibt pausiert. Die Android-USB-APK ist per SHA-256 bestätigt. Im jüngsten nativen Lauf hat iOS ohne Dienst beim Simulatorstart das Zeitlimit erreicht. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026) · [Mobile Abnahme](docs/evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f).
+Der Recovery-Standard ist aufgenommen. Die vorhandene USB-APK lässt sich `2655e5f` zuordnen. Die derzeit installierte App ist separat zu identifizieren. Im vorhandenen Dienst ist der reale Schweizer Hardware-Katalog belegt. Für den ersten verbindlichen digitalen Fall fehlen freigegebene KI-/Suchanbindung und Angebotsnachweise. Bei Wiederaufnahme zuerst diese Lücken in der [Nachweismatrix](docs/PILOT-TEST.md#recovery-freigabe-und-nachweismatrix) prüfen und die Loaded-Regression umsetzen.
+
+Die Umsetzung bleibt pausiert. Im zuletzt dokumentierten nativen Lauf hat iOS ohne Dienst beim Simulatorstart das Zeitlimit erreicht. Die Gerätefreigabe bleibt offen. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026) · [Mobile Abnahme](docs/evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f).
 
 ## Mobiler Suchablauf
 

@@ -2,6 +2,22 @@
 
 Für einen begleiteten Bedien-/Fehlertest verwendbar; ein echter Angebots-/Nutzentest benötigt zusätzlich freigegebenen Dienst, Quellenzugang und Geräteabnahme. Dieser leere Bogen ist kein bestandener Nutzertest und keine Übergabefreigabe. Keine automatisierte Telemetrie vorhanden. Bericht nur mit freiwilliger Zustimmung an den Testbetreuer geben. Keine Namen, E-Mail-Adressen, Aufnahme, vollständigen persönlichen Suchtexte, Zugangsdaten oder genaue Lieferadresse erfassen. Eine selbst gewählte Kennung P01 reicht; keine Geräte-Fingerprints oder IP-Adressen.
 
+## Recovery-Freigabe und Nachweismatrix
+
+[Bisherige mobile Belege](evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f) bilden den Ausgangspunkt. Bei der Wiederaufnahme je Plattform, Paket und Dienst nur den tatsächlich beobachteten Stand eintragen.
+
+| Anforderung | Tatsächlicher Zustand | Funktionsnachweis | Lücke | Massnahme |
+|---|---|---|---|---|
+| Laufende App eindeutig zuordnen | Signierte USB-APK aus `2655e5f`, lokaler Katalog über Port 4188. | SHA-256 des lokalen Pakets erneut mit dem Abnahmebeleg verglichen. | Aktuell installierte Android- und iOS-Pakete, Profile und Backend-Verbindung nicht zugeordnet. | App-Stand, Paketkennung, Build, Profil und Dienst auf beiden Geräten überprüfen. |
+| Freitext, Anmeldung und Nutzung | Freitext, Rückwege, veränderbare Kriterien und geschützter Einstieg vorhanden. | Browser, Fixture- und frühere Native-Läufe gemäss UI-01 bis UI-05 und Gates A bis F. | Geschützter Live-Zugang und aktuelle Gerätebedienung einschliesslich Sprache fehlen als Nachweis. | Geschützte Laufkette und Geräteabnahme getrennt vom USB-Entwicklungsprofil durchführen. |
+| Reale Anfrage bis bester Deal | USB- und geschützter Dienst verdrahten den Katalogprüfer. Ein optionaler weiterer Suchadapter existiert im gemeinsamen Suchpfad. | Echter PC-Abruf für Schweizer Hardware. Der vorhandene Testdienst benutzt getrennte Beispieldaten. | Kein belegter App-Ablauf mit KI, Suche und realer digitaler Quelle für die Commander Edition mit CH-Aktivierung. | Autorisierte Anbindung und aktuelle Quellen prüfen. Den Loaded-Strukturtest unabhängig davon ausführen. |
+| Gesamtpreis und Gutschein | Betragsprüfung sowie separate Checkout-/Händlerbestätigung vorhanden. | Kostenvertrag und frühere Tests. Versand und Total der real abgefragten Artikel blieben offen. | Konkrete Gutscheinanwendung und aktuell zahlbarer Schweizer Endpreis fehlen als realer Nachweis. | Belege für Variante, Aktivierung, Bestand, Gebühren und Rabatt zusammenführen. Positiven und adversarialen Gegenfall prüfen. |
+| Freigabeschutz und Plattformgleichwertigkeit | Build-Profile und Live-Antwortcodec trennen Testdaten vom normalen Suchpfad. | Native Fixture-Läufe separat belegt. Der letzte unverbundene iOS-Lauf stoppte beim Simulatorstart. | Der reale Nutzerablauf ist auf den aktuellen physischen Geräten offen. Die automatisierten Läufe haben jeweils nur Teile davon geprüft. | Freigabestufen anwenden, blockierte Schritte markieren und Android/iOS getrennt praktisch belegen. |
+
+**Freigabestufen.** Geplant → implementiert → automatisiert getestet → in der laufenden App praktisch getestet → mit realen Diensten End-to-End verifiziert → für die Nutzerabnahme bereit. Pro Stufe den Beleg erfassen. Browser, Emulator, Simulator und physisches Gerät getrennt ausweisen. Entwicklungsbuild, technische Testversion und nutzbarer Pilot tragen ihren jeweiligen Status.
+
+**Nachweis je Meilenstein.** Reale Anfrage → tatsächliches Ergebnis → wesentliche Evidenz → Prüfstatus → App-Version, Profil, Dienst und Git-Commit. Zur Nutzerabnahme gehören die identifizierten Pakete für Android und iOS, der reale Kernablauf und dieser Testbogen. Fehlende Nachweise sperren die betroffene Freigabe. Unabhängige Entwicklungsarbeit kann weiterlaufen.
+
 ## Mobiler Suchablauf · UI-01 bis UI-05 · 29.11.2026
 
 | ID | Implementiert und automatisch geprüft | Android-Emulator | iOS-Simulator | Offener Praxisschritt |
