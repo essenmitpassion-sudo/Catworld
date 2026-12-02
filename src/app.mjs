@@ -1,6 +1,7 @@
 import { catalog, search, compare, costFields, directLink, isAmount, maxObservationAge } from './deals.mjs';
 import { criteriaFor, unverifiedCriteriaFor } from './criteria.mjs';
 import {catalogueCategories} from './catalog.mjs';
+import {digitalKeyRequest} from './digital-key.mjs';
 import { readSearches, storeSearch, removeSearch, searchStorageKey } from './saved-searches.mjs';
 import {createSearchPersistence,nativeSearchPreferences} from './search-persistence.mjs';
 import {bindDailyUpdate} from './daily-update.mjs';
@@ -575,14 +576,23 @@ function renderWebResults(result, query) {
     return;
   }
   if(result.kind==='outside-catalog') {
-    const note=usbCatalogMode
-      ? message(m('Dieses Produkt ist noch nicht im Katalog'))
-      : message(m('Für diese Suche fehlt eine prüfbare Quelle'),m('Der Pilot kann nur bestimmte Angebote prüfen. Dein Suchkontingent bleibt unverändert.'));
+    const digitalKey=digitalKeyRequest(query);
+    let note;
+    if (digitalKey) {
+      note=message(m('Steam-Key für die Schweiz noch nicht verifiziert'),
+        m('Für diese Edition fehlt ein prüfbares Angebot mit belegter Schweizer Aktivierung.'));
+    } else if (digitalKey===null) {
+      note=message(m('Diese digitale Suche wird im Pilot noch nicht unterstützt'));
+    } else {
+      note=usbCatalogMode
+        ? message(m('Dieses Produkt ist noch nicht im Katalog'))
+        : message(m('Für diese Suche fehlt eine prüfbare Quelle'),m('Der Pilot kann nur bestimmte Angebote prüfen. Dein Suchkontingent bleibt unverändert.'));
+    }
     const edit=element('button',m('Suchwunsch bearbeiten'),'text-button');
     edit.type='button';
     edit.addEventListener('click',backToSearch);
     note.append(edit);
-    if(usbCatalogMode) {
+    if(usbCatalogMode && digitalKey===undefined) {
       const disclosure=element('details',null,'offer-details');
       disclosure.append(element('summary',m('Prüfbare Produkte ansehen')));
       for(const [category,label] of Object.entries(catalogueCategories)) {

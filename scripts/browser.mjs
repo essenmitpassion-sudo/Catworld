@@ -186,6 +186,23 @@ try {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: name, text, windowsVirtualKeyCode });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode });
   }
+  async function checkDigitalKeyGap(expected) {
+    const query='Dawn of War IV Commander Edition – Steam-Key, Schweiz';
+    await evaluate(`(()=>{
+      const field=document.querySelector('#search-query');
+      field.value=${JSON.stringify(query)};
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      field.form.requestSubmit();
+    })()`);
+    await until(()=>evaluate("document.querySelector('#web-results').textContent.includes("+JSON.stringify(expected)+")"),
+      'digital search explains the missing source');
+    assert(await evaluate("!document.querySelector('#web-results article, #web-results a')"),
+      'no digital deal or checkout link is shown without an approved source');
+    await click('#web-results button');
+    await until(()=>evaluate(`location.hash==='#suche' && document.querySelector('#search-query').value===${JSON.stringify(query)}`),
+      'return to unchanged digital search');
+    await noOverflow();
+  }
   async function noOverflow() {
     assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
     assert(await evaluate("document.querySelector('main').scrollWidth<=document.querySelector('main').clientWidth"),'app content reflows without horizontal clipping');
@@ -423,7 +440,8 @@ try {
     await click('nav a[href="#suche"]');
     await until(() => visible('suche'), 'search');
     if (width === 390) {
-      await evaluate("document.querySelector('#search-query').focus()");
+      await checkDigitalKeyGap('Steam-Key für die Schweiz noch nicht verifiziert');
+      await evaluate("document.querySelector('#search-query').value='';document.querySelector('#search-query').focus()");
       await type('Samsung 990 PRO 1 TB');
       await key('Enter');
       await until(() => evaluate("document.querySelector('#web-results').textContent.includes('Keine passenden aktuellen Angebote')"), 'empty web search');
@@ -673,6 +691,7 @@ try {
     await evaluate("navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('denied','NotAllowedError'))");await click('[data-mic]');
     await until(()=>evaluate("document.querySelector('[data-voice-status]').textContent.includes('No microphone access')"),'English microphone permission refusal');
     await click('.share-search summary');await click('[data-share-prepare]');assert(await evaluate("document.querySelector('[data-share-status]').textContent.toLowerCase().includes('local test link')"));
+    if(width===390)await checkDigitalKeyGap('Steam key for Switzerland not verified yet');
     await click('a[href="#hilfe"]');await until(()=>visible('hilfe'),'English installation and privacy help');
     assert(await evaluate("document.querySelector('#hilfe').textContent.includes('Dictation needs microphone permission')"));
     await noOverflow();
