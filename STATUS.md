@@ -6,6 +6,8 @@ UDI berücksichtigt einen positiven Rabatt nur mit passendem Händler- oder Chec
 
 Der digitale Filter verlangt für Dawn of War IV die Commander Edition, einen Steam-Key und einen ausdrücklichen Nachweis der Schweizer Aktivierung. Gültige und widersprüchliche Belege sind im gemeinsamen Suchpfad getestet. Der Quellenmangel ist im Browser DE/EN sichtbar und die Nutzereingabe bleibt bearbeitbar. Für einen Live-Treffer fehlen ein zugelassener Händlerabruf und vollständige Belege für Bestand, Aktivierung und CHF-Endpreis. [Nachweis](docs/evidence/2026-12-02-digital-key-evidence.md).
 
+Die digitale Ergebnisansicht zeigt den günstigsten bestätigten Endpreis für vergleichbare Angebote zuerst. Offene Kandidaten bleiben aufklappbar. Abweichende Postleitzahlen verlangen eine Präzisierung. Die Prüfung mit Testdaten bestand auf Deutsch und Englisch. Die Schweizer Hardware-Gegenprobe zeigte erneut CHF 450.90 Artikelpreis bei MIXEL, mit offenem Endpreis. [Nachweis](docs/evidence/2026-12-02-digital-purchase-readiness.md).
+
 ## Ausgangsstand · 01.12.2026
 
 Der Recovery-Standard ist aufgenommen. Die vorhandene USB-APK lässt sich `2655e5f` zuordnen. Die derzeit installierte App ist separat zu identifizieren. Im vorhandenen Dienst ist der reale Schweizer Hardware-Katalog belegt. Für den ersten verbindlichen digitalen Fall fehlen freigegebene KI-/Suchanbindung und Angebotsnachweise. Bei Wiederaufnahme zuerst diese Lücken in der [Nachweismatrix](docs/PILOT-TEST.md#recovery-freigabe-und-nachweismatrix) prüfen und die Loaded-Regression umsetzen.
