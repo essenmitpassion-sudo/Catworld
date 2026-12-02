@@ -1,5 +1,9 @@
 # Status · 29.11.2026
 
+## Android-Livesuche · 02.12.2026
+
+Die signierte USB-APK `990c314` ist auf Android 17 installiert und per Geräteprüfsumme bestätigt. Die freie DDR5-Anfrage zeigte ihre Kataloglücke und das ungeprüfte Modul-Kriterium. Das verfügbare DDR4-Angebot von DQ Solutions erschien live für CHF 169.00 mit offenem Endpreis. System-Zurück, sichtbarer Rückweg und Budget CHF 100 waren am Handy nachvollziehbar. Eine kleine Uhrabweichung beim USB-Abruf ist behoben. [Gerätenachweis](docs/evidence/2026-12-02-ram-android-usb.md).
+
 ## Aktueller Abgleich · 02.12.2026
 
 Die [zentrale Aufgabenliste](docs/TASKS.md) ordnet Anforderungen und Gerätefeedback stabilen IDs zu. «Suchen» startet jetzt auch bei sichtbarem Kapazitätsvorschlag direkt. Leere Testantworten sind als solche markiert. Beide Korrekturen sind auf Deutsch und Englisch im Browser geprüft. Die signierte Android-USB-APK liegt für `2d59ccc` vor. Der nächste Schritt ist die bereits reproduzierte überflüssige RAM-Kapazitätsfrage. [Abgleich und Nachweise](docs/evidence/2026-12-02-pareto-search-audit.md).
