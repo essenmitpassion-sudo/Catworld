@@ -2,6 +2,13 @@
 
 Abgleich vom 02.12.2026. Diese Liste führt die operative Reihenfolge und den Status. [PLAN](../PLAN.md) hält frühere Entscheidungen und Detailpläne fest. Der [Pilot-Testbogen](PILOT-TEST.md) enthält die praktischen Prüfabläufe. Ein Status «verifiziert» gilt für das jeweilige Abnahmekriterium und die ausdrücklich genannte Umgebung. «Umgesetzt» steht für vorliegenden Code mit ausstehendem Nachweis. «Blockiert» benennt die fehlende Voraussetzung. «Offen» und «in Arbeit» zeigen die nächste ausführbare Arbeit.
 
+## Wiederaufnahme · 02.12.2026
+
+- Branch `development/udi`. Letzter verifizierter Remote-Checkpoint beim Eintrag `e0dbf61`. Auf dem Android-Handy läuft die signierte APK aus `c7b5791`. Die RAM-Suche, Angebotsdetails, Modulbeleg und der erhaltene Entwurf sind praktisch geprüft. [Android-Nachweis](evidence/2026-12-02-purchase-gate-and-ram-modules.md).
+- UDI-09 läuft. Reale PC-Abfrage um 22:14 Uhr Schweizer Zeit ergab bei DQ und MIXEL für die Samsung 990 PRO 2 TB verfügbare Ware und zwei Artikelpreise. Beide CHF-Endpreise bleiben offen. Der isolierte Test zeigt bereits, dass ein belegter zweiter Treffer nach dem ersten Teilbeleg erhalten bleibt.
+- Ungeprüfte Arbeitsänderungen verbleiben in `scripts/scans.mjs`, `src/app.mjs`, `src/criteria.mjs`, `src/deals.mjs`, `src/messages.en.mjs`, `tests/deals.test.mjs` und `tests/offer-search.test.mjs`. Die zwei neuen UDI-09-Gegenproben bestanden. Fünf frühere Positivfälle verwenden noch Testangebote ohne Endpreisbestätigung und fallen im Gesamtlauf aus.
+- Erste ausführbare Aktion ist der Mehrhändlertest am verbundenen Handy über den vorhandenen USB-Dienst. Danach ältere positive Testfälle auf ausdrückliche Bestätigungen umstellen, Gesamttests und Browserprüfung wiederholen und erst dann den Code separat sichern. Für die fertige Live-Empfehlung fehlt der freigegebene Händlerbeleg für eine konkrete Variante und CH-Liefer-PLZ.
+
 ## Pareto
 
 1. **In Arbeit · UDI-09 · Gemeinsame Gesamtpreisprüfung über mehrere Händler.** Reale Quellenabrufe und Empfehlungslogik getrennt abnehmen. Offene Kosten bei einem Treffer dürfen weitere Händlerprüfungen nicht unterbrechen. Der verbindliche Live-Endpreis bleibt in SU-04 bis zum freigegebenen Händlerbeleg blockiert.
