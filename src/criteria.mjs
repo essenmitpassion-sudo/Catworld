@@ -62,7 +62,7 @@ function matchesDelivery(observation, location) {
 export function offerForDelivery(observation, criteria = {}) {
   if (!observation || !criteria.deliveryLocation || matchesDelivery(observation, criteria.deliveryLocation)) return observation;
   return {...observation, shipping:null, taxes:null, imports:null, fees:null, total:null,
-    delivery:null, deliveryDestination:null, priceConfirmation:undefined};
+    delivery:null, deliveryDestination:null, discount:undefined, priceConfirmation:undefined};
 }
 
 export function unverifiedCriteriaFor(criteria, offers = []) {

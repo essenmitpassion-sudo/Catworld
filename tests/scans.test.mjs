@@ -41,6 +41,27 @@ test('Quellenausfälle und ungeprüfte Treffer verhindern keine unabhängig best
   assert.equal(result.unconfirmed, 1);
 });
 
+test('Loaded-Suchmuster: Ein günstigerer behaupteter Rabatt verdrängt einen belegten Schweizer Preis nicht', async () => {
+  const rival = { ...candidate, url: candidate.url.replace('1234567890', '1234567891') };
+  const deliveryDestination = { country: 'CH', postalCode: '8000' };
+  const quote = { ...fresh, shipping: 0, taxes: 0, imports: 0, fees: 0, deliveryDestination };
+  for (const appliedDiscount of [undefined, 5000, 10000]) {
+    const result = await scan({ ...found, items: [rival, candidate] }, {
+      verify: async item => item === rival ? {
+        ...quote, url: item.url, discount: 10000,
+        priceConfirmation: { kind: 'checkout', total: 40000, ...deliveryDestination,
+          ...(appliedDiscount === undefined ? {} : { appliedDiscount }) },
+      } : {
+        ...quote, priceConfirmation: { kind: 'merchant-quote', total: 50000, ...deliveryDestination },
+      },
+      now: () => now,
+    });
+    const proven = appliedDiscount === 10000;
+    assert.deepEqual(result.items.map(item => item.check.total), proven ? [40000, 50000] : [50000]);
+    assert.equal(result.unconfirmed, proven ? 0 : 1);
+  }
+});
+
 test('aktive Preisdaten ersetzen keinen erfolgreichen Produkt- und Variantenabgleich', async () => {
   for (const status of ['unconfirmed', undefined]) {
     const result = await scan(found, { verify: async () => ({ ...fresh, status }), now: () => now });

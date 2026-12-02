@@ -734,7 +734,7 @@ function renderWebResults(result, query) {
       ...(check.condition?[[m('Zustand laut Quelle'),conditionText(check.condition)]]:[]),
       ...(check.seller&&check.seller!==item.source?[[m('Quelle'),item.source]]:[]),
       ...costFields.filter(([key])=>isAmount(check[key])).map(([key,label])=>[label,money(check[key])]),
-      ...(isAmount(check.discount)?[[m('Angerechneter Rabatt'),money(check.discount)]]:[]),
+      ...(status==='confirmed' && check.discount>0?[[m('Angerechneter Rabatt'),money(check.discount)]]:[]),
       ...(check.deliveryDestination?[[m('Lieferziel des Preises'),checkedDelivery(check)]]:[]),
     ]));
     const costNote=openCosts(check);
@@ -962,9 +962,10 @@ function renderPassport() {
   };
   const expenses=costFields.filter(([key])=>isAmount(observation?.[key])).map(([key,label])=>[label,money(observation[key])]);
   const delivery = typeof observation?.delivery === 'string' && observation.delivery.trim();
-  box.append(element('span', priceLabels[priceStatus(offer.observation)], 'badge ' + offer.state),
+  const status=priceStatus(observation);
+  box.append(element('span', priceLabels[status], 'badge ' + offer.state),
     facts([...factsFor(offer), ...expenses,
-      ...(isAmount(observation?.discount)?[[m('Angerechneter Rabatt'),money(observation.discount)]]:[]),
+      ...(status==='confirmed' && observation?.discount>0?[[m('Angerechneter Rabatt'),money(observation.discount)]]:[]),
       ...(delivery?[[m('Lieferbedingungen'),delivery]]:[]),
       [m('Quelle'), new URL(offer.url).hostname]]), element('p', risk[offer.state], 'muted'));
   const costNote = openCosts(observation);

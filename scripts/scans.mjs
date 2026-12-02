@@ -106,6 +106,7 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
       && check.httpStatus === 200 && check.currency === activeMarket.currency
       && check.availability === 'active' && Number.isSafeInteger(check.price) && check.price > 0
       && check.price <= 100_000_000) {
+      if (check.discount != null && costs(check).missing.includes('discount')) continue;
       const buyerCheck = offerForDelivery(check,criteria);
       const summary = costs(buyerCheck);
       if (!acceptsOffer(check, criteria)) {

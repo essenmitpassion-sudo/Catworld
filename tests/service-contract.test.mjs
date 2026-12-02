@@ -231,6 +231,12 @@ test('Preisstatus leitet sich aus frischen Quellenfakten und einem passenden Bel
   check.discount=500;
   check.total-=500;
   check.priceConfirmation={kind:'merchant-quote',total:check.total,country:'CH',postalCode:'8000'};
+  assert.equal(priceStatus(check,now),'unverifiable','A total alone does not confirm an applied discount');
+  const withoutProof=serializeScanReply(quoted,request,now);
+  assert.equal(withoutProof.unconfirmed,1);
+  assert.deepEqual(withoutProof.items.map(item=>item.url),[quoted.items[1].url],
+    'The service preserves the independent alternative');
+  check.priceConfirmation.appliedDiscount=500;
   const confirmed=fromScan(quoted);
   assert.equal(priceStatus(confirmed,now),'confirmed');
   assert.equal(confirmed.total,9500);
@@ -244,12 +250,28 @@ test('Preisstatus leitet sich aus frischen Quellenfakten und einem passenden Bel
     {priceConfirmation:{...check.priceConfirmation,total:9501}},
     {priceConfirmation:{...check.priceConfirmation,kind:'search-snippet'}},
     {priceConfirmation:{...check.priceConfirmation,checkoutUrl:'https://example.test/'}},
+    {priceConfirmation:{...check.priceConfirmation,appliedDiscount:499}},
     {deliveryDestination:null},
     {shipping:null,total:null},
-    {discount:10001},
-    {discount:-1},
   ]) {
     const bad=structuredClone(quoted);Object.assign(bad.items[0].check,change);
-    assert.throws(()=>fromScan(bad));
+    const wire=serializeScanReply(bad,request,now);
+    assert.deepEqual(wire.items.map(item=>item.url),[quoted.items[1].url]);
+    assert.equal(wire.unconfirmed,1,'A malformed claim disqualifies the candidate');
   }
+  for(const discount of [10001,-1]) {
+    const bad=structuredClone(quoted);bad.items[0].check.discount=discount;
+    assert.throws(()=>serializeScanReply(bad,request,now),/Invalid discount/);
+  }
+
+  const differentDelivery={...input,deliveryLocation:'3000'};
+  const changed=serializeScanReply({...quoted,criteria:criteriaFor(differentDelivery)},
+    {requestId,input:differentDelivery},now).items[0].check;
+  assert.equal(changed.total,null);
+  assert.equal(changed.discount,undefined);
+  assert.equal(changed.priceConfirmation,undefined);
+
+  const regular=completeFixture();
+  regular.items[0].check.priceConfirmation={kind:'merchant-quote',total:10000,country:'CH',postalCode:'3000'};
+  assert.throws(()=>serializeScanReply(regular,request,now),/Invalid price confirmation/);
 });

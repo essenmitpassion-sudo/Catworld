@@ -56,7 +56,7 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     || missingCompleteCosts < 0 || missingCompleteCosts > Number(data.excluded ?? 0))) throw new Error('Invalid incomplete-cost count');
   if(now-Date.parse(completedAt)>=300000)return {kind:'expired'};
   if(data.sourceMode!==undefined&&!['catalog','web'].includes(/** @type {string} */(data.sourceMode)))throw new Error('Invalid source mode');
-  /** @type {Offer[]} */const items=[];const seen=new Set();let stale=0,excluded=0;
+  /** @type {Offer[]} */const items=[];const seen=new Set();let stale=0,excluded=0,unverifiedDiscounts=0;
   const receivedOfferUrls = new Set();
   for(const rawItem of data.items) {
     const item=record(rawItem),check=record(item.check),url=new URL(text(item.url,1000)),source=sourceFor(url);
@@ -76,8 +76,9 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     const destination=deliveryDestination(check.deliveryDestination);
     if(!validDiscount(check.discount,check.price))throw new Error('Invalid discount');
     const summary=costs(check);
+    if(summary.missing.includes('discount')) {unverifiedDiscounts++;continue;}
     const confirmation=check.priceConfirmation;
-    if(confirmation!=null&&!matchesPriceConfirmation(confirmation,summary.total,destination))throw new Error('Invalid price confirmation');
+    if(confirmation!=null&&!matchesPriceConfirmation(confirmation,summary.total,destination,Number(check.discount??0)))throw new Error('Invalid price confirmation');
     if(check.total!==undefined&&check.total!==summary.total)throw new Error('False total');
     /** @type {Observation} */const observation={url:url.href,marketId:'CH',sourceId:source.id,status:'http-200',productMatch:true,availability:'active',checkedAt,currency:'CHF',
       seller:text(check.seller),condition:/** @type {Observation['condition']} */(check.condition),price:/** @type {number} */(check.price),
@@ -119,7 +120,7 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
   }
   if(stale&&!items.length&&!invalidations?.length)return {kind:'expired'};
   const unverifiedCriteria=unverifiedCriteriaFor(criteria,items);
-  return {kind:'results',...base,items,completedAt,unconfirmed:stale+/** @type {number} */(data.unconfirmed??0),excluded:excluded+/** @type {number} */(data.excluded??0),
+  return {kind:'results',...base,items,completedAt,unconfirmed:stale+unverifiedDiscounts+/** @type {number} */(data.unconfirmed??0),excluded:excluded+/** @type {number} */(data.excluded??0),
     ...(unverifiedCriteria.length?{unverifiedCriteria}:{}),
     ...(invalidations===undefined?{}:{invalidations}),...(missingCompleteCosts?{missingCompleteCosts}:{}),
     ...(data.sourceMode?{sourceMode:/** @type {'catalog'|'web'} */(data.sourceMode)}:{})};
