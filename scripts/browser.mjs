@@ -215,6 +215,20 @@ try {
     await click('#outcome-edit');
     await until(()=>evaluate(`location.hash==='#suche' && document.querySelector('#search-query').value===${draft}`),'back preserves the free request');
   }
+  async function checkKnownRamModules(language) {
+    const query = language==='de' ? 'Ich suche Kingston DDR4 ECC RDIMM 16 GB, keine 4 Riegel'
+      : 'I need DDR4 ECC RDIMM 16 GB, no 4 sticks';
+    const label = language==='de' ? 'RAM-Module laut Hersteller' : 'RAM modules per manufacturer';
+    await evaluate(`document.querySelector('#search-query').value=${JSON.stringify(query)};document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))`);
+    await pointerClick('.primary-search');
+    await until(()=>evaluate("!!document.querySelector('#web-results article.offer')"),'known RAM offer appears');
+    assert(await evaluate("!document.querySelector('#web-results .offer-limitations')"),'the verified exclusion is no longer marked unknown');
+    await click('#web-results .offer summary');
+    await until(()=>evaluate(`Array.from(document.querySelectorAll('#web-results .offer details dt')).some(term=>term.textContent===${JSON.stringify(label)} && term.nextElementSibling.textContent==='1')`),'module count shown in the offer details');
+    await click('#web-results .offer-back');
+    await click('#outcome-edit');
+    await until(()=>evaluate("location.hash==='#suche'"),'return to RAM request');
+  }
   async function checkEmptyTestResults(language) {
     const input = language==='de' ? 'Samsung 990 PRO 2 TB' : 'Samsung 990 PRO 2 TB without a heatsink';
     const banner = language==='de' ? 'TESTDATEN' : 'TEST DATA';
@@ -545,6 +559,7 @@ try {
       await checkDigitalKeyGap('Steam-Key für die Schweiz noch nicht verifiziert');
       await checkDigitalOfferRanking('de');
       await checkEmptyTestResults('de');
+      await checkKnownRamModules('de');
       await evaluate("document.querySelector('#search-query').value='';document.querySelector('#search-query').focus()");
       await type('Samsung 990 PRO 1 TB');
       await key('Enter');
@@ -802,6 +817,7 @@ try {
       await checkDigitalKeyGap('Steam key for Switzerland not verified yet');
       await checkDigitalOfferRanking('en');
       await checkEmptyTestResults('en');
+      await checkKnownRamModules('en');
     }
     await click('a[href="#hilfe"]');await until(()=>visible('hilfe'),'English installation and privacy help');
     assert(await evaluate("document.querySelector('#hilfe').textContent.includes('Dictation needs microphone permission')"));

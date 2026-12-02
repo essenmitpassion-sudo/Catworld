@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {criteriaFor,withoutRefinements} from '../src/criteria.mjs';
+import {criteriaFor,unverifiedCriteriaFor,withoutRefinements} from '../src/criteria.mjs';
 import {parseDealReply} from '../src/deal-contract.mjs';
 import {normalizeSearch} from '../src/saved-searches.mjs';
 import {sharedSearchUrl,readSharedSearch} from '../src/share.mjs';
@@ -52,6 +52,32 @@ test('alternatives expand the actual provider scope while an explicit condition 
   assert.equal(called[0].criteria.deliveryLocation,undefined,'private delivery input is not provider metadata');
   assert.equal(called[1].scope,'component');
   assert(!called[1].domains.includes('ricardo.ch'));
+});
+
+test('a manufacturer-backed RAM module count verifies a whole exclusion criterion',async()=>{
+  const product='Kingston DDR4 ECC RDIMM 16 GB';
+  async function resolve(query,fields={}) {
+    const request=requestFor({query,...fields});
+    const found=await discover(request.input,catalogSearch);
+    assert.equal(found.items.length,1);
+    const observed=await scan(found,{now:()=>now,verify:async candidate=>({
+      url:candidate.url,marketId:'CH',sourceId:candidate.sourceId,mpn:candidate.mpn,seller:'DQ Solutions',
+      checkedAt:new Date(now).toISOString(),httpStatus:200,status:'partial',availability:'active',condition:'Neu',currency:'CHF',
+      price:16900,
+    })});
+    return parseDealReply(serializeScanReply(observed,request,now),request.input,now,false,requestId);
+  }
+  const four=await resolve(product+', keine 4 Riegel');
+  assert.equal(four.items.length,1);
+  assert.deepEqual(four.unverifiedCriteria??[],[]);
+  const single=await resolve(product+', no 1 module');
+  assert.equal(single.items.length,0);
+  assert.equal(single.excluded,1);
+  const compound=await resolve(product,{mustHave:'keine 4 Riegel und ohne RGB'});
+  assert.equal(compound.items.length,1);
+  assert.deepEqual(compound.unverifiedCriteria,[{kind:'must-have',value:'keine 4 Riegel und ohne RGB'}]);
+  const unchecked=unverifiedCriteriaFor({mustHave:'keine 4 Riegel'},[{check:{...four.items[0].check,mpn:'KF318LS11IB/8'}}]);
+  assert.deepEqual(unchecked,[{kind:'must-have',value:'keine 4 Riegel'}]);
 });
 
 test('the source, server and client agree about applicable price and unchecked constraints',async()=>{

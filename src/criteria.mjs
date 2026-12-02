@@ -1,5 +1,6 @@
 import { costs } from './costs.mjs';
 import { activeMarket, searchContext } from './markets.mjs';
+import { catalog } from './catalog.mjs';
 
 export const refinementFields = /** @type {const} */ (['deliveryLocation', 'allowAlternatives', 'mustHave', 'preferences']);
 
@@ -65,13 +66,33 @@ export function offerForDelivery(observation, criteria = {}) {
     delivery:null, deliveryDestination:null, discount:undefined, priceConfirmation:undefined};
 }
 
+function excludedModuleCount(criteria) {
+  const match = /^(?:kein(?:e|en)?|no|not)\s+([1-9]\d?)\s+(?:riegel|module(?:s)?|sticks?|dimms?)[.!?]?$/iu.exec(criteria.mustHave ?? '');
+  return match ? Number(match[1]) : null;
+}
+
+export function knownRamModuleCount(observation) {
+  if (!observation?.mpn) return null;
+  const product = catalog.find(item => item.moduleCount && item.mpn === observation.mpn
+    && item.sources.some(source => source.url === observation.url && source.sourceId === observation.sourceId
+      && source.marketId === observation.marketId));
+  return product?.moduleCount ?? null;
+}
+
 export function unverifiedCriteriaFor(criteria, offers = []) {
   /** @type {import('./deal-types.d.ts').UnverifiedCriterion[]} */
   const missing = [];
   if (criteria.deliveryLocation && (!offers.length || offers.some(offer => !matchesDelivery(offer.check, criteria.deliveryLocation)))) {
     missing.push({kind:'delivery', value:criteria.deliveryLocation});
   }
-  if (criteria.mustHave) missing.push({kind:'must-have', value:criteria.mustHave});
+  if (criteria.mustHave) {
+    const excluded = excludedModuleCount(criteria);
+    const verified = excluded !== null && offers.length > 0 && offers.every(({check}) => {
+      const count = knownRamModuleCount(check);
+      return count !== null && count !== excluded;
+    });
+    if (!verified) missing.push({kind:'must-have', value:criteria.mustHave});
+  }
   if (criteria.preferences) missing.push({kind:'preference', value:criteria.preferences});
   return missing;
 }
@@ -140,6 +161,8 @@ export function criteriaFor(input) {
 }
 
 export function acceptsOffer(observation, criteria = {}) {
+  const excluded = excludedModuleCount(criteria);
+  if (excluded !== null && knownRamModuleCount(observation) === excluded) return false;
   const summary = costs(offerForDelivery(observation, criteria));
   const conditionMatches = !criteria.condition || criteria.condition === 'any'
     || (criteria.condition === 'new' && observation?.condition === 'Neu')

@@ -332,6 +332,7 @@ const extra = {
   "Ob der Endpreis in dein Budget passt, ist noch offen.":"Whether the final price fits your budget is still unknown.",
   "Prüfung und offene Angaben":"Checks and missing details",
   "Herstellernummer":"Manufacturer part number",
+  "RAM-Module laut Hersteller":"RAM modules per manufacturer",
   "Zustand laut Quelle":"Condition reported by source",
   "Verkäufer laut Quelle":"Seller reported by source",
   "Unbekannt":"Unknown",

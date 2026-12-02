@@ -1,5 +1,5 @@
 import { catalog, search, compare, costFields, directLink, isAmount, maxObservationAge } from './deals.mjs';
-import { criteriaFor, unverifiedCriteriaFor } from './criteria.mjs';
+import { criteriaFor, knownRamModuleCount, unverifiedCriteriaFor } from './criteria.mjs';
 import {catalogueCategories} from './catalog.mjs';
 import {digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
 import { readSearches, storeSearch, removeSearch, searchStorageKey } from './saved-searches.mjs';
@@ -761,7 +761,9 @@ function renderWebResults(result, query) {
     const back=element('button',m('Zurück zu den Ergebnissen'),'text-button offer-back');
     back.type='button';
     back.addEventListener('click',()=>backFrom('ergebnis',summary));
+    const moduleCount = knownRamModuleCount(check);
     details.append(summary,back,facts([
+      ...(moduleCount === null ? [] : [[m('RAM-Module laut Hersteller'), String(moduleCount)]]),
       [m('Preisquelle'),new URL(item.url).hostname],
       ...(check.mpn?[[m('Herstellernummer'),check.mpn]]:[]),
       ...(check.condition?[[m('Zustand laut Quelle'),conditionText(check.condition)]]:[]),
