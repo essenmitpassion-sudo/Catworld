@@ -337,7 +337,6 @@ function refreshIntent({invalidate=true}={}) {
   if (intent.question && skippedQuestion !== input.query) {
     questionBox.hidden = false;
     const title = element('h3', m(intent.question.title));
-    title.tabIndex = -1;
     const choices = element('div', null, 'intent-choices');
     for (const capacity of intent.question.options) {
       const button = element('button', capacity);
@@ -818,11 +817,6 @@ async function submit(query, scope) {
   cancelSearch();
   get('search-query').value = query;
   refreshIntent();
-  if (!get('intent-question').hidden) {
-    navigate('suche');
-    get('intent-question').querySelector('h3').focus();
-    return;
-  }
   const form = get('search-query').form;
   let criteria;
   try {

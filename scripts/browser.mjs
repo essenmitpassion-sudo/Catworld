@@ -203,6 +203,18 @@ try {
       'return to unchanged digital search');
     await noOverflow();
   }
+  async function checkQuickSearch(query) {
+    const draft = JSON.stringify(query);
+    const requestCount = "performance.getEntriesByType('resource').filter(entry=>new URL(entry.name).pathname==='/api/discovery').length";
+    await evaluate(`document.querySelector('#search-query').value=${draft};document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))`);
+    assert(await evaluate("!document.querySelector('#intent-question').hidden"),'capacity options are available');
+    const before = await evaluate(requestCount);
+    await pointerClick('.primary-search');
+    assert(await evaluate("location.hash==='#ergebnis'"),'the first tap on Search starts without a capacity choice');
+    await until(async () => (await evaluate(requestCount))>before, 'free request reached the search endpoint');
+    await click('#outcome-edit');
+    await until(()=>evaluate(`location.hash==='#suche' && document.querySelector('#search-query').value===${draft}`),'back preserves the free request');
+  }
   async function checkDigitalOfferRanking(language) {
     const query='Dawn of War IV Commander Edition – Steam-Key, Schweiz';
     const sellers=['UNIT TEST · Kosten offen','UNIT TEST · Teurer','UNIT TEST · Bevorzugt'];
@@ -600,10 +612,7 @@ try {
       // Intent refinement happens before a request and never modifies the draft silently.
       await evaluate("document.querySelector('#max-price').value = ''; document.querySelector('#condition').value = ''; document.querySelector('#search-query').value = 'RAM für meinen PC'; document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))");
       assert.equal(await evaluate("document.querySelectorAll('#intent-question h3').length"), 1);
-      const previousResults = await evaluate("document.querySelector('#web-results').textContent");
-      await click('#suche button[type=submit]');
-      assert.equal(await evaluate('document.activeElement.tagName'), 'H3');
-      assert.equal(await evaluate("document.querySelector('#web-results').textContent"), previousResults);
+      await checkQuickSearch('RAM für meinen PC');
       await click('#intent-question button:nth-child(2)');
       assert.equal(await evaluate("document.querySelector('#search-query').value"), 'RAM 32 GB für meinen PC');
       assert(await evaluate("document.querySelector('#intent-summary').textContent.includes('von der App vorgeschlagen, von dir gewählt')"));
@@ -642,6 +651,7 @@ try {
       await evaluate("window.udiFinalOnStop=null");
       await click('[data-mic]');
       await until(() => evaluate("document.querySelector('[data-voice-status]').textContent.includes('0:01')"), 'visible recording duration');
+      const previousResults = await evaluate("document.querySelector('#web-results').textContent");
       await click('#suche button[type=submit]');
       assert.equal(await evaluate("document.querySelector('[data-mic]').getAttribute('aria-pressed')"), 'false');
       assert.equal(await evaluate("document.querySelector('#web-results').textContent"), previousResults, 'stopping a recording does not start a search');
@@ -745,6 +755,7 @@ try {
     assert(await evaluate(`(()=>{const original=Date.now;Date.now=()=>original()+300001;try{document.querySelector('#web-results a').click();return document.querySelector('#web-results').textContent.includes('expired')&&!document.querySelector('#web-results a')}finally{Date.now=original}})()`),'English expired offers are removed');
     await evaluate("document.querySelector('#search-query').value='SSD for my PC';document.querySelector('#max-price').value='';document.querySelector('#condition').value='';document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))");
     assert(await evaluate("document.querySelector('#intent-question').textContent.includes('How much SSD storage')"));
+    if (width===390) await checkQuickSearch('SSD for my photo library');
     await evaluate("document.querySelector('#search-query').value='';document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}));window.udiTranscript='My PC needs more storage'");
     await click('[data-mic]');await until(()=>evaluate("document.querySelector('#search-query').value==='My PC needs more storage' && document.querySelector('[data-mic]').getAttribute('aria-pressed')==='false'"),'English dictation with test adapter');
     assert.equal(await evaluate('window.udiSpeechLanguage'),'en-GB');
