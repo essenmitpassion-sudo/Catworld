@@ -1,5 +1,5 @@
 
-import {parseDealReply,prepareSearch} from './deal-contract.mjs';
+import {parseUsbDealReply,prepareSearch} from './deal-contract.mjs';
 
 import {usbCatalogHeader,usbCatalogPath,usbCatalogPort} from './native-usb-catalog-address.mjs';
 
@@ -30,7 +30,7 @@ export function usbCatalogClient(bridge) {
       if(reply.status!==200)return {kind:failures[reply.status]??'unavailable'};
       try {
         if(new TextEncoder().encode(JSON.stringify(reply.data)).length>65536)return {kind:'invalid-response'};
-        return parseDealReply(reply.data,prepared,Date.now(),false,requestId);
+        return await parseUsbDealReply(reply.data,prepared,requestId,signal);
       } catch {return {kind:'invalid-response'};}
     },
   });

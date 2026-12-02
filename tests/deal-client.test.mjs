@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDealClient} from '../src/deal-client.mjs';
+import {parseDealReply,parseUsbDealReply} from '../src/deal-contract.mjs';
 
 const endpoint='https://udi.example.com/api/v1/search';
 const origin='https://udi.example.com';
@@ -65,6 +66,33 @@ test('leere Ergebnisse bleiben leer; abgelaufene und doppelte Angebote bleiben n
   p=payload();p.items[0].check.checkedAt=new Date(now-300001).toISOString();p.items[0].expiresAt=new Date(now-1).toISOString();
   assert.equal((await client(async()=>response(p)).search(input)).kind,'expired');
 });
+test('USB waits for a small host clock lead without changing evidence or accepting stale responses',async()=>{
+  function at(time) {
+    const data=payload();
+    data.dataMode='live';
+    data.completedAt=new Date(time).toISOString();
+    data.items[0].check.checkedAt=data.completedAt;
+    data.items[0].expiresAt=new Date(time+300000).toISOString();
+    return data;
+  }
+  const ahead=at(Date.now()+400);
+  assert.throws(()=>parseDealReply(ahead,input,Date.now(),false,requestId),/Future response/);
+  const result=await parseUsbDealReply(ahead,input,requestId);
+  assert.equal(result.kind,'results');
+  assert.equal(result.items[0].check.checkedAt,ahead.items[0].check.checkedAt);
+  assert.equal(result.items[0].expiresAt,ahead.items[0].expiresAt);
+  assert.equal((await parseUsbDealReply(at(Date.now()-300001),input,requestId)).kind,'expired');
+  await assert.rejects(parseUsbDealReply(at(Date.now()+10000),input,requestId),/Future response/);
+  await assert.rejects(parseUsbDealReply(at(Date.now()+400),input,'different-request'),/Unsupported response/);
+  const contradictory=at(Date.now());
+  contradictory.items[0].check.checkedAt=new Date(Date.now()+60000).toISOString();
+  await assert.rejects(parseUsbDealReply(contradictory,input,requestId),/Invalid freshness/);
+  const controller=new AbortController();
+  const pending=parseUsbDealReply(at(Date.now()+50),input,requestId,controller.signal);
+  controller.abort();
+  assert.equal((await pending).kind,'cancelled');
+});
+
 test('Zeitlimit gilt auch für hängende Tokenlieferanten; verspätete Tokens lösen keinen Abruf aus',async()=>{
   let finish,calls=0;const pending=new Promise(resolve=>{finish=resolve;});
   const result=await client(async()=>{calls++;return response(payload());},{getAccessToken:()=>pending,timeoutMs:20}).search(input);

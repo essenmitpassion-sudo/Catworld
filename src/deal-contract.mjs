@@ -37,6 +37,25 @@ export function prepareSearch(input) {
   for (const field of refinementFields) delete prepared[field];
   return {...prepared,...refinements,.../** @type {import('./deal-types.d.ts').SearchContext} */(searchContext(input))};
 }
+/**
+ * A nearby USB host can finish a response slightly ahead of the phone's clock.
+ * Wait briefly for the original timestamps, then apply the same strict checks.
+ * @param {unknown} raw
+ * @param {SearchInput} input
+ * @param {string} requestId
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<DealReply>}
+ */
+export async function parseUsbDealReply(raw,input,requestId,signal) {
+  const data=record(raw);
+  const ahead=typeof data.completedAt==='string' ? Date.parse(data.completedAt)-Date.now() : NaN;
+  if(data.requestId===requestId && data.schemaVersion===1 && data.dataMode==='live' && ahead>0 && ahead<=1000) {
+    await new Promise(resolve=>setTimeout(resolve,ahead));
+  }
+  if(signal?.aborted)return {kind:'cancelled'};
+  return parseDealReply(raw,input,Date.now(),false,requestId);
+}
+
 /** @param {unknown} raw @param {SearchInput} input @param {number} now @param {boolean} allowTestData @param {string} requestId @returns {DealReply} */
 export function parseDealReply(raw,input,now,allowTestData,requestId) {
   const data=record(raw),context=searchContext(input),criteria=criteriaFor(input);
