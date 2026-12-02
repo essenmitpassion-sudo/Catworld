@@ -1,10 +1,14 @@
 # Status · 29.11.2026
 
-## Fortsetzung · 01.12.2026
+## Fortsetzung · 02.12.2026
+
+UDI berücksichtigt einen positiven Rabatt nur mit passendem Händler- oder Checkout-Beleg. Die Regression bestätigt, dass ein unbelegter Rabatt andere Treffer nicht verdrängt. 211 Tests, Typprüfung, Build und Browser-Smoke bestanden. Der Live-Abruf am PC zeigte CHF 450.90 als Artikelpreis bei MIXEL und offene Gesamtkosten. Als Nächstes folgen Edition und CH-Aktivierung für digitale Angebote. [Nachweis](docs/evidence/2026-12-02-loaded-discount-verification.md).
+
+## Ausgangsstand · 01.12.2026
 
 Der Recovery-Standard ist aufgenommen. Die vorhandene USB-APK lässt sich `2655e5f` zuordnen. Die derzeit installierte App ist separat zu identifizieren. Im vorhandenen Dienst ist der reale Schweizer Hardware-Katalog belegt. Für den ersten verbindlichen digitalen Fall fehlen freigegebene KI-/Suchanbindung und Angebotsnachweise. Bei Wiederaufnahme zuerst diese Lücken in der [Nachweismatrix](docs/PILOT-TEST.md#recovery-freigabe-und-nachweismatrix) prüfen und die Loaded-Regression umsetzen.
 
-Die Umsetzung bleibt pausiert. Im zuletzt dokumentierten nativen Lauf hat iOS ohne Dienst beim Simulatorstart das Zeitlimit erreicht. Die Gerätefreigabe bleibt offen. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026) · [Mobile Abnahme](docs/evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f).
+Im zuletzt dokumentierten nativen Lauf hat iOS ohne Dienst beim Simulatorstart das Zeitlimit erreicht. Die Gerätefreigabe bleibt offen. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026) · [Mobile Abnahme](docs/evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f).
 
 ## Mobiler Suchablauf
 
