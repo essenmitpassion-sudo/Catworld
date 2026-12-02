@@ -54,6 +54,9 @@ test('USB HTTP boundary separates verified, no-match, uncovered and failed searc
   assert.equal((await request({}, {[usbCatalogHeader]:'0'})).status,403);
   assert.equal((await request({query:'https://example.test'})).status,400);
   assert.equal((await request({query:'DDR5 RAM 128 GB'})).status,422);
+  const precise=await request({query:'96 GB DDR5, maximal CHF 600, Versand nach Bern, keine 4 Riegel'});
+  assert.equal(precise.status,422);
+  assert.deepEqual(await precise.json(),{kind:'outside-catalog'});
   assert.equal(calls,0,'rejected and uncovered requests do not query a source');
   const available=await request();
   assert.equal(available.status,200);

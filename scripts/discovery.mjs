@@ -1,5 +1,5 @@
 import { criteriaFor } from '../src/criteria.mjs';
-import { catalog, conflictsWithCatalogCapacity, partNumbers } from '../src/deals.mjs';
+import { catalog, conflictsWithCatalogCapacity, conflictsWithCatalogRamGeneration, partNumbers } from '../src/deals.mjs';
 import {searchContext} from '../src/markets.mjs';
 import {digitalKeyRequest} from '../src/digital-key.mjs';
 import { sources as webSources } from './sources.mjs';
@@ -62,7 +62,8 @@ export async function discover(input, webSearch, {excludedSources=[],approvedDig
       if (!evidence.includes(requestedPart)) continue;
     }
     const knownProduct = catalog.find(product => product.sources.some(source => source.url === url.href));
-    if (knownProduct && conflictsWithCatalogCapacity(query, knownProduct)) continue;
+    if (knownProduct && (conflictsWithCatalogCapacity(query, knownProduct)
+      || conflictsWithCatalogRamGeneration(query, knownProduct))) continue;
     const expectedPart = requestedPart ?? knownProduct?.mpn;
     items.set(id, {
       title: knownProduct ? knownProduct.name + ' · ' + knownProduct.variant : title,

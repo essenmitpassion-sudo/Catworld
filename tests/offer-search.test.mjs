@@ -51,6 +51,40 @@ test('Rückfrage benötigt keinen Abruf; unbekannte Wünsche nutzen nur ausdrüc
   assert.equal(result.sourceMode,'web');assert.deepEqual(result.items,[]);assert.equal(web,1);assert.equal(sources,0);
 });
 
+test('a known DDR4 offer cannot satisfy an explicit DDR5 search through discovery or the response contract',async()=>{
+  const compatible={...input,query:'Kingston DDR4 ECC RDIMM 16 GB'};
+  const ctx=context();
+  const normal=createOfferSearch({verify:async item=>fixture(item),now:()=>now});
+  const candidate=(await normal(compatible,ctx)).items[0];
+  assert.equal(candidate.mpn,'KSM29RD8/16MEI');
+  let verifyCalls=0;
+  const search=createOfferSearch({
+    now:()=>now,
+    webSearch:async()=>[{url:candidate.url,title:candidate.title}],
+    verify:async item=>{verifyCalls++;return fixture(item);},
+  });
+  for(const query of [
+    '96 GB DDR5, maximal CHF 600, Versand nach Bern, keine 4 Riegel',
+    'I need 96 GB DDR5 RAM, not DDR4',
+    'DDR5 statt DDR4',
+  ]) {
+    const result=await search({...input,query},ctx);
+    assert.equal(result.kind,'results');
+    assert.equal(result.sourceMode,'web');
+    assert.deepEqual(result.items,[],query);
+  }
+  assert.equal(verifyCalls,0,'known incompatible candidates are removed before retailer verification');
+  const allowed=await search({...input,query:'16 GB RAM, DDR4 oder DDR5'},ctx);
+  assert.equal(allowed.items[0].mpn,candidate.mpn,'an expressly allowed alternative remains eligible');
+  const wrong={...input,query:'96 GB DDR5 RAM'};
+  const serialized=serializeScanReply(allowed,{input:wrong,requestId:ctx.requestId},now);
+  assert.deepEqual(serialized.items,[],'the server response contract filters it independently');
+  const unfiltered=serializeScanReply(allowed,{input:{...input,query:'16 GB RAM, DDR4 oder DDR5'},requestId:ctx.requestId},now);
+  const rejected=parseDealReply(unfiltered,wrong,now,false,ctx.requestId);
+  assert.deepEqual(rejected.items,[]);
+  assert.equal(rejected.excluded,1);
+});
+
 test('Commander Steam-Key verlangt Edition, Key-Auslieferung und ausdrückliche Schweizer Aktivierung',async()=>{
   const request={...input,query:'Warhammer 40,000: Dawn of War IV – Commander Edition, Steam-Key für die Schweiz'};
   const ctx=context();

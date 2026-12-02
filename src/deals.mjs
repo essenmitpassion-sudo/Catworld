@@ -41,6 +41,16 @@ export function search(query) {
   });
 }
 
+export function conflictsWithCatalogRamGeneration(query, product) {
+  if (product.category !== 'ram') return false;
+  const generation = /\bddr[3-5]l?\b/i.exec(product.variant)?.[0].toLowerCase();
+  if (!generation) return false;
+  const mentions = [...query.toLowerCase().matchAll(/\b(?:(ohne|kein(?:e[nrms]?)?|nicht|statt|without|no|not|instead of)\s+)?(ddr[3-5]l?)\b/g)];
+  if (mentions.some(([, exclusion, version]) => exclusion && version === generation)) return true;
+  const requested = mentions.filter(([, exclusion]) => !exclusion);
+  return requested.length > 0 && !requested.some(([, , version]) => version === generation);
+}
+
 export function conflictsWithCatalogCapacity(query, product) {
   const words = tokens(withoutBudget(query));
   const model = tokens(product.model).join(' ');

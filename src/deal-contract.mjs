@@ -4,7 +4,7 @@ import {criteriaFor,acceptsOffer,refinementFields,offerForDelivery,unverifiedCri
 import {costs,isAmount,matchesPriceConfirmation,validDiscount} from './costs.mjs';
 import {sourceFor} from './sources.mjs';
 import {digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
-import {catalog,maxObservationAge,partNumbers} from './deals.mjs';
+import {catalog,conflictsWithCatalogRamGeneration,maxObservationAge,partNumbers} from './deals.mjs';
 
 export const additionalSourcesAccept = 'application/vnd.udi.deals.v1+json; profile=additional-sources';
 /** @typedef {import('./deal-types.d.ts').SearchInput} SearchInput */
@@ -97,7 +97,9 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     const title=text(item.title),key=url.href;
     receivedOfferUrls.add(url.href);
     if(expires<=now||now-checked>=300000){stale++;continue;}
-    if(!acceptsOffer(observation,criteria)){excluded++;continue;}
+    if((knownProduct && conflictsWithCatalogRamGeneration(input.query,knownProduct)) || !acceptsOffer(observation,criteria)) {
+      excluded++;continue;
+    }
     if(seen.has(key))continue;seen.add(key);
     const buyerObservation=offerForDelivery(observation,criteria);
     const buyerCosts=costs(buyerObservation);
