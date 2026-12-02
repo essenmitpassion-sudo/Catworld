@@ -2,7 +2,9 @@
 
 ## Fortsetzung · 02.12.2026
 
-UDI berücksichtigt einen positiven Rabatt nur mit passendem Händler- oder Checkout-Beleg. Die Regression bestätigt, dass ein unbelegter Rabatt andere Treffer nicht verdrängt. 211 Tests, Typprüfung, Build und Browser-Smoke bestanden. Der Live-Abruf am PC zeigte CHF 450.90 als Artikelpreis bei MIXEL und offene Gesamtkosten. Als Nächstes folgen Edition und CH-Aktivierung für digitale Angebote. [Nachweis](docs/evidence/2026-12-02-loaded-discount-verification.md).
+UDI berücksichtigt einen positiven Rabatt nur mit passendem Händler- oder Checkout-Beleg. Die Regression bestätigt, dass ein unbelegter Rabatt andere Treffer nicht verdrängt. 211 Tests, Typprüfung, Build und Browser-Smoke bestanden. Der Live-Abruf am PC zeigte CHF 450.90 als Artikelpreis bei MIXEL und offene Gesamtkosten. [Rabattnachweis](docs/evidence/2026-12-02-loaded-discount-verification.md).
+
+Der digitale Filter verlangt für Dawn of War IV die Commander Edition, einen Steam-Key und einen ausdrücklichen Nachweis der Schweizer Aktivierung. Gültige und widersprüchliche Belege sind im gemeinsamen Suchpfad getestet. Der Quellenmangel ist im Browser DE/EN sichtbar und die Nutzereingabe bleibt bearbeitbar. Für einen Live-Treffer fehlen ein zugelassener Händlerabruf und vollständige Belege für Bestand, Aktivierung und CHF-Endpreis. [Nachweis](docs/evidence/2026-12-02-digital-key-evidence.md).
 
 ## Ausgangsstand · 01.12.2026
 
