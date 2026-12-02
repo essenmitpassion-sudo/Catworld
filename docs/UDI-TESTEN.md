@@ -3,11 +3,11 @@
 ## Android mit echten Händlerangeboten per USB
 
 1. Im Projekt `node scripts/native-usb-catalog-service.mjs` starten. Der Dienst hört nur auf dem PC unter `127.0.0.1:4188`.
-2. Auf dem verbundenen Android-Gerät USB-Debugging für diesen Rechner freigeben. Die geprüfte APK «UDI Android Händlerangebote USB.apk» über ADB installieren. Ein Update über die vorhandene Test-App ist mit identischem Signaturzertifikat und `adb -s SERIENNUMMER install -r PFAD_ZUR_APK` möglich. `adb -s SERIENNUMMER reverse --no-rebind tcp:4188 tcp:4188` verbindet die App mit dem Dienst.
+2. Auf dem verbundenen Android-Gerät USB-Debugging für diesen Rechner freigeben. Die aktuelle geprüfte APK «UDI Android USB 2d59ccc.apk» aus dem lokalen Ausgabeordner über ADB installieren. Ein Update über die vorhandene Test-App ist mit identischem Signaturzertifikat und `adb -s SERIENNUMMER install -r PFAD_ZUR_APK` möglich. `adb -s SERIENNUMMER reverse --no-rebind tcp:4188 tcp:4188` verbindet die App mit dem Dienst.
 3. UDI öffnen und nach «Samsung 990 PRO 2 TB» suchen. Die Schweiz-Quellen werden bei Bedarf geprüft. Öffne den Preisbeleg und den Händlerlink. Versand und Endpreis können offen bleiben. «Arbeitsspeicher DDR5 128 GB» zeigt derzeit die Kataloglücke.
 4. Für den geschützten Anmeldeablauf gelten die separat freigegebenen HTTPS- und Authentifizierungsziele. Die simulierten Daten dienen den getrennten automatisierten Prüfungen.
 
-Zum lokalen Bauen JDK 21, Android SDK 36 und ADB verwenden. Aus dem Projekt `UDI_NATIVE_USB_CATALOG=1`, `npm run native:prepare` und `npm run native:check` ausführen. Im Ordner `android` anschliessend `.\gradlew.bat :app:assembleDebug -PudiNativeUsbCatalog=1`. Die APK liegt danach in `android/app/build/outputs/apk/debug/app-debug.apk`. [Aktueller Abnahmenachweis](evidence/2026-11-28-android-usb-feedback.md#mobile-abnahme-mit-echten-angeboten).
+Zum lokalen Bauen JDK 21, Android SDK 36 und ADB verwenden. Aus dem Projekt `UDI_NATIVE_USB_CATALOG=1`, `npm run native:prepare` und `npm run native:check` ausführen. Im Ordner `android` anschliessend `.\gradlew.bat :app:assembleDebug -PudiNativeUsbCatalog=1`. Die APK liegt danach in `android/app/build/outputs/apk/debug/app-debug.apk`. [Aktueller APK-Nachweis mit SHA-256](evidence/2026-12-02-pareto-search-audit.md#aktuelle-android-usb-test-apk).
 
 ## Native Prüfung
 

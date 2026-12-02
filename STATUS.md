@@ -1,5 +1,9 @@
 # Status · 29.11.2026
 
+## Aktueller Abgleich · 02.12.2026
+
+Die [zentrale Aufgabenliste](docs/TASKS.md) ordnet Anforderungen und Gerätefeedback stabilen IDs zu. «Suchen» startet jetzt auch bei sichtbarem Kapazitätsvorschlag direkt. Leere Testantworten sind als solche markiert. Beide Korrekturen sind auf Deutsch und Englisch im Browser geprüft. Die signierte Android-USB-APK liegt für `2d59ccc` vor. Der nächste Schritt ist die bereits reproduzierte überflüssige RAM-Kapazitätsfrage. [Abgleich und Nachweise](docs/evidence/2026-12-02-pareto-search-audit.md).
+
 ## Fortsetzung · 02.12.2026
 
 UDI berücksichtigt einen positiven Rabatt nur mit passendem Händler- oder Checkout-Beleg. Die Regression bestätigt, dass ein unbelegter Rabatt andere Treffer nicht verdrängt. 211 Tests, Typprüfung, Build und Browser-Smoke bestanden. Der Live-Abruf am PC zeigte CHF 450.90 als Artikelpreis bei MIXEL und offene Gesamtkosten. [Rabattnachweis](docs/evidence/2026-12-02-loaded-discount-verification.md).

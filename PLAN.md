@@ -1,5 +1,7 @@
 # Universal Deal Intelligence
 
+Die [zentrale Aufgabenliste](docs/TASKS.md) führt IDs, Herkunft, Abhängigkeiten, Status und die aktuelle Pareto-Reihenfolge. Die folgenden Abschnitte bewahren Detailplanung und frühere Entscheidungen.
+
 ## Verified Deal Intelligence · Fortsetzung ab 01.12.2026
 
 Der [Produktauftrag Verified Deal Intelligence](docs/requirements/2026-12-01-verified-deal-intelligence.md) bestimmt die Empfehlungslogik. Der [Recovery-Standard](docs/requirements/2026-12-01-real-product-recovery.md) bestimmt die praktische Abnahme und Freigabe. Der erste echte Anwendungsfall ist **Dawn of War IV – Commander Edition als verfügbarer Steam-Key mit CH-Aktivierung**. Der Loaded-Fall liefert die Regression. Eine Schweizer Hardware-Suche bleibt als unabhängiger Beleg für die bestehende Infrastruktur nutzbar.
@@ -21,7 +23,7 @@ Der [Produktauftrag Verified Deal Intelligence](docs/requirements/2026-12-01-ver
 
 ## Mobiler Suchablauf · 29.11.2026
 
-Die Anforderungen UI-01 bis UI-05 stehen mit Nachweisen und offenen Schritten im [bestehenden Abnahmebogen](docs/PILOT-TEST.md#mobiler-suchablauf--ui-01-bis-ui-05--29112026). Diese Liste ist der Einstieg für die Fortsetzung. Native Live-Nachweise je Plattform getrennt halten.
+Die Anforderungen UI-01 bis UI-05 stehen mit Nachweisen und offenen Schritten im [bestehenden Abnahmebogen](docs/PILOT-TEST.md#mobiler-suchablauf--ui-01-bis-ui-05--29112026). Für die Fortsetzung gilt die Reihenfolge der [zentralen Aufgabenliste](docs/TASKS.md). Native Live-Nachweise je Plattform getrennt halten.
 
 ## Pareto-Fortsetzung · übersichtliche Suche und tägliche Updates
 
