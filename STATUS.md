@@ -8,7 +8,7 @@ Der digitale Filter verlangt für Dawn of War IV die Commander Edition, einen St
 
 Die digitale Ergebnisansicht zeigt den günstigsten bestätigten Endpreis für vergleichbare Angebote zuerst. Offene Kandidaten bleiben aufklappbar. Abweichende Postleitzahlen verlangen eine Präzisierung. Die Prüfung mit Testdaten bestand auf Deutsch und Englisch. Die Schweizer Hardware-Gegenprobe zeigte erneut CHF 450.90 Artikelpreis bei MIXEL, mit offenem Endpreis. [Nachweis](docs/evidence/2026-12-02-digital-purchase-readiness.md).
 
-Die Android-USB-APK auf `fb5a1dd` ist lokal gebaut und mit dem bisherigen Entwicklungszertifikat verifiziert. ADB meldete kein erreichbares Gerät. iOS-USB-Assets stimmen überein. [APK-Nachweis](docs/evidence/2026-12-02-digital-purchase-readiness.md#android-usb-apk).
+Die Android-USB-APK auf `fb5a1dd` ist lokal gebaut und mit dem bisherigen Entwicklungszertifikat verifiziert. ADB meldete kein erreichbares Gerät. Beide Android-Emulatorprofile bestanden. Der USB-Suchdienst lieferte am PC DE/EN zwei echte Schweizer Artikelpreise mit offenem Endpreis. [APK-Nachweis](docs/evidence/2026-12-02-digital-purchase-readiness.md#android-usb-apk).
 
 ## Ausgangsstand · 01.12.2026
 
