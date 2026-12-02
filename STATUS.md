@@ -8,13 +8,13 @@ Der digitale Filter verlangt für Dawn of War IV die Commander Edition, einen St
 
 Die digitale Ergebnisansicht zeigt den günstigsten bestätigten Endpreis für vergleichbare Angebote zuerst. Offene Kandidaten bleiben aufklappbar. Abweichende Postleitzahlen verlangen eine Präzisierung. Die Prüfung mit Testdaten bestand auf Deutsch und Englisch. Die Schweizer Hardware-Gegenprobe zeigte erneut CHF 450.90 Artikelpreis bei MIXEL, mit offenem Endpreis. [Nachweis](docs/evidence/2026-12-02-digital-purchase-readiness.md).
 
-Die Android-USB-APK auf `fb5a1dd` ist lokal gebaut und mit dem bisherigen Entwicklungszertifikat verifiziert. ADB meldete kein erreichbares Gerät. Beide Android-Emulatorprofile bestanden. Der USB-Suchdienst lieferte am PC DE/EN zwei echte Schweizer Artikelpreise mit offenem Endpreis. [APK-Nachweis](docs/evidence/2026-12-02-digital-purchase-readiness.md#android-usb-apk).
+Die Android-USB-APK auf `fb5a1dd` ist lokal gebaut und mit dem bisherigen Entwicklungszertifikat verifiziert. ADB meldete kein erreichbares Gerät. Android-Emulator und iOS-Simulator bestanden je beide Profile, ohne Dienst und mit isolierten Testdaten. Der USB-Suchdienst lieferte am PC DE/EN zwei echte Schweizer Artikelpreise mit offenem Endpreis. [APK-Nachweis](docs/evidence/2026-12-02-digital-purchase-readiness.md#android-usb-apk).
 
 ## Ausgangsstand · 01.12.2026
 
 Der Recovery-Standard ist aufgenommen. Die vorhandene USB-APK lässt sich `2655e5f` zuordnen. Die derzeit installierte App ist separat zu identifizieren. Im vorhandenen Dienst ist der reale Schweizer Hardware-Katalog belegt. Für den ersten verbindlichen digitalen Fall fehlen freigegebene KI-/Suchanbindung und Angebotsnachweise. Bei Wiederaufnahme zuerst diese Lücken in der [Nachweismatrix](docs/PILOT-TEST.md#recovery-freigabe-und-nachweismatrix) prüfen und die Loaded-Regression umsetzen.
 
-Im zuletzt dokumentierten nativen Lauf hat iOS ohne Dienst beim Simulatorstart das Zeitlimit erreicht. Die Gerätefreigabe bleibt offen. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026) · [Mobile Abnahme](docs/evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f).
+Im damaligen nativen Lauf hatte iOS ohne Dienst beim Simulatorstart das Zeitlimit erreicht. Die Gerätefreigabe bleibt offen. [Fortsetzungsplan](PLAN.md#verified-deal-intelligence--fortsetzung-ab-01122026) · [Mobile Abnahme](docs/evidence/2026-11-29-mobile-search-astra.md#mobile-abnahme-a-bis-f).
 
 ## Mobiler Suchablauf
 

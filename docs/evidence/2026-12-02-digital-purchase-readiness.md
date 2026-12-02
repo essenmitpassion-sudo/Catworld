@@ -23,6 +23,7 @@ Zwei Freitextanfragen auf Deutsch und Englisch erreichten denselben isoliert ges
 |---|---|
 | Android ohne Dienst | Emulator installiert und gestartet. Freie Suche, Meldung zum fehlenden Dienst, Speichern, Watchlist und Wiederherstellung bestanden. Deutsch und Englisch geprüft. [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46959719461/job/143743975902). |
 | Android mit Testdienst | Emulator installiert und gestartet. Anmeldung, abgelehnter Code, offene und bestätigte Testpreise, deaktivierter Händlerlink, Plus-Kontingent und Wiederherstellung von Sitzung und Suche bestanden. [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46959719461/job/143743976042). |
-| iOS | Identische USB-UI-Dateien geprüft. Die getrennten iOS-Läufe ohne Dienst und mit Testdaten laufen im [Native-CI-Lauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46959719461). |
+| iOS ohne Dienst | Simulator-App kompiliert. Freie Suche, Meldung zum fehlenden Dienst und Speichern auf Deutsch und Englisch bestanden. Der XCTest-Bildbeleg wurde exportiert. [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46959719461/job/143743975971). |
+| iOS mit Testdienst | Simulator-App installiert und gestartet. Anmeldung und abgelehnter Code, offene und bestätigte Testpreise, Zeitlimit, widersprüchliches Angebot sowie Dienstfehler bestanden. Entwurf blieb beim Fehler erhalten. Sitzung, Plus-Kontingent und gespeicherte Suche waren nach dem Neustart wieder verfügbar. [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46959719461/job/143743975084). |
 
 Der Live-Ablauf mit Anmeldung und echten Angeboten bleibt für beide physischen Plattformen offen.
