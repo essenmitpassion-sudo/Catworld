@@ -15,6 +15,8 @@ const swissSources = [
   { domain:'shop.mixel.ch',hostname:'shop.mixel.ch',name:'MIXEL Shop',path:/^\/product\/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209$/,verifiable:true,interval:10_000 },
   { domain:'ricardo.ch',name:'Ricardo',path:/^\/de\/a\/[\w-]+-(\d{8,})\/?$/,marketplace:true,verifiable:true },
   { domain:'tutti.ch',name:'tutti.ch',path:/^\/de\/vi\/(?:[\w-]+\/)*(\d{6,})\/?$/,marketplace:true,verifiable:true },
+  { domain:'greenmangaming.com',name:'Green Man Gaming',digitalKey:true,path:/^\/games\/warhammer-40000-dawn-of-war-iv-commander-edition-pc\/$/ },
+  { domain:'dreamgame.com',name:'DreamGame',digitalKey:true,path:/^\/de\/warhammer-40000-dawn-of-war-iv-commander-edition$/ },
 ];
 export const sources=swissSources.map(source=>Object.freeze({
   ...source, id:source.domain, hostname:source.hostname ?? 'www.'+source.domain, marketId:'CH',

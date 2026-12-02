@@ -3,6 +3,7 @@ import {searchContext} from './markets.mjs';
 import {criteriaFor,acceptsOffer,refinementFields,offerForDelivery,unverifiedCriteriaFor} from './criteria.mjs';
 import {costs,isAmount,matchesPriceConfirmation,validDiscount} from './costs.mjs';
 import {sourceFor} from './sources.mjs';
+import {digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
 import {catalog,maxObservationAge,partNumbers} from './deals.mjs';
 
 export const additionalSourcesAccept = 'application/vnd.udi.deals.v1+json; profile=additional-sources';
@@ -40,6 +41,7 @@ export function prepareSearch(input) {
 export function parseDealReply(raw,input,now,allowTestData,requestId) {
   const data=record(raw),context=searchContext(input),criteria=criteriaFor(input);
   const [requestedMpn]=partNumbers(input.query);
+  const digitalKey=digitalKeyRequest(input.query);
   if(data.requestId!==requestId||data.schemaVersion!==1||!['live','test'].includes(/** @type {string} */(data.dataMode))||(data.dataMode==='test'&&!allowTestData))throw new Error('Unsupported response');
   if(data.marketId!==context.marketId||data.deliveryCountry!==context.deliveryCountry||data.currency!==context.currency)throw new Error('Wrong market');
   const c=record(data.criteria);
@@ -56,13 +58,17 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     || missingCompleteCosts < 0 || missingCompleteCosts > Number(data.excluded ?? 0))) throw new Error('Invalid incomplete-cost count');
   if(now-Date.parse(completedAt)>=300000)return {kind:'expired'};
   if(data.sourceMode!==undefined&&!['catalog','web'].includes(/** @type {string} */(data.sourceMode)))throw new Error('Invalid source mode');
-  /** @type {Offer[]} */const items=[];const seen=new Set();let stale=0,excluded=0,unverifiedDiscounts=0;
+  /** @type {Offer[]} */const items=[];const seen=new Set();let stale=0,excluded=0,unverified=0;
   const receivedOfferUrls = new Set();
   for(const rawItem of data.items) {
     const item=record(rawItem),check=record(item.check),url=new URL(text(item.url,1000)),source=sourceFor(url);
     if(!source||url.hash||item.sourceId!==source.id||item.marketId!==context.marketId||item.status!=='partial'||item.type!==('marketplace' in source?'listing':'shop'))throw new Error('Invalid offer source');
     if([...url.searchParams].some(([k,v])=>source.domain!=='digitec.ch'||!['supplier','shid'].includes(k)||!/^\d{1,15}$/.test(v)))throw new Error('Invalid offer URL');
     if(check.url!==url.href||check.sourceId!==source.id||check.marketId!==context.marketId||check.currency!=='CHF'||check.status!=='http-200'||check.productMatch!==true||check.availability!=='active')throw new Error('Unconfirmed offer');
+    if ((source.digitalKey || digitalKey!==undefined || check.digitalKey!==undefined)
+      && (!source.digitalKey || check.condition!=='Neu' || !matchesDigitalKey(check.digitalKey,digitalKey))) {
+      unverified++;continue;
+    }
     if(item.mpn!==undefined&&item.mpn!==check.mpn)throw new Error('Wrong variant');
     const knownProduct=catalog.find(product=>product.sources.some(entry=>{
       const known=new URL(entry.url);return known.hostname.replace(/^www\./,'')===url.hostname.replace(/^www\./,'')&&known.pathname===url.pathname;
@@ -76,7 +82,7 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     const destination=deliveryDestination(check.deliveryDestination);
     if(!validDiscount(check.discount,check.price))throw new Error('Invalid discount');
     const summary=costs(check);
-    if(summary.missing.includes('discount')) {unverifiedDiscounts++;continue;}
+    if(summary.missing.includes('discount')) {unverified++;continue;}
     const confirmation=check.priceConfirmation;
     if(confirmation!=null&&!matchesPriceConfirmation(confirmation,summary.total,destination,Number(check.discount??0)))throw new Error('Invalid price confirmation');
     if(check.total!==undefined&&check.total!==summary.total)throw new Error('False total');
@@ -87,7 +93,7 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
       ...(check.discount==null?{}:{discount:/** @type {number} */(check.discount)}),
       ...(confirmation==null?{}:{priceConfirmation:/** @type {import('./deal-types.d.ts').PriceConfirmation} */({...record(confirmation)})}),
       total:summary.total,minimum:/** @type {number} */(summary.minimum),missing:summary.missing,
-      ...(check.mpn===undefined?{}:{mpn:text(check.mpn,100)})};
+      ...(check.mpn===undefined?{}:{mpn:text(check.mpn,100)}),...(digitalKey?{digitalKey}:{})};
     const title=text(item.title),key=url.href;
     receivedOfferUrls.add(url.href);
     if(expires<=now||now-checked>=300000){stale++;continue;}
@@ -120,7 +126,7 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
   }
   if(stale&&!items.length&&!invalidations?.length)return {kind:'expired'};
   const unverifiedCriteria=unverifiedCriteriaFor(criteria,items);
-  return {kind:'results',...base,items,completedAt,unconfirmed:stale+unverifiedDiscounts+/** @type {number} */(data.unconfirmed??0),excluded:excluded+/** @type {number} */(data.excluded??0),
+  return {kind:'results',...base,items,completedAt,unconfirmed:stale+unverified+/** @type {number} */(data.unconfirmed??0),excluded:excluded+/** @type {number} */(data.excluded??0),
     ...(unverifiedCriteria.length?{unverifiedCriteria}:{}),
     ...(invalidations===undefined?{}:{invalidations}),...(missingCompleteCosts?{missingCompleteCosts}:{}),
     ...(data.sourceMode?{sourceMode:/** @type {'catalog'|'web'} */(data.sourceMode)}:{})};

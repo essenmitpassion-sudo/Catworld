@@ -51,6 +51,58 @@ test('Rückfrage benötigt keinen Abruf; unbekannte Wünsche nutzen nur ausdrüc
   assert.equal(result.sourceMode,'web');assert.deepEqual(result.items,[]);assert.equal(web,1);assert.equal(sources,0);
 });
 
+test('Commander Steam-Key verlangt Edition, Key-Auslieferung und ausdrückliche Schweizer Aktivierung',async()=>{
+  const request={...input,query:'Warhammer 40,000: Dawn of War IV – Commander Edition, Steam-Key für die Schweiz'};
+  const ctx=context();
+  const first='https://www.greenmangaming.com/games/warhammer-40000-dawn-of-war-iv-commander-edition-pc/';
+  const rival='https://www.dreamgame.com/de/warhammer-40000-dawn-of-war-iv-commander-edition';
+  const direct='https://store.steampowered.com/sub/1624417/';
+  const title='Warhammer 40,000: Dawn of War IV Commander Edition';
+  const proof={productId:'steam:2272360',edition:'commander',platform:'steam',delivery:'key',activationCountry:'CH'};
+  let providerDomains,discoveryCalls=0;
+  const sourceCalls=[];
+  const verified=async item=>{
+    sourceCalls.push(item.url);
+    return {url:item.url,sourceId:item.sourceId,marketId:'CH',status:'partial',httpStatus:200,
+      checkedAt:new Date(now).toISOString(),productMatch:true,availability:'active',seller:'UNIT TEST',
+      condition:'Neu',currency:'CHF',price:item.url===first?8000:6000,
+      digitalKey:item.url===first?proof:rivalProof};
+  };
+  let rivalProof;
+  const search=createOfferSearch({now:()=>now,verify:verified,
+    approvedDigitalSources:['greenmangaming.com','dreamgame.com'],webSearch:async ({domains})=>{
+    discoveryCalls++;
+    providerDomains=domains;
+    return [rival,direct,first].map(url=>({url,title}));
+  }});
+  for(const invalidProof of [undefined,{...proof,edition:'standard'},{...proof,activationCountry:'DE'},
+    {...proof,activationCountry:'WW'},{...proof,delivery:'account'},{...proof,delivery:'license'},
+    {...proof,platform:'epic'},{...proof,productId:'steam:1'}]) {
+    rivalProof=invalidProof;
+    const raw=await search(request,ctx);
+    assert.equal(raw.kind,'results');
+    assert.deepEqual(raw.items.map(item=>item.url),[first]);
+    assert.equal(raw.unconfirmed,1);
+    const wire=serializeScanReply(raw,{input:request,requestId:ctx.requestId},now);
+    assert.deepEqual(parseDealReply(wire,request,now,false,ctx.requestId).items[0].check.digitalKey,proof);
+    wire.items[0].check.digitalKey={...proof,activationCountry:'WW'};
+    const rejected=parseDealReply(wire,request,now,false,ctx.requestId);
+    assert.deepEqual(rejected.items,[]);
+    assert.equal(rejected.unconfirmed,2);
+  }
+  assert.deepEqual(providerDomains.toSorted(),['dreamgame.com','greenmangaming.com']);
+  assert(!sourceCalls.includes(direct));
+  const before=discoveryCalls;
+  for(const query of ['Dawn of War IV Standard Edition Steam-Key','Dawn of War IV Steam-Key ohne Commander Edition',
+    'Dawn of War IV Commander Edition oder Standard Edition Steam-Key','Dawn of War IV Commander Edition ohne Steam-Key']) {
+    assert.deepEqual(await search({...request,query},ctx),{kind:'outside-catalog'});
+  }
+  assert.equal(discoveryCalls,before);
+  const catalogOnly=createOfferSearch({now:()=>now,verify:()=>assert.fail('Digital fetch needs an approved adapter'),
+    webSearch:()=>assert.fail('A general web adapter must not receive an unapproved digital search')});
+  assert.deepEqual(await catalogOnly(request,ctx),{kind:'outside-catalog'});
+});
+
 test('Abbruch stoppt den tatsächlichen Scan vor weiteren Kandidaten und vor verspäteten Ergebnissen',async()=>{
   const controller=new AbortController(),ctx={...context(),signal:controller.signal};let sources=0;
   const search=createOfferSearch({now:()=>now,verify:async item=>{sources++;controller.abort();return fixture(item);}});

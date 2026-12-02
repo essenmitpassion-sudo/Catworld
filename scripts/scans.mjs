@@ -6,6 +6,7 @@ import { costs } from '../src/costs.mjs';
 import { acceptsOffer, offerForDelivery, unverifiedCriteriaFor } from '../src/criteria.mjs';
 import {activeMarket,searchContext} from '../src/markets.mjs';
 import {sourceFor} from './sources.mjs';
+import {matchesDigitalKey} from '../src/digital-key.mjs';
 
 const journals = new Map();
 const interruptedChecks = new Set([
@@ -106,6 +107,8 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
       && check.httpStatus === 200 && check.currency === activeMarket.currency
       && check.availability === 'active' && Number.isSafeInteger(check.price) && check.price > 0
       && check.price <= 100_000_000) {
+      if ((source.digitalKey || discovery.digitalKey || check.digitalKey!==undefined)
+        && (!source.digitalKey || check.condition!=='Neu' || !matchesDigitalKey(check.digitalKey,discovery.digitalKey))) continue;
       if (check.discount != null && costs(check).missing.includes('discount')) continue;
       const buyerCheck = offerForDelivery(check,criteria);
       const summary = costs(buyerCheck);

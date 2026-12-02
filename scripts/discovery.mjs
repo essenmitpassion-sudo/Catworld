@@ -1,13 +1,14 @@
 import { criteriaFor } from '../src/criteria.mjs';
 import { catalog, conflictsWithCatalogCapacity, partNumbers } from '../src/deals.mjs';
 import {searchContext} from '../src/markets.mjs';
+import {digitalKeyRequest} from '../src/digital-key.mjs';
 import { sources as webSources } from './sources.mjs';
 
 export class InvalidSearch extends Error {
   name = 'InvalidSearch';
 }
 
-export async function discover(input, webSearch, {excludedSources=[]}={}) {
+export async function discover(input, webSearch, {excludedSources=[],approvedDigitalSources=[]}={}) {
   const query = typeof input?.query === 'string' ? input.query.trim() : '';
   const requestedScope = input?.scope;
   if (!query || query.length > 300 || /https?:\/\/|www\./i.test(query)
@@ -17,6 +18,8 @@ export async function discover(input, webSearch, {excludedSources=[]}={}) {
   let criteria;
   try { criteria = criteriaFor({ ...input, query }); } catch (error) { throw new InvalidSearch(error.message); }
   const context=searchContext(input);
+  const digitalKey=digitalKeyRequest(query);
+  if (digitalKey===null) return {kind:'outside-catalog'};
   const secondhand = /\b(gebraucht\w*|secondhand|second.hand|refurbished|ricardo|tutti|used|pre-owned)\b/i.test(query);
   const completePc = /\b(komplett.pc|gaming.pc|desktop.pc|gebraucht\w* (?:gaming[- ]?)?pc|fertig.pc)\b/i.test(query);
   const outcome = /\b(mehr speicher|zu wenig speicher|zu langsam|pc aufrüsten|more storage|more memory|not enough storage|too slow|upgrade (?:my |a )?pc)\b/i.test(query);
@@ -26,7 +29,9 @@ export async function discover(input, webSearch, {excludedSources=[]}={}) {
   }
   const scope = newOnly ? 'component' : requestedScope ?? (secondhand || criteria.condition === 'used' ? 'secondhand' : criteria.allowAlternatives ? 'both' : 'component');
   const sources = webSources.filter(source => source.marketId===context.marketId && !excludedSources.includes(source.id)
+    && (digitalKey ? source.digitalKey && approvedDigitalSources.includes(source.id) : !source.digitalKey)
     && (scope === 'both' || Boolean(source.marketplace) === (scope === 'secondhand')));
+  if (digitalKey && !sources.length) return {kind:'outside-catalog'};
   // Keep locally entered delivery and arbitrary details out of provider metadata.
   const {maxTotal,condition,completeCostsOnly}=criteria;
   const rows = await webSearch({ query, scope, domains: sources.map(source => source.domain), criteria:{maxTotal,condition,completeCostsOnly},...context });
@@ -67,5 +72,5 @@ export async function discover(input, webSearch, {excludedSources=[]}={}) {
     });
     if (items.size === 6) break;
   }
-  return { kind: 'results', items: [...items.values()], criteria,...context };
+  return { kind: 'results', items: [...items.values()], criteria,...context, ...(digitalKey?{digitalKey}:{}) };
 }

@@ -320,6 +320,7 @@ const extra = {
   "Gesamtkosten inklusive bekannter Pflichtkosten":"Total cost including known mandatory charges",
   "Bisher bekannte Kosten: {amount}. Der Endpreis ist noch offen.":"Costs known so far: {amount}. The final price is still unknown.",
   "Quelle meldet verfügbar · geprüft {checkedAt} (CH)":"Source reports available · checked {checkedAt} (CH)",
+  "Steam-Key · Aktivierung in der Schweiz bestätigt":"Steam key · activation in Switzerland confirmed",
   "Ob der Endpreis in dein Budget passt, ist noch offen.":"Whether the final price fits your budget is still unknown.",
   "Prüfung und offene Angaben":"Checks and missing details",
   "Herstellernummer":"Manufacturer part number",

@@ -1,6 +1,7 @@
 // Internal codec only, not a network route or authentication implementation.
 // Only actual scan output belongs here; explicit test markers always fail closed.
 import {prepareSearch,parseDealReply} from '../src/deal-contract.mjs';
+import {digitalKeyRequest,matchesDigitalKey} from '../src/digital-key.mjs';
 
 function record(value) {
   if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Invalid service record');
@@ -22,6 +23,7 @@ export function serializeScanReply(raw,request,now=Date.now()) {
   const {requestId,input}=readServiceRequest({schemaVersion:1,...record(request).input,requestId:request.requestId});
   const result=record(raw);requireLive(result);
   if(!['results','clarification'].includes(result.kind))throw new Error('Unsupported scan result');
+  const digitalKey=digitalKeyRequest(input.query);
   let items,unconfirmed=result.unconfirmed;
   if(result.kind==='results') {
     if(!Array.isArray(result.items)||result.items.length>3)throw new Error('Invalid scan item count');
@@ -29,10 +31,11 @@ export function serializeScanReply(raw,request,now=Date.now()) {
     for(const rawItem of result.items) {
       const item=record(rawItem),check=record(item.check);requireLive(item);requireLive(check);
       // The existing page adapter's partial status means structured offer data
-      // on this exact page. Corroborate an explicit candidate MPN as well;
-      // HTTP200 alone never establishes identity. Generic listings stay open.
+      // on this exact page. Require category-appropriate identity evidence.
+      const matchesProduct=digitalKey ? matchesDigitalKey(check.digitalKey,digitalKey)
+        : typeof item.mpn==='string' && Boolean(item.mpn) && check.mpn===item.mpn;
       if(check.status!=='partial'||check.httpStatus!==200||(check.productMatch!==undefined&&check.productMatch!==true)
-        ||typeof item.mpn!=='string'||!item.mpn||check.mpn!==item.mpn) {unmatched++;continue;}
+        ||!matchesProduct) {unmatched++;continue;}
       items.push({...item,check:{...check,status:'http-200',productMatch:true,
         shipping:check.shipping===undefined?null:check.shipping,taxes:check.taxes===undefined?null:check.taxes,
         imports:check.imports===undefined?null:check.imports,fees:check.fees===undefined?null:check.fees}});

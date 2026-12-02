@@ -716,6 +716,7 @@ function renderWebResults(result, query) {
     const meta = element('p',m(result.testData?'Testdaten · beispielhafte Prüfzeit {checkedAt}':'Quelle meldet verfügbar · geprüft {checkedAt} (CH)',()=>({checkedAt:formatDate(check.checkedAt)})), 'offer-meta');
     meta.prepend(icon('clock'));
     box.append(heading, layout, meta);
+    if(check.digitalKey) box.append(element('p',m('Steam-Key · Aktivierung in der Schweiz bestätigt'),'muted'));
     if (item.budgetStatus === 'unknown-total') box.append(element('p', m('Ob der Endpreis in dein Budget passt, ist noch offen.'), 'muted'));
     const details=element('details',null,'offer-details');
     const summary=element('summary',m('Preisdetails und Quelle'));

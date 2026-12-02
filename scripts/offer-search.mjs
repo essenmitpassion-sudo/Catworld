@@ -5,8 +5,9 @@ import {discover} from './discovery.mjs';
 import {catalogSearch} from './catalog-search.mjs';
 import {scan} from './scans.mjs';
 
-export function createOfferSearch({verify,webSearch=null,now=Date.now,excludedSources=[]}={}) {
-  if(typeof verify!=='function'||(webSearch!==null&&typeof webSearch!=='function')||typeof now!=='function')throw new Error('Missing approved search adapter');
+export function createOfferSearch({verify,webSearch=null,now=Date.now,excludedSources=[],approvedDigitalSources=[]}={}) {
+  if(typeof verify!=='function'||(webSearch!==null&&typeof webSearch!=='function')||typeof now!=='function'
+    ||!Array.isArray(approvedDigitalSources))throw new Error('Missing approved search adapter');
   return async(input,{subject,requestId,signal,additionalSources=true}={})=>{
     if(typeof subject!=='string'||!/^[A-Za-z0-9:_|.-]{1,128}$/.test(subject)||typeof requestId!=='string'||!/^[a-f0-9]{32}$/.test(requestId)
       ||!(signal instanceof AbortSignal))throw new Error('Missing authenticated request context');
@@ -23,7 +24,7 @@ export function createOfferSearch({verify,webSearch=null,now=Date.now,excludedSo
       }
       sourceMode='web';
       const rows=await webSearch(query,{signal});signal.throwIfAborted();return rows;
-    },{excludedSources:additionalSources?excludedSources:[...excludedSources,'shop.mixel.ch']});
+    },{approvedDigitalSources,excludedSources:additionalSources?excludedSources:[...excludedSources,'shop.mixel.ch']});
     signal.throwIfAborted();
     if(outsideCatalog)return {kind:'outside-catalog'};
     // Do not select a shared personal journal from user-controlled input. Public
