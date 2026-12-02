@@ -203,6 +203,66 @@ try {
       'return to unchanged digital search');
     await noOverflow();
   }
+  async function checkDigitalOfferRanking(language) {
+    const query='Dawn of War IV Commander Edition – Steam-Key, Schweiz';
+    const sellers=['UNIT TEST · Kosten offen','UNIT TEST · Teurer','UNIT TEST · Bevorzugt'];
+    const draft=JSON.stringify(query);
+    const now=Date.now();
+    const items=sellers.map((seller,index)=>{
+      const url='https://unit.test/offer/'+index;
+      const total=[null,9400,8900][index];
+      const check={url,seller,price:total??4000,total,currency:'CHF',availability:'active',
+        checkedAt:new Date(now).toISOString(),shipping:total===null?null:0,taxes:0,imports:0,fees:0,
+        digitalKey:{productId:'steam:2272360',edition:'commander',platform:'steam',delivery:'key',activationCountry:'CH'},
+        deliveryDestination:{country:'CH',postalCode:'8000'},
+        ...(total===null?{}:{priceConfirmation:{total,kind:'checkout',country:'CH',postalCode:'8000'}})};
+      return {title:'TEST · Commander Edition',url,source:seller,type:'shop',expiresAt:new Date(now+60000).toISOString(),check};
+    });
+    async function present(selected) {
+      await evaluate(`(()=>{
+        const fetchBefore=window.fetch;
+        window.fetch=(path,options)=>{
+          if(path!=='./api/discovery')return fetchBefore(path,options);
+          window.fetch=fetchBefore;
+          return Promise.resolve(Response.json({kind:'results',items:${JSON.stringify(selected)},testData:true,unconfirmed:0,excluded:0}));
+        };
+        const field=document.querySelector('#search-query');
+        field.value=${draft};
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+        field.form.requestSubmit();
+      })()`);
+      await until(()=>evaluate("document.querySelector('#web-results .fixture-price-note')!==null"),'digital fixture result is explicitly marked');
+    }
+    const top="Array.from(document.querySelectorAll('#web-results > .offer .eyebrow'),node=>node.textContent.trim())";
+    await present(items);
+    assert.deepEqual(await evaluate(top),[sellers[2]],'only the lowest confirmed total appears in the default view');
+    assert.equal(await evaluate("document.querySelector('#web-results > details').open"),false);
+    assert(await evaluate("!document.querySelector('#web-results a')"),'synthetic prices must not link to a merchant');
+    await click('#web-results > details > summary');
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#web-results > details article .eyebrow'),node=>node.textContent.trim())"),[sellers[0],sellers[1]]);
+    await click('#web-results > details article .offer-details > summary');
+    await until(()=>evaluate("location.hash==='#angebot'"),'alternative details route');
+    await click('#web-results > details article .offer-details[open] .offer-back');
+    await until(()=>evaluate("location.hash==='#ergebnis' && document.querySelector('#web-results > details').open"),'return to expanded variants');
+    const locationVariant=structuredClone(items[1]);
+    locationVariant.check.deliveryDestination.postalCode='3000';
+    locationVariant.check.priceConfirmation.postalCode='3000';
+    await present([locationVariant,items[2]]);
+    assert.deepEqual(await evaluate(top),[],'quotes for different locations do not produce a winner');
+    assert.equal(await evaluate("document.querySelector('#web-results .offer-receipt').textContent"),
+      language==='de'?'Lieferort für den Preisvergleich angeben':'Enter your delivery location to compare prices');
+    const withoutConfirmation=structuredClone(items[2]);
+    delete withoutConfirmation.check.priceConfirmation;
+    await present([items[0],withoutConfirmation]);
+    assert.deepEqual(await evaluate(top),[],'complete costs still need a confirmed total');
+    assert.equal(await evaluate("document.querySelector('#web-results .offer-receipt').textContent"),
+      language==='de'?'Kein kaufbereiter Treffer belegt':'No purchase-ready offer verified');
+    assert.equal(await evaluate("document.querySelector('#web-results > details').open"),false);
+    await click('#outcome-edit');
+    await until(()=>evaluate(`location.hash==='#suche' && document.querySelector('#search-query').value===${draft}`),
+      'digital draft remains editable');
+    await noOverflow();
+  }
   async function noOverflow() {
     assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
     assert(await evaluate("document.querySelector('main').scrollWidth<=document.querySelector('main').clientWidth"),'app content reflows without horizontal clipping');
@@ -441,6 +501,7 @@ try {
     await until(() => visible('suche'), 'search');
     if (width === 390) {
       await checkDigitalKeyGap('Steam-Key für die Schweiz noch nicht verifiziert');
+      await checkDigitalOfferRanking('de');
       await evaluate("document.querySelector('#search-query').value='';document.querySelector('#search-query').focus()");
       await type('Samsung 990 PRO 1 TB');
       await key('Enter');
@@ -691,7 +752,10 @@ try {
     await evaluate("navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('denied','NotAllowedError'))");await click('[data-mic]');
     await until(()=>evaluate("document.querySelector('[data-voice-status]').textContent.includes('No microphone access')"),'English microphone permission refusal');
     await click('.share-search summary');await click('[data-share-prepare]');assert(await evaluate("document.querySelector('[data-share-status]').textContent.toLowerCase().includes('local test link')"));
-    if(width===390)await checkDigitalKeyGap('Steam key for Switzerland not verified yet');
+    if(width===390) {
+      await checkDigitalKeyGap('Steam key for Switzerland not verified yet');
+      await checkDigitalOfferRanking('en');
+    }
     await click('a[href="#hilfe"]');await until(()=>visible('hilfe'),'English installation and privacy help');
     assert(await evaluate("document.querySelector('#hilfe').textContent.includes('Dictation needs microphone permission')"));
     await noOverflow();

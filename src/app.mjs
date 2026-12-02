@@ -1,7 +1,7 @@
 import { catalog, search, compare, costFields, directLink, isAmount, maxObservationAge } from './deals.mjs';
 import { criteriaFor, unverifiedCriteriaFor } from './criteria.mjs';
 import {catalogueCategories} from './catalog.mjs';
-import {digitalKeyRequest} from './digital-key.mjs';
+import {digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
 import { readSearches, storeSearch, removeSearch, searchStorageKey } from './saved-searches.mjs';
 import {createSearchPersistence,nativeSearchPreferences} from './search-persistence.mjs';
 import {bindDailyUpdate} from './daily-update.mjs';
@@ -681,7 +681,16 @@ function renderWebResults(result, query) {
     target.replaceChildren(note);
     return;
   }
-  const priced = result.items.map(item => ({ item, status:priceStatus(item.check) }));
+  const digitalKey=digitalKeyRequest(query);
+  const now=Date.now();
+  const current = digitalKey ? result.items.filter(item=>item.check.availability==='active'
+    && Date.parse(item.expiresAt)>now && matchesDigitalKey(item.check.digitalKey,digitalKey)) : result.items;
+  const priced = current.map(item => ({ item, status:priceStatus(item.check,now) }));
+  const digitalChoices = digitalKey ? priced.filter(({item,status})=>status==='confirmed'
+    && !unverifiedCriteriaFor(activeCriteria,[item]).some(({kind})=>kind!=='preference')) : [];
+  const comparable = digitalChoices.every(({item})=>
+    item.check.priceConfirmation.postalCode===digitalChoices[0].item.check.priceConfirmation.postalCode);
+  const best = comparable ? digitalChoices.toSorted((a,b)=>a.item.check.total-b.item.check.total)[0] : undefined;
   const count = priced.length;
   const confirmed = priced.filter(({status}) => status === 'confirmed').length;
   const checked = priced.filter(({status}) => status === 'checked').length;
@@ -690,15 +699,24 @@ function renderWebResults(result, query) {
   else if (confirmed > 0) verdict = m('Endpreis für {confirmed} von {count} bestätigt', {confirmed,count});
   else if (checked === count) verdict = m(count === 1 ? 'Endpreis laut Quelle' : 'Endpreise laut Quellen');
   else if (checked > 0) verdict = m('Endpreise teilweise offen');
+  if(digitalKey) verdict=m(best?'Günstigster bestätigter Endpreis der geprüften Treffer'
+    :comparable?'Kein kaufbereiter Treffer belegt':'Lieferort für den Preisvergleich angeben');
   const intro = element('div', null, 'section-heading');
-  intro.append(element('p', verdict, 'offer-receipt'),
-    element('span',m(count===1?'{count} Angebot':'{count} Angebote',{count}),'unit'));
+  intro.append(element('p', verdict, 'offer-receipt'));
+  if(!digitalKey) intro.append(element('span',m(count===1?'{count} Angebot':'{count} Angebote',{count}),'unit'));
+  if(digitalKey && !comparable) {
+    const refine=element('button',m('Suche verfeinern'),'text-button');
+    refine.type='button';
+    refine.addEventListener('click',openRefinement);
+    intro.append(refine);
+  }
   if (result.sourceMode === 'catalog' && !result.testData && !usbCatalogMode) intro.append(element('p', m('Prüfung der bekannten Katalogquellen'), 'muted'));
   if(result.unconfirmed>0)intro.append(element('p',m('Teilweise geprüfte Quellen'),'muted'));
   appendUnverifiedCriteria(intro,result);
   const previousCard = get('results').querySelector('.surface');
   previousCard?.setAttribute('hidden', '');
-  const cards = priced.map(({item,status}) => {
+  const renderOffer = (row, group) => {
+    const {item,status}=row;
     const box = element('article', null, 'surface offer');
     const heading = element('div', null, 'offer-heading');
     const source=element('p',item.check.seller||item.source,'eyebrow');
@@ -750,24 +768,36 @@ function renderWebResults(result, query) {
     ]));
     const costNote=openCosts(check);
     if(costNote)details.append(costNote);
-    offerDetails.set(identifier,{details,summary,back});
-    const action = result.testData?element('p',m('Testdaten: Anbieterlink deaktiviert.'),'muted')
-      :link(item.type === 'listing' ? m('Inserat öffnen') : m('Angebotsseite öffnen'), item.url, 'button', true);
-    action.addEventListener('click', event => {
-      if (Date.now() >= Date.parse(item.expiresAt)) {
-        event.preventDefault();
-        renderWebResults({ kind: 'expired' }, query);
-      }
-    });
+    offerDetails.set(identifier,{details,summary,back,group});
     const actions = element('div', null, 'actions');
-    actions.append(action);
+    if (result.testData) actions.append(element('p',m('Testdaten: Anbieterlink deaktiviert.'),'muted'));
+    else if (!digitalKey || (comparable && digitalChoices.includes(row))) {
+      const action=link(item.type === 'listing' ? m('Inserat öffnen') : m('Angebotsseite öffnen'), item.url, 'button', true);
+      action.addEventListener('click', event => {
+        if (Date.now() >= Date.parse(item.expiresAt)) {
+          event.preventDefault();
+          renderWebResults({ kind: 'expired' }, query);
+        }
+      });
+      actions.append(action);
+    }
     if (!result.testData && product) {
       actions.append(productAction(m('Deal Passport'), 'passport', product, item.source));
     }
-    box.append(details, actions);
+    box.append(details);
+    if(actions.childElementCount) box.append(actions);
     return box;
-  });
-  target.replaceChildren(intro, ...cards);
+  };
+  const visible = digitalKey ? (best ? [best] : []) : priced;
+  target.replaceChildren(intro, ...visible.map(row=>renderOffer(row)));
+  const alternatives = digitalKey ? priced.filter(row=>row!==best) : [];
+  if (alternatives.length) {
+    const group=element('details',null,'surface');
+    const offers=element('div',null,'stack');
+    offers.append(...alternatives.map(row=>renderOffer(row,group)));
+    group.append(element('summary',m('Weitere Angebote prüfen')),offers);
+    target.append(group);
+  }
   if(result.testData)intro.append(element('p',m('TESTDATEN – keine aktuellen Kaufangebote. Es wurde kein Anbieter geprüft.'),'fixture-price-note'));
   applyOfferHistory();
   const expiry = Math.min(...result.items.map(item => Date.parse(item.expiresAt)));
@@ -1107,7 +1137,10 @@ function renderWatchlist() {
 
 function applyOfferHistory() {
   const selected=routeHash()==='angebot'?history.state?.udiOffer:null;
-  for(const [identifier,entry] of offerDetails)entry.details.open=identifier===selected;
+  for(const [identifier,entry] of offerDetails) {
+    entry.details.open=identifier===selected;
+    if (entry.details.open && entry.group) entry.group.open=true;
+  }
   get('search-outcome').toggleAttribute('data-offer-view',offerDetails.has(selected));
 }
 
