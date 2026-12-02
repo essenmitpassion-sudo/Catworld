@@ -617,6 +617,8 @@ function renderWebResults(result, query) {
     target.replaceChildren(note);
     return;
   }
+  const testDataNote = result.testData
+    ? element('p',m('TESTDATEN – keine aktuellen Kaufangebote. Es wurde kein Anbieter geprüft.'),'fixture-price-note') : null;
   if (result.kind === 'results' && !result.items.length && result.missingCompleteCosts > 0) {
     const note = message(m('Kein Gesamtpreis bestätigt'), m('Für die infrage kommenden Angebote fehlen einzelne Kostenangaben.'));
     const review = element('button', m('Kostenfilter prüfen'), 'text-button');
@@ -626,6 +628,7 @@ function renderWebResults(result, query) {
       get('search-query').form.elements.completeCostsOnly.focus();
     });
     note.append(review);
+    if(testDataNote)note.prepend(testDataNote);
     if(result.unconfirmed>0)note.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
     appendUnverifiedCriteria(note,result);
     target.replaceChildren(note);
@@ -651,6 +654,7 @@ function renderWebResults(result, query) {
       results: result.excluded
         ? m('Die geprüften Angebote erfüllen deine Kaufkriterien nicht. Du kannst dein Budget oder den Zustand anpassen.')
         : result.unconfirmed ? m('Wir konnten die gefundenen Angebote gerade nicht aktuell bestätigen. Versuche es später erneut.')
+        : result.testData ? m('Keine passenden Testangebote gefunden.')
         : m('Keine passenden aktuellen Angebote gefunden. Ändere deinen Suchwunsch oder versuche es später erneut.'),
       expired: m('Die Angebotsprüfung ist abgelaufen. Suche erneut für den aktuellen Stand.'),
     };
@@ -668,6 +672,7 @@ function renderWebResults(result, query) {
       || (result.kind==='results' && result.unconfirmed>0 && !result.excluded);
     const note=failed?message(priceLabels.unverifiable,messages[result.kind]):element('div',null,'surface');
     if(!failed)note.append(element('p',messages[result.kind]??messages.unavailable,'muted'));
+    if(testDataNote)note.prepend(testDataNote);
     if(result.kind==='results' && result.excluded>0 && result.unconfirmed>0) {
       note.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
     }
@@ -797,7 +802,7 @@ function renderWebResults(result, query) {
     group.append(element('summary',m('Weitere Angebote prüfen')),offers);
     target.append(group);
   }
-  if(result.testData)intro.append(element('p',m('TESTDATEN – keine aktuellen Kaufangebote. Es wurde kein Anbieter geprüft.'),'fixture-price-note'));
+  if(testDataNote)intro.append(testDataNote);
   applyOfferHistory();
   const expiry = Math.min(...result.items.map(item => Date.parse(item.expiresAt)));
   resultsExpiry = setTimeout(() => renderWebResults({ kind: 'expired' }, query), Math.max(1, expiry - Date.now()));

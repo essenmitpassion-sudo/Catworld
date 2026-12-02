@@ -215,6 +215,36 @@ try {
     await click('#outcome-edit');
     await until(()=>evaluate(`location.hash==='#suche' && document.querySelector('#search-query').value===${draft}`),'back preserves the free request');
   }
+  async function checkEmptyTestResults(language) {
+    const input = language==='de' ? 'Samsung 990 PRO 2 TB' : 'Samsung 990 PRO 2 TB without a heatsink';
+    const banner = language==='de' ? 'TESTDATEN' : 'TEST DATA';
+    const empty = language==='de' ? 'Keine passenden Testangebote gefunden.' : 'No matching test offers found.';
+    const costFilter = language==='de' ? 'Kostenfilter prüfen' : 'Review cost filter';
+    for (const incomplete of [false,true]) {
+      const reply = {kind:'results',marketId:'CH',deliveryCountry:'CH',currency:'CHF',
+        items:[],excluded:incomplete?1:0,unconfirmed:0,testData:true,
+        ...(incomplete?{missingCompleteCosts:1}:{})};
+      await evaluate(`(()=>{
+        const original=window.fetch;
+        window.fetch=(path,options)=>{
+          if(path!=='./api/discovery')return original(path,options);
+          window.fetch=original;
+          return Promise.resolve(Response.json(${JSON.stringify(reply)}));
+        };
+        const field=document.querySelector('#search-query');
+        field.value=${JSON.stringify(input)};
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+        field.form.requestSubmit();
+      })()`);
+      await until(()=>evaluate("location.hash==='#ergebnis' && !document.querySelector('[data-cancel-search]')"),'empty test reply rendered');
+      const label=await evaluate("document.querySelector('#web-results .fixture-price-note')?.textContent");
+      assert(label?.includes(banner),'empty test results are explicitly marked');
+      const expected = JSON.stringify(incomplete ? costFilter : empty);
+      assert(await evaluate(`document.querySelector('#web-results').textContent.includes(${expected})`),'empty test results retain the right outcome or action');
+      assert(await evaluate("!document.querySelector('#web-results a[href]')"),'empty test results have no merchant links');
+      await click('#outcome-edit');
+    }
+  }
   async function checkDigitalOfferRanking(language) {
     const query='Dawn of War IV Commander Edition – Steam-Key, Schweiz';
     const sellers=['UNIT TEST · Kosten offen','UNIT TEST · Teurer','UNIT TEST · Bevorzugt'];
@@ -514,6 +544,7 @@ try {
     if (width === 390) {
       await checkDigitalKeyGap('Steam-Key für die Schweiz noch nicht verifiziert');
       await checkDigitalOfferRanking('de');
+      await checkEmptyTestResults('de');
       await evaluate("document.querySelector('#search-query').value='';document.querySelector('#search-query').focus()");
       await type('Samsung 990 PRO 1 TB');
       await key('Enter');
@@ -766,6 +797,7 @@ try {
     if(width===390) {
       await checkDigitalKeyGap('Steam key for Switzerland not verified yet');
       await checkDigitalOfferRanking('en');
+      await checkEmptyTestResults('en');
     }
     await click('a[href="#hilfe"]');await until(()=>visible('hilfe'),'English installation and privacy help');
     assert(await evaluate("document.querySelector('#hilfe').textContent.includes('Dictation needs microphone permission')"));

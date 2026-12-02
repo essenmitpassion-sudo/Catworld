@@ -286,6 +286,7 @@ const extra = {
   "Gib einen Kaufwunsch als Text ohne Webadresse ein.":"Describe what you want to buy as text without a web address.",
   "Die geprüften Angebote erfüllen deine Kaufkriterien nicht. Du kannst dein Budget oder den Zustand anpassen.":"The checked offers do not meet your buying criteria. You can adjust your budget or condition.",
   "Wir konnten die gefundenen Angebote gerade nicht aktuell bestätigen. Versuche es später erneut.":"We could not confirm the offers are current. Try again later.",
+  "Keine passenden Testangebote gefunden.":"No matching test offers found.",
   "Keine passenden aktuellen Angebote gefunden. Ändere deinen Suchwunsch oder versuche es später erneut.":"No matching current offers found. Change your request or try again later.",
   "Die Angebotsprüfung ist abgelaufen. Suche erneut für den aktuellen Stand.":"The offer check has expired. Search again for the current status.",
   "Endpreis noch offen":"Final price still unknown",
