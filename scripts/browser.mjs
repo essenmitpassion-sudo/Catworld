@@ -203,11 +203,11 @@ try {
       'return to unchanged digital search');
     await noOverflow();
   }
-  async function checkQuickSearch(query) {
+  async function checkQuickSearch(query, {suggestion = true} = {}) {
     const draft = JSON.stringify(query);
     const requestCount = "performance.getEntriesByType('resource').filter(entry=>new URL(entry.name).pathname==='/api/discovery').length";
     await evaluate(`document.querySelector('#search-query').value=${draft};document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))`);
-    assert(await evaluate("!document.querySelector('#intent-question').hidden"),'capacity options are available');
+    assert.equal(await evaluate("!document.querySelector('#intent-question').hidden"),suggestion,'capacity options only appear if the request needs them');
     const before = await evaluate(requestCount);
     await pointerClick('.primary-search');
     assert(await evaluate("location.hash==='#ergebnis'"),'the first tap on Search starts without a capacity choice');
@@ -652,6 +652,7 @@ try {
       await click('#intent-question button:last-child');
       assert.equal(await evaluate("document.querySelector('#search-query').value"), 'RAM für meinen PC');
       assert(await evaluate("document.querySelector('#intent-summary').textContent.includes('Kapazität offen')"));
+      await checkQuickSearch('DDR5 RAM für einen PC mit 96 GB',{suggestion:false});
 
       await evaluate("document.querySelector('#search-query').value='Bitte gebraucht.'; document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))");
       await click('[data-mic]');
@@ -786,7 +787,10 @@ try {
     assert(await evaluate(`(()=>{const original=Date.now;Date.now=()=>original()+300001;try{document.querySelector('#web-results a').click();return document.querySelector('#web-results').textContent.includes('expired')&&!document.querySelector('#web-results a')}finally{Date.now=original}})()`),'English expired offers are removed');
     await evaluate("document.querySelector('#search-query').value='SSD for my PC';document.querySelector('#max-price').value='';document.querySelector('#condition').value='';document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))");
     assert(await evaluate("document.querySelector('#intent-question').textContent.includes('How much SSD storage')"));
-    if (width===390) await checkQuickSearch('SSD for my photo library');
+    if (width===390) {
+      await checkQuickSearch('SSD for my photo library');
+      await checkQuickSearch('I want RAM, ideally 2 × 48 GB or 128 GB DDR5',{suggestion:false});
+    }
     await evaluate("document.querySelector('#search-query').value='';document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}));window.udiTranscript='My PC needs more storage'");
     await click('[data-mic]');await until(()=>evaluate("document.querySelector('#search-query').value==='My PC needs more storage' && document.querySelector('[data-mic]').getAttribute('aria-pressed')==='false'"),'English dictation with test adapter');
     assert.equal(await evaluate('window.udiSpeechLanguage'),'en-GB');
