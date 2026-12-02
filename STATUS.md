@@ -1,5 +1,9 @@
 # Status · 29.11.2026
 
+## Kaufempfehlung · 02.12.2026
+
+Ein bestätigter CHF-Endpreis für eine konkrete Variante und Schweizer Liefer-PLZ bleibt die wichtigste offene Voraussetzung. Die öffentlichen Versand- und Zahlungsbedingungen von DQ und MIXEL sind geprüft. UDI kann für zwei belegte Kingston-Varianten jetzt einen einfachen Modul-Ausschluss anhand des Herstellerbelegs prüfen. Das Paket `c7b5791` ist auf dem Android-Handy installiert. Ein Herstellermodul stand im echten DQ-Angebot. [Quellenprüfung und Fortschritt](docs/evidence/2026-12-02-purchase-gate-and-ram-modules.md).
+
 ## Android-Livesuche · 02.12.2026
 
 Die signierte USB-APK `990c314` ist auf Android 17 installiert und per Geräteprüfsumme bestätigt. Die freie DDR5-Anfrage zeigte ihre Kataloglücke und das ungeprüfte Modul-Kriterium. Das verfügbare DDR4-Angebot von DQ Solutions erschien live für CHF 169.00 mit offenem Endpreis. System-Zurück, sichtbarer Rückweg und Budget CHF 100 waren am Handy nachvollziehbar. Eine kleine Uhrabweichung beim USB-Abruf ist behoben. [Gerätenachweis](docs/evidence/2026-12-02-ram-android-usb.md).
