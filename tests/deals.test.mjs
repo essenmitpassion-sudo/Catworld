@@ -14,6 +14,9 @@ const observation = {
   deliveryDestination: { country: 'CH', postalCode: '8000' },
 };
 
+const withQuote = row => ({...row,priceConfirmation:{kind:'merchant-quote',
+  total:row.price+row.shipping+row.taxes+row.imports+row.fees,...row.deliveryDestination}});
+
 test('search keeps model variants distinct', () => {
   assert.deepEqual(search('Samsung 990 Pro 2 TB'), [product]);
   assert.deepEqual(search('mz-v9p2t0bw'), [product]);
@@ -49,14 +52,35 @@ test('only fresh, matching observations with known costs are eligible', () => {
 });
 
 test('a recommendation compares two eligible sellers by landed cost', () => {
-  const alternative = { ...observation,sourceId:second.sourceId,seller: second.seller, url: second.url,
-    finalUrl: second.url, price: 19500, shipping: 1000 };
-  assert.equal(compare(product, [observation], now).recommendation, null);
-  assert.equal(compare(product, [observation, alternative], now).recommendation.seller, first.seller);
-  assert.equal(compare(product, [observation, { ...alternative, price: 18000, stock: 'out-of-stock' }], now).recommendation, null);
-  assert.equal(compare(product, [observation, { ...alternative, fees: null }], now).recommendation, null);
-  assert.equal(compare(product, [observation, alternative, { ...alternative, checkedAt: { toString: null } }], now).recommendation, null);
-  assert.equal(compare(product, [observation, alternative, { ...alternative, price: 1 }], now).recommendation, null);
+  const firstQuote = withQuote(observation);
+  const alternative = withQuote({ ...observation,sourceId:second.sourceId,seller:second.seller,url:second.url,
+    finalUrl:second.url,price:19500,shipping:1000 });
+  assert.equal(compare(product, [firstQuote], now).recommendation, null);
+  assert.equal(compare(product, [firstQuote, alternative], now).recommendation.seller, first.seller);
+  assert.equal(compare(product, [firstQuote, withQuote({ ...alternative, price:18000,stock:'out-of-stock' })], now).recommendation, null);
+  assert.equal(compare(product, [firstQuote, { ...alternative, fees:null }], now).recommendation, null);
+  assert.equal(compare(product, [firstQuote, alternative, { ...alternative, checkedAt:{ toString:null } }], now).recommendation, null);
+  assert.equal(compare(product, [firstQuote, alternative, withQuote({ ...alternative, price:1 })], now).recommendation, null);
+});
+
+test('UDI-09 requires confirmed totals for the same requested destination and keeps checking other sellers', () => {
+  const confirmed = (row, total) => ({
+    ...row, price: total,
+    priceConfirmation:{kind:'merchant-quote',total,country:'CH',postalCode:'8000'},
+  });
+  const cheaperUnconfirmed = {...observation,price:15000};
+  const candidate = source => ({
+    ...observation,sourceId:source.sourceId,seller:source.seller,url:source.url,finalUrl:source.url,
+  });
+  const secondOffer = confirmed(candidate(second),21000);
+  const thirdOffer = confirmed(candidate(product.sources[2]),22000);
+  assert.equal(compare(product,[cheaperUnconfirmed,secondOffer],now).recommendation,null,
+    'a calculated but unconfirmed price is not a comparison basis');
+  const complete = compare(product,[{...cheaperUnconfirmed,shipping:null},secondOffer,thirdOffer],now);
+  assert.equal(complete.recommendation.seller,second.seller);
+  assert.equal(complete.priceAdvantage.amount,1000);
+  assert.equal(compare(product,[secondOffer,thirdOffer],now,{deliveryLocation:'3000 Bern'}).recommendation,null);
+  assert.equal(compare(product,[secondOffer,thirdOffer],now,{mustHave:'Only with heatsink'}).recommendation,null);
 });
 
 test('Katalogvergleich und Empfehlung müssen dieselben Kaufkriterien respektieren', () => {
@@ -72,18 +96,19 @@ test('Katalogvergleich und Empfehlung müssen dieselben Kaufkriterien respektier
 });
 
 test('ein Preisvorteil benötigt denselben belegten Zustand und Lieferort', () => {
-  const alternative = { ...observation,sourceId:second.sourceId,seller: second.seller, url: second.url, finalUrl: second.url, price: 21000 };
+  const firstQuote = withQuote(observation);
+  const alternative = { ...observation,sourceId:second.sourceId,seller:second.seller,url:second.url,finalUrl:second.url,price:21000 };
   for (const change of [
     { condition: null }, { condition: 'Gebraucht' }, { condition: 'Generalüberholt' },
     { deliveryDestination: null }, { deliveryDestination: {country:'CH'} },
     { deliveryDestination: {country:'CH',postalCode:'3000'} },
     { deliveryDestination: {country:'DE',postalCode:'8000'} },
   ]) {
-    const result = compare(product, [observation, {...alternative,...change}], now);
+    const result = compare(product, [firstQuote, withQuote({...alternative,...change})], now);
     assert.equal(result.recommendation, null, JSON.stringify(change));
     assert.equal(result.priceAdvantage, null);
   }
-  const result = compare(product, [observation,alternative], now);
+  const result = compare(product, [firstQuote,withQuote(alternative)], now);
   assert.equal(result.priceAdvantage.amount, 1000);
   assert.equal(result.priceAdvantage.status, 'possible');
   assert.equal(result.priceAdvantage.referenceSeller, second.seller);
@@ -94,11 +119,11 @@ test('ein Preisvorteil benötigt denselben belegten Zustand und Lieferort', () =
 });
 
 test('Provisionen, UVP, Gleichstand, unvollständige und alte Daten begründen keinen Sparvorteil', () => {
-  const alternative = { ...observation,sourceId:second.sourceId,seller: second.seller, url: second.url, finalUrl: second.url, price:21000, commission:999999 };
-  const best = {...observation, commission:0};
+  const alternative = withQuote({ ...observation,sourceId:second.sourceId,seller:second.seller,url:second.url,finalUrl:second.url,price:21000,commission:999999 });
+  const best = withQuote({...observation,commission:0});
   assert.equal(compare(product,[best,alternative],now).recommendation.seller,first.seller);
   for(const change of [ {price:20000}, {shipping:null}, {stock:'out-of-stock'}, {checkedAt:'2026-11-17T10:55:00Z'} ]) {
-    const result=compare(product,[best,{...alternative,...change}],now);
+    const result=compare(product,[best,withQuote({...alternative,...change})],now);
     assert.equal(result.priceAdvantage,null);
   }
   assert.equal(compare(product,[{...best,listPrice:999999}],now).priceAdvantage,null);

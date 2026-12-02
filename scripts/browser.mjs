@@ -724,28 +724,31 @@ try {
       };
       socket.addEventListener('message', intercept);
       await send('Fetch.enable', {patterns:[{urlPattern:origin+'/observations.json'}, {urlPattern:origin+'/api/discovery'}]});
-      for (const matchingDestination of [true,false]) {
+      for (const variant of ['matching','different','unconfirmed']) {
         fixture = catalog[0].sources.slice(0,2).map((source,index) => ({
           marketId:source.marketId,sourceId:source.sourceId,
           mpn:catalog[0].mpn, seller:source.seller, url:source.url, finalUrl:source.url,
           checkedAt:new Date().toISOString(),currency:'CHF',stock:'in-stock',condition:'Neu',
           delivery:'Browser-Testbeobachtung',price:20000+index*1000,shipping:0,taxes:0,imports:0,fees:0,
-          deliveryDestination:{country:'CH',postalCode:index && !matchingDestination?'3000':'8000'},
+          deliveryDestination:{country:'CH',postalCode:index && variant==='different'?'3000':'8000'},
+          ...(variant==='unconfirmed' && index===0 ? {} : {priceConfirmation:{kind:'merchant-quote',country:'CH',
+            postalCode:index && variant==='different'?'3000':'8000',total:20000+index*1000}}),
         }));
-        const evidenceQuery = '?evidence=' + (matchingDestination ? 'matching' : 'different');
+        const evidenceQuery = '?evidence=' + variant;
         await send('Page.navigate',{url:origin+'/'+evidenceQuery+'#suche'});
         await until(()=>evaluate(`location.search === ${JSON.stringify(evidenceQuery)} && document.readyState === 'complete' && document.getElementById('suche')?.hidden === false`),'comparison evidence start');
         await evaluate("if(!document.querySelector('#delete-draft').hidden)document.querySelector('#delete-draft').click();document.querySelector('#search-query').focus()");
         await type('Samsung 990 PRO 2 TB'); await key('Enter');
         await until(()=>evaluate("Boolean(document.querySelector('#results .button'))"),'product comparison action');
         await click('#results a[href="#vergleich"]');
-        if (matchingDestination) {
+        if (variant==='matching') {
           await until(()=>evaluate("document.querySelector('#comparison .value-proof')?.textContent.includes('Möglicher Preisvorteil')"),'possible price advantage with traceable basis');
           const proof=await evaluate("document.querySelector('#comparison .value-proof').textContent");
           assert(proof.includes('CHF') && proof.includes('10.00') && proof.includes('8000') && proof.includes('keine bereits erzielte Ersparnis'));
           assert.equal(await evaluate("document.querySelector('#comparison .value-proof a').href"),catalog[0].sources[1].url);
         } else {
-          await until(()=>evaluate("document.querySelector('#comparison').textContent.includes('Zustand oder Lieferort sind nicht') || document.querySelector('#comparison').textContent.includes('Zustand oder Lieferort')"),'different destinations explained');
+          const reason=variant==='different'?'Zustand oder Lieferort':'aktuell bestätigten Gesamtkosten';
+          await until(()=>evaluate(`document.querySelector('#comparison').textContent.includes(${JSON.stringify(reason)})`),'why a comparison is unavailable');
           assert(await evaluate("!document.querySelector('#comparison .value-proof')"));
           assert(await evaluate("document.querySelector('#comparison').textContent.includes('Kaufentscheid offen')"));
         }

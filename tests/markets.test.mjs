@@ -14,6 +14,7 @@ const rows=product.sources.slice(0,2).map((source,index)=>({
   checkedAt:new Date(now).toISOString(),currency:'CHF',price:20000+index*1000,
   shipping:0,taxes:0,imports:0,fees:0,stock:'in-stock',delivery:'Testdaten',condition:'Neu',
   deliveryDestination:{country:'CH',postalCode:'8000'},
+  priceConfirmation:{kind:'merchant-quote',total:20000+index*1000,country:'CH',postalCode:'8000'},
 }));
 test('CHF beweist keinen Markt: fremde oder fehlende Herkunft verhindert Empfehlung',()=>{
   assert(compare(product,rows,now).recommendation);

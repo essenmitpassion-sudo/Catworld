@@ -116,7 +116,7 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
         excluded++;
         const identified = candidate.mpn && check.seller
           && (typeof check.condition === 'string' || (check.condition === null && source.id === 'shop.mixel.ch'));
-        if (identified && criteria.completeCostsOnly && summary.total === null
+        if (identified && criteria.completeCostsOnly
           && acceptsOffer(check, { ...criteria, completeCostsOnly: false })) missingCompleteCosts++;
         if (canonicalOffer) invalidations.push({ url: candidate.url, checkedAt: check.checkedAt, olderOnly: true });
         continue;

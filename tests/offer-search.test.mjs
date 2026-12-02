@@ -253,6 +253,28 @@ test('Endpreisfilter unterscheidet fehlende Kosten von Budget und Zustand', asyn
   }
 });
 
+test('UDI-09 checks the remaining merchant when the first total is incomplete or unconfirmed',async()=>{
+  const wanted={...input,deliveryLocation:'8000',completeCostsOnly:true};
+  const ctx=context();
+  for(const secondHasConfirmation of [true,false]) {
+    const calls=[];
+    const search=createOfferSearch({now:()=>now,verify:async item=>{
+      calls.push(item.sourceId);
+      if(item.sourceId==='dq-solutions.ch')return fixture(item);
+      if(item.sourceId!=='shop.mixel.ch')return;
+      const complete={...fixture(item),price:12000,shipping:1000,taxes:0,imports:0,fees:0,
+        deliveryDestination:{country:'CH',postalCode:'8000'}};
+      return secondHasConfirmation?{...complete,priceConfirmation:{kind:'merchant-quote',total:13000,country:'CH',postalCode:'8000'}}:complete;
+    }});
+    const raw=await search(wanted,ctx);
+    const result=parseDealReply(serializeScanReply(raw,{input:wanted,requestId:ctx.requestId},now),wanted,now,false,ctx.requestId);
+    assert.deepEqual(calls.slice(0,2),['dq-solutions.ch','shop.mixel.ch']);
+    assert.deepEqual(result.items.map(item=>item.sourceId),secondHasConfirmation?['shop.mixel.ch']:[]);
+    assert.equal(result.missingCompleteCosts,secondHasConfirmation?1:2);
+    if(secondHasConfirmation)assert.equal(result.items[0].check.total,13000);
+  }
+});
+
 test('ein nicht identifizierter Webtreffer wird nicht als reine Kostenlücke gezählt', async () => {
   const wanted={...input,query:'Portable SSD',completeCostsOnly:true};
   const search=createOfferSearch({now:()=>now,

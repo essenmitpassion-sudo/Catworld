@@ -1,4 +1,4 @@
-import { costs } from './costs.mjs';
+import { costs, matchesPriceConfirmation } from './costs.mjs';
 import { activeMarket, searchContext } from './markets.mjs';
 import { catalog } from './catalog.mjs';
 
@@ -163,10 +163,12 @@ export function criteriaFor(input) {
 export function acceptsOffer(observation, criteria = {}) {
   const excluded = excludedModuleCount(criteria);
   if (excluded !== null && knownRamModuleCount(observation) === excluded) return false;
-  const summary = costs(offerForDelivery(observation, criteria));
+  const buyerOffer = offerForDelivery(observation, criteria);
+  const summary = costs(buyerOffer);
   const conditionMatches = !criteria.condition || criteria.condition === 'any'
     || (criteria.condition === 'new' && observation?.condition === 'Neu')
     || (criteria.condition === 'used' && ['Gebraucht', 'Generalüberholt'].includes(observation?.condition));
   return conditionMatches && !(criteria.maxTotal != null && (summary.minimum === null || summary.minimum > criteria.maxTotal))
-    && !(criteria.completeCostsOnly && summary.total === null);
+    && (!criteria.completeCostsOnly || matchesPriceConfirmation(buyerOffer?.priceConfirmation,
+      summary.total,buyerOffer?.deliveryDestination,buyerOffer?.discount ?? 0));
 }

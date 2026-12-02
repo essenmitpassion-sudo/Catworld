@@ -620,7 +620,7 @@ function renderWebResults(result, query) {
   const testDataNote = result.testData
     ? element('p',m('TESTDATEN – keine aktuellen Kaufangebote. Es wurde kein Anbieter geprüft.'),'fixture-price-note') : null;
   if (result.kind === 'results' && !result.items.length && result.missingCompleteCosts > 0) {
-    const note = message(m('Kein Gesamtpreis bestätigt'), m('Für die infrage kommenden Angebote fehlen einzelne Kostenangaben.'));
+    const note = message(m('Kein Gesamtpreis bestätigt'), m('Bei den passenden Angeboten fehlen Kostenangaben oder ein Beleg für den Endpreis.'));
     const review = element('button', m('Kostenfilter prüfen'), 'text-button');
     review.type = 'button';
     review.addEventListener('click', () => {
@@ -924,7 +924,7 @@ function recommendationText(recommendation, comparisonStatus) {
     if (comparisonStatus === 'missing-basis') return m('Kaufentscheid offen. Zustand oder Lieferort sind nicht für alle Angebote belegt. Ein fairer Preisvorteil lässt sich noch nicht bestätigen.');
     if (comparisonStatus === 'different-basis') return m('Kaufentscheid offen. Zustand oder Lieferort unterscheiden sich. Diese Angebote begründen keinen gemeinsamen Preisvorteil.');
     if (comparisonStatus === 'same-price') return m('Kaufentscheid offen. Die vergleichbaren Angebote haben dieselben Gesamtkosten; ein Preisvorteil ist nicht belegt.');
-    return m('Kaufentscheid offen. Für eine Empfehlung braucht es zwei verfügbare Angebote mit aktuellen, vollständigen Gesamtkosten, demselben Zustand und demselben belegten Lieferort.');
+    return m('Kaufentscheid offen. Für eine Empfehlung braucht es zwei verfügbare Angebote mit aktuell bestätigten Gesamtkosten, demselben Zustand und demselben belegten Lieferort.');
   }
   return m('{seller} hat im belegten Vergleich für denselben Zustand und Lieferort die tiefsten Gesamtkosten ({amount}).',()=>({seller:recommendation.seller,amount:money(recommendation.total)}));
 }

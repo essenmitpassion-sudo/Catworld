@@ -83,19 +83,20 @@ test('bestehende Discovery und Seitenprüfung erreichen den Clientvertrag mit pa
   }
 });
 
-function completeFixture() {
+function completeFixture({confirmed=false}={}) {
   const result=fixture();
   result.items=product.sources.slice(0,2).map((entry,index)=>({
     ...result.items[0],url:entry.url,sourceId:entry.sourceId,
     check:{...result.items[0].check,url:entry.url,sourceId:entry.sourceId,seller:entry.seller,
       price:10000+index*2000,shipping:0,taxes:0,imports:0,fees:0,total:10000+index*2000,
-      delivery:'UNIT TEST – 2 Werktage',deliveryDestination:{country:'CH',postalCode:'8000'}},
+      delivery:'UNIT TEST – 2 Werktage',deliveryDestination:{country:'CH',postalCode:'8000'},
+      ...(confirmed?{priceConfirmation:{kind:'merchant-quote',total:10000+index*2000,country:'CH',postalCode:'8000'}}:{})},
   }));
   return result;
 }
 
 test('belegte Lieferbedingungen und strukturiertes Lieferziel erreichen den tatsächlichen Vergleich unverändert',()=>{
-  const result=completeFixture(),before=structuredClone(result);
+  const result=completeFixture({confirmed:true}),before=structuredClone(result);
   const wire=serializeScanReply(result,{requestId,input},now);
   const accepted=parseDealReply(wire,input,now,false,requestId);
   const comparison=compare(product,applyChecks([],catalog,accepted),now);

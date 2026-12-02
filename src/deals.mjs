@@ -1,6 +1,6 @@
 import {catalog} from './catalog.mjs';
-import { costs, maxObservationAge } from './costs.mjs';
-import { acceptsOffer, withoutBudget } from './criteria.mjs';
+import { costs, maxObservationAge, priceStatus } from './costs.mjs';
+import { acceptsOffer, offerForDelivery, unverifiedCriteriaFor, withoutBudget } from './criteria.mjs';
 import {activeMarket} from './markets.mjs';
 export {catalog};
 export { costFields, isAmount, maxObservationAge } from './costs.mjs';
@@ -98,8 +98,12 @@ export function compare(product, observations, now = Date.now(), criteria = {}) 
     const offer = assess(product, source, newest.length === 1 ? newest[0] : null, now);
     return { ...offer, excluded: !acceptsOffer(offer.observation, criteria) };
   });
-  const eligible = offers.filter(offer => !offer.excluded && offer.state === 'verified' && offer.observation.stock === 'in-stock')
-    .sort((left, right) => left.total - right.total);
+  const eligible = offers.filter(offer => {
+    if (offer.excluded || offer.state !== 'verified' || offer.observation.stock !== 'in-stock') return false;
+    const check = offerForDelivery(offer.observation,criteria);
+    return priceStatus(check,now) === 'confirmed'
+      && !unverifiedCriteriaFor(criteria,[{check}]).some(item => item.kind === 'must-have');
+  }).sort((left, right) => left.total - right.total);
   const bases = eligible.map(offer => {
     const { condition, deliveryDestination: destination } = offer.observation;
     if (!['Neu', 'Gebraucht', 'Generalüberholt', 'Beschädigt'].includes(condition)
