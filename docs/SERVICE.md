@@ -45,6 +45,16 @@ Die verdeckte Eingabe wird unter `.udi/brave-pilot/key.dpapi` für dasselbe Wind
 
 Für die Live-Abnahme den bisherigen lokalen Standarddienst anhalten und dasselbe Skript mit `-Mode Start` ausführen. Das Pilotprofil muss bewusst aktiviert sein. Bei einem fehlenden Schlüssel oder ungültigen Budgetspeicher findet kein Brave-Aufruf statt. Die produktive App-Konfiguration bleibt vom lokalen Pilot getrennt. Nach der Abnahme den Standarddienst mit `node scripts/native-usb-catalog-service.mjs` wieder starten. Den Budget-Speicher bei Neustart oder Schlüsseltausch beibehalten.
 
+## UDI unterwegs · geschützter HTTPS-Pilot
+
+Die per USB installierte Android-APK 1.2 erreicht den lokalen Dienst über eine temporäre Rückleitung zum Entwicklungs-PC. Für Suche über mobile Daten braucht die App das geschützte HTTPS-Profil. Dieses Profil bindet den fest konfigurierten Suchdienst und das getrennte Pilot-Auth-Projekt ein. Die Katalogsuche verwendet weiterhin die vorhandenen Händlerquellen ohne Modellaufruf.
+
+### Kleinster Dienst für einen freigegebenen Host
+
+Der bestehende Pilot läuft mit Node.js 24 über `npm run pilot:service` auf Loopback-Port 4174. Auf einem separat zugeordneten, dauerhaft laufenden UDI-Host hält der Betreiber das Datenverzeichnis `UDI_PILOT_DATA_DIR` auf beständigem Speicher. Der HTTPS-Eingang leitet die geschützten Routen `/api/v1/search`, `/api/v1/saved-searches` und `/api/v1/preferences/daily-update` an diesen Dienst weiter. Die App behält die serverseitige Kontentrennung und Kontingente. Die UDI-Testkonten und Betreiberwerte gehören in das separate Testprojekt und dessen Secrets-Speicher.
+
+Für die erste Prüfung setzt der Betreiber `UDI_PILOT_SEARCH_ORIGIN`, `UDI_AUTH_ORIGIN` und `UDI_AUTH_PUBLISHABLE_KEY` auf die bestätigten Werte und führt `npm run pilot:remote-check` aus. Die Vorprüfung fragt Android und iOS separat ab. Sie prüft die Origin-Freigabe für die Auth- und Suchroute sowie die Ablehnung am echten UDI-Suchdienst ohne gültige Sitzung. Eine Hosting-Anmeldeseite oder allgemeine HTTP-401-Antwort reicht dafür nicht. Der Prüfschritt fordert keinen Einmalcode an, übergibt keinen Nutzertoken und belegt nur die Schnittstellen. Ein erfolgreicher Sachnachweis folgt auf dem Gerät mit neuer Anmeldung, ausgeschaltetem Entwicklungs-PC, mobilen Daten und einem aktuellen Händlerergebnis.
+
 ## Kontogeschützter lokaler Pilot · 25.11.2026
 
 `npm run pilot:service` startet den gemeinsamen Such- und Einstellungsdienst auf `127.0.0.1:4174`. Der Dienst verlangt folgende Betreiberkonfiguration:

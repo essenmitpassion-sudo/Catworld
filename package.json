@@ -21,7 +21,8 @@
     "icons": "node scripts/generate-icons.mjs",
     "pilot:package": "node scripts/package-pilot.mjs",
     "pilot:service": "node scripts/pilot-service.mjs",
-    "pilot:verify": "node scripts/verify-pilot.mjs"
+    "pilot:verify": "node scripts/verify-pilot.mjs",
+    "pilot:remote-check": "node scripts/remote-pilot-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.2",

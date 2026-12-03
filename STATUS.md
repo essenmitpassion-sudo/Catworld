@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## Suche über mobile Daten · 03.12.2026
+
+Priorität ist der PC-unabhängige Betrieb. Android 1.2 auf dem physischen Handy nutzt die lokale USB-Verbindung. Nach dem Abstecken blieb der Dienst nur am PC erreichbar. Die HTTPS-Vorprüfung für beide nativen Plattformen ist lokal geprüft. Der getrennt freigegebene UDI-Testhost und der geschützte Auth-Pilot bleiben die Voraussetzungen für die Mobilfunk-Abnahme. [Dienstaufbau und Vorprüfung](docs/SERVICE.md#udi-unterwegs--geschützter-https-pilot).
+
 ## Brave-Vorbereitung und weitere PLZ-3000-Angebote · 03.12.2026
 
 Die Windows-Vorprüfung speichert den Schlüssel verschlüsselt und prüft ihn ohne API-Aufruf. Der lokale Pilot begrenzt alle Versuche auf vier. Android unterscheidet mit gekennzeichneten Anbieter-Testantworten leere Treffer von einer Ablehnung und prüft einen vorgegebenen Händlerlink live. Für die echte Brave-Suche fehlt die Kontofreigabe. Auch die neu geprüften Maus- und RAM-Angebote haben keinen bestätigten Endpreis für PLZ 3000. Android/iOS-Standardprofile bestanden. Die korrigierten Testprofile erwarten noch ihre erneute Abnahme. [Brave und Android](docs/evidence/2026-12-03-brave-pilot.md) · [UDI-09](docs/evidence/2026-12-03-udi-09-multi-merchant.md#weitere-produktarten-für-plz-3000--03122026).
