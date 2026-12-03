@@ -7,7 +7,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 ### Günstigster echter Pilot · P0–P4
 
 - P0 am Ausgangsstand `be8c333` gesichert. Android 1.2 im Emulator und der iOS-Testprofillauf getrennt abgeglichen. Der derzeit belegte Engpass bleibt eine unterwegs nutzbare Händlerprüfung. [Pilotstatus und Nachweise](PILOT-ECONOMY.md).
-- P3/P4 gesichert. APK 1.2 aus `fd1c97d` ohne Angebotsdienst im Android-Emulator installiert und Kopieren mit echtem Wiedereinfügen verifiziert. CHF 0 für den lokalen Versuch, kein messbarer Kaufvorteil. Nächste Aktion. Aktuellen iOS-Lauf auswerten. Die geführte Recherche anhand des dokumentierten Kaufbenchmarks bewerten, bevor ein gehosteter UDI-Dienst freigegeben wird. UDI-01/UDI-09 bleiben separat offen.
+- P3/P4 gesichert. APK 1.2 aus `fd1c97d` ohne Angebotsdienst im Android-Emulator installiert und Kopieren mit echtem Wiedereinfügen verifiziert. iOS-Simulator ohne Dienst bestand Vorschau und Entwurfswiederherstellung. CHF 0 für den lokalen Versuch, kein gemessener Kaufvorteil. Nächste Aktion. Zwei weitere belegte Kaufaufträge starten und die Kandidaten direkt beim Händler abgleichen. UDI-01/UDI-09, physischer Mobilfunk und iOS-Kopieren in einen Chat bleiben separat offen.
 
 
 ### Remote-Suche als P0 · OP-01 und LI-01
