@@ -24,6 +24,18 @@ Beide Angebote blieben nach der gemeinsamen Preisprüfung unvollständig. Der st
 
 Um etwa 07:33 Uhr Schweizer Zeit zeigte die öffentliche, vollständig gerenderte Seite für MZ-V9P2T0BW CHF 450.90 inklusive Mehrwertsteuer, Bestand und kostenlosen Versand für genau diesen Artikel. Die geöffneten Lieferdetails nannten ein Schweizer Distributionslager. Damit ist die öffentliche Versandangabe zum Produkt sichtbar belegt. Beim vorangehenden maschinenlesbaren Abruf fehlte dieser sichtbare Produktkontext, und für das Lieferziel PLZ 3000 liegt weiterhin kein Händlerbeleg mit allen Pflichtkosten und Gesamtbetrag vor. Der automatisierte Endpreisfilter übernimmt die sichtbare Angabe daher nicht als Liefer- oder Preisbestätigung. Der erneute echte Browserlauf um 07:35 Uhr prüfte beide Händler und zeigte in DE und EN weiterhin keinen bestätigten Gesamtpreis. [MIXEL-Produktseite](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209).
 
+## Angebotsvergleich für PLZ 3000 · 03.12.2026, 13:11–13:12 Uhr CH
+
+Der aktuelle lokale Dienst prüfte zwei Händler für dieselbe interne Samsung 990 PRO und zwei weitere exakte Varianten über dieselbe Preislogik. PLZ 3000 erreichte den Vertrag bei jeder Anfrage. Produktkennung, Schweizer Händler, Artikelpreis und verfügbarer Bestand kamen von den Produktdetails. Der Dienst führte bei jeder Variante anschliessend denselben strengen Gesamtpreisfilter aus.
+
+| Variante | Quelle und Artikelpreis | Ausschluss durch den Endpreisfilter |
+|---|---|---:|
+| MZ-V9P2T0BW · Samsung 990 PRO 2 TB ohne Kühlkörper | DQ CHF 439.00, MIXEL CHF 450.90 | 2 |
+| MZ-V9S2T0BW · Samsung 990 EVO Plus 2 TB (intern) | [DQ CHF 399.00](https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-evo-plus-nvme-m-2-ssd-m-2-hs2010) | 1 |
+| MU-PE2T0S/EU · Samsung T7 Shield 2 TB (extern, USB-C) | [DQ CHF 439.00](https://www.dq-solutions.ch/de/samsung-2-tb-t7-shield-portable-ssd-schwarz-hs2114) | 1 |
+
+Alle vier Artikelpreise erreichten die Antwort. Für die angefragte PLZ blieben Versandbetrag, zusätzliche Steuern, Importkosten, Pflichtgebühren und Gesamtpreis in den Beobachtungen offen. Die öffentliche MIXEL-Produktseite weist Gratisversand und Mehrwertsteuer für den Artikel aus. Ein lieferzielbezogener Beleg des Gesamtbetrags lag im erlaubten Produktabruf nicht vor. Die DQ-Detailseiten liefern den Artikelpreis und die allgemeinen DQ-Regeln stehen separat zur Verfügung. Der Preisvertrag lässt ohne passenden Händlerbeleg alle vier Angebote aus der Bestenliste. Der nächste positive Nachweis benötigt einen freigegebenen lesenden Händler- oder Checkout-Beleg für die genaue Variante und PLZ 3000. [DQ-Versandregeln](https://www.dq-solutions.ch/de/wissenswert/versandinformationen) · [MIXEL-Versandregeln](https://shop.mixel.ch/versand).
+
 ## Getrennte Prüfung der Empfehlung
 
 Quellcheckpoint `660f252`. Der Gegencheck zeigte, dass der Filter vollständig berechnete Beträge ohne Händlerbestätigung akzeptierte und der Vergleich daraus einen Preisvorteil ableiten konnte. Der gemeinsame Angebotsvertrag und der Vergleich verlangen jetzt einen passenden Endpreisbeleg. Der Preisvorteil im Katalogvergleich setzt zwei vergleichbare bestätigte Angebote für dieselbe Variante, denselben Zustand und Lieferort voraus.
