@@ -23,6 +23,20 @@ Der geschützte Pilot bleibt an seine geprüften HTTPS-Ziele und Arbeitsspeicher
 
 `node scripts/native-usb-catalog-service.mjs` stellt auf `127.0.0.1:4188` ausschliesslich den vorhandenen Schweizer Händlerabruf bereit. Das bewusst aktivierte Debug-Profil `UDI_NATIVE_USB_CATALOG=1` nutzt mit Android `-PudiNativeUsbCatalog=1` und ADB-Rückleitung den festen Anbieterpfad. Das Profil ist von Fixture und geschütztem Pilot getrennt. Es weist Cookies und Autorisierungsheader zurück, startet höchstens einen Abruf gleichzeitig und ruft nur die bereits zugelassenen festen DQ- und MIXEL-Produktseiten ab. Der gemeinsame Live-Vertrag prüft Variante, Markt, Aktualität und Kosten. [Startablauf](UDI-TESTEN.md#android-mit-echten-händlerangeboten-per-usb).
 
+## Optionale freie Produktsuche im lokalen Android-Dienst
+
+Der lokale Entwicklungsdienst kann mit einem ausdrücklich freigegebenen Brave-Search-Betreiberzugang neue Kandidaten aus den bereits für Detailabrufe zugelassenen Händlerpfaden finden. Der Katalog bleibt der schnelle Weg für bekannte Varianten. Der Suchadapter liefert Links. Der gemeinsame Händlerprüfer ermittelt danach Artikel, Verfügbarkeit und Preis. [Brave Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search).
+
+Für einen autorisierten Test die folgenden Werte ausschliesslich in der Betreiberumgebung des Dienstes setzen:
+
+- `UDI_BRAVE_API_KEY` für das freigegebene Search-Produkt.
+- `UDI_BRAVE_BUDGET_DB` als absoluter Pfad zu einer eigenen SQLite-Datei ausserhalb des Git-Repositories.
+- `UDI_BRAVE_MONTH_USD_MICROS` für den genehmigten monatlichen Höchstbetrag. 5’000’000 entsprechen USD 5. Bei einer Reservierung von 5’000 pro Suchaufruf sind das höchstens 1’000 Aufrufe je UTC-Monat. Ein Aufruf pro Kataloglücke, ohne automatische Wiederholung.
+
+Start wie bisher mit `node scripts/native-usb-catalog-service.mjs`. Ohne Betreiber-Schlüssel läuft das Katalogprofil weiter. Der Schlüssel bleibt serverseitig. Erkannte Lieferangabe und Budgetklausel werden aus der Suchanfrage an Brave entfernt. Die App behält den ursprünglichen Wunsch und Kriterien zur lokalen Prüfung. Die Anbieteranfrage enthält verbleibenden Produkttext. Das Guthaben und die Freigabe im Brave-Konto sind zusätzlich zur lokalen Grenze zu prüfen.
+
+Brave nennt USD 5 pro 1’000 Search-Anfragen und USD 5 wiederkehrendes Monatsguthaben. Eine Karte ist auch für USD 0 Vorauszahlung erforderlich. Für UDI fehlt ein aktivierter und freigegebener Betreiberzugang. Der bestehende lokale Emulator ist der erste Testweg. Der geschützte Pilot bleibt getrennt. [Preise](https://brave.com/search/api/#pricing) · [Vorauszahlung und Guthaben](https://api-dashboard.search.brave.com/documentation/resources/help-feedback).
+
 ## Kontogeschützter lokaler Pilot · 25.11.2026
 
 `npm run pilot:service` startet den gemeinsamen Such- und Einstellungsdienst auf `127.0.0.1:4174`. Der Dienst verlangt folgende Betreiberkonfiguration:

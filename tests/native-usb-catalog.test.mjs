@@ -5,9 +5,10 @@ import test from 'node:test';
 import {nativePilotProfile} from '../scripts/native-pilot-config.mjs';
 import {createUsbCatalogService} from '../scripts/native-usb-catalog-service.mjs';
 import {inspectPage} from '../scripts/verification.mjs';
+import {braveSearch} from '../scripts/brave-search.mjs';
 import {usbCatalogHeader,usbCatalogPath} from '../scripts/native-usb-catalog-address.mjs';
 import {parseDealReply} from '../src/deal-contract.mjs';
-import {catalog,search} from '../src/deals.mjs';
+import {catalog,matchesMerchantProduct,search} from '../src/deals.mjs';
 import {pilotSourceDomains} from '../src/sources.mjs';
 import {english} from '../src/messages.en.mjs';
 
@@ -37,6 +38,7 @@ test('USB HTTP boundary separates verified, no-match, uncovered and failed searc
   const service=createUsbCatalogService({verify:async row=>{
     calls++;
     const proof={url:row.url,sourceId:row.sourceId,marketId:'CH',checkedAt:new Date().toISOString()};
+    if(mode==='gone')return {...proof,status:'unconfirmed',httpStatus:404,availability:'inactive',reason:'removed'};
     if(mode==='unavailable' || (mode==='partial'&&row.sourceId==='shop.mixel.ch'))return {...proof,status:'unconfirmed',reason:'fetch-failed'};
     return {...proof,status:'partial',httpStatus:200,availability:'active',mpn:row.mpn,
       seller:'Automated test seller',condition:'Neu',currency:'CHF',price:32500};
@@ -76,31 +78,37 @@ test('USB HTTP boundary separates verified, no-match, uncovered and failed searc
   const empty=parse(await (await request({maxPrice:'1'})).json(),{...input,maxPrice:'1'});
   assert.equal(empty.items.length,0);
   assert.equal(empty.excluded,2,'evaluated prices are distinguished from missing source coverage');
+  mode='gone';
+  const gone=parse(await (await request()).json());
+  assert.deepEqual(gone.items,[]);
+  assert.equal(gone.unconfirmed,0,'known removed links mean no offers, independent of a temporary outage');
   mode='unavailable';
   assert.equal((await request()).status,503);
 });
 
 test('an explicitly wired USB discovery adapter can deliver a newly identified offer',async t=>{
   const merchant='https://www.dq-solutions.ch/de/test-portable-ssd-hs99999';
+  const dock='https://www.dq-solutions.ch/de/test-docking-station-hs99998';
   const mpn='XDS-SSD4000';
   const seen=[];
   let checked=0,mode='match';
   const service=createUsbCatalogService({
-    webSearch:async request=>{
-      seen.push(request.query);
-      assert.deepEqual(request.domains,pilotSourceDomains);
-      return [
+    webSearch:braveSearch({apiKey:'fixture-token',budget:{reserve:()=>true},fetchImpl:async url=>{
+      const product=url.searchParams.get('q');
+      seen.push(product);
+      return Response.json({type:'search',web:{results:[
         {url:'https://www.conrad.ch/de/p/test-ssd-12345.html'},
-        {url:merchant+'?tracking=ignored',title:'Unreliable discovery title'},
-      ];
-    },
+        product.includes('docking station')?{url:dock}:{url:merchant+'?tracking=ignored',title:'Unreliable discovery title'},
+      ]}});
+    }}),
     verify:async row=>{
       checked++;
-      assert.equal(row.url,merchant);
+      assert([merchant,dock].includes(row.url));
       assert.equal(row.mpn,undefined,'discovery supplied no manufacturer part');
+      const name=mode==='wrong'?'Portable SSD 2 TB USB-C':'Portable SSD 4 TB USB-C';
       const product={
-        '@type':'Product',name:mode==='wrong'?'Portable SSD 2 TB USB-C':'Portable SSD 4 TB USB-C',
-        ...(mode==='no-part'?{}:{mpn}),
+        '@type':'Product',name:row.url===dock?'USB-C Docking Station 13-in-1':name,
+        ...(mode==='no-part'?{}:{mpn:row.url===dock?'DOCK-1313':mpn}),
         offers:{'@type':'Offer',url:row.url,availability:'InStock',itemCondition:'NewCondition',
           seller:{name:'Automated test seller'},priceCurrency:'CHF',price:'325.00'},
       };
@@ -137,6 +145,19 @@ test('an explicitly wired USB discovery adapter can deliver a newly identified o
     assert.equal(result.unconfirmed,1);
     assert.equal(result.missingCompleteCosts??0,0,'uncertain identity is distinct from unknown costs');
   }
-  assert.deepEqual(seen,[...queries,queries[0],queries[0],queries[0]]);
-  assert.equal(checked,5,'unapproved sources do not reach the verifier');
+  mode='match';
+  const differentCategory='I need a USB-C docking station';
+  const result=await lookup(differentCategory);
+  assert.deepEqual(result.items.map(row=>[row.url,row.check.mpn,row.check.total]),[[dock,'DOCK-1313',null]]);
+  assert.deepEqual(seen,[...queries,queries[0],queries[0],queries[0],differentCategory]);
+  assert.equal(checked,6,'unapproved sources do not reach the verifier');
+});
+
+test('unstructured negative and alternative criteria are not proved by product word overlap',()=>{
+  const name='Portable SSD 4 TB USB-C without cable';
+  assert.equal(matchesMerchantProduct('4 TB USB-C SSD',name,'XDS-SSD4000'),true);
+  assert.equal(matchesMerchantProduct('4 TB SSD without USB-C',name,'XDS-SSD4000'),false);
+  assert.equal(matchesMerchantProduct('4 TB SSD or USB-C',name,'XDS-SSD4000'),false);
+  assert.equal(matchesMerchantProduct('4 TB SSD','Portable SSD 2 TB','SSD-4TB'),false);
+  assert.equal(matchesMerchantProduct('portable SSD XDS-SSD4000',name,'XDS-SSD4000'),true);
 });

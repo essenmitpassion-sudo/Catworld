@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## Skalierbare Produktsuche · 03.12.2026
+
+Der lokale Dienst unterstützt einen expliziten Brave-Suchzugang mit Monatsgrenze. Die Android-1.2-Kontrollprobe zeigte eine echte DQ-T7-Shield-Variante, nachdem der Testtransport einen neuen Händlerlink ohne MPN geliefert hatte. Die Händlerseite bestätigte MPN, Bestand und Artikelpreis. Zweite Kategorie im isolierten Vertragstest. Automatische Live-Suche und zusätzliche Quellenfreigabe bleiben offen. Der PLZ-3000-Endpreisfilter schliesst die geprüften Angebote aus. [Abnahme und nächster Zugang](docs/evidence/2026-12-03-scalable-product-search.md).
+
 ## Freie Suche ausserhalb des Katalogs · 03.12.2026
 
 Android 1.2 zeigt mit dem lokalen Dienststand `a98af25` zwei aktuelle DQ-Angebote zu freien Anfragen ausserhalb des Katalogs, wenn die Händlerkandidaten vorab ausgewählt sind. Der Betreiberanschluss, die genaue Artikelnummer und beide echten Händlerabrufe sind belegt. Im Standarddienst fehlt weiterhin der zugelassene Schweizer Sucheinstieg. Der Endpreisfilter für PLZ 3000 schliesst Angebote mit offenen Kosten aus. [Stationen und Fortsetzung](docs/evidence/2026-12-03-udi-01-uncatalogued-android.md).

@@ -13,6 +13,7 @@ const interruptedChecks = new Set([
   'fetch-failed', 'source-cooldown', 'address-rejected', 'redirect', 'unsupported-response', 'missing-evidence',
 ]);
 const negativeEvidence = new Set(['variant-mismatch', 'expired-price']);
+const inactiveEvidence = new Set(['removed', 'closed-listing', 'not-available']);
 
 function sourceFailed({ httpStatus, reason }) {
   return interruptedChecks.has(reason) || httpStatus === 403 || httpStatus === 429
@@ -59,6 +60,7 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
   const invalidations = [];
   const items = [];
   let excluded = 0;
+  let disproved = 0;
   let missingCompleteCosts = 0;
   let interrupted = false;
   let evidence = false;
@@ -99,6 +101,10 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
           && [200, 404, 410].includes(check.httpStatus)
           && canonicalOffer) {
           invalidations.push({ url: candidate.url, checkedAt: check.checkedAt });
+        }
+        if (negativeEvidence.has(check.reason) || (check.availability === 'inactive' && inactiveEvidence.has(check.reason))) {
+          disproved++;
+          continue;
         }
       }
     }
@@ -145,7 +151,7 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
   // Source downtime with no usable evidence is an interrupted search.
   if (interrupted && !evidence && !items.length) return { kind: 'unavailable' };
   const unverifiedCriteria=unverifiedCriteriaFor(criteria,items);
-  return { kind: 'results',...context,items, unconfirmed: discovery.items.length - items.length - excluded,
+  return { kind: 'results',...context,items, unconfirmed: discovery.items.length - items.length - excluded - disproved,
     ...(unverifiedCriteria.length?{unverifiedCriteria}:{}),
     excluded, ...(missingCompleteCosts ? { missingCompleteCosts } : {}),
     criteria: discovery.criteria, attemptedUrls: candidates.map(candidate => candidate.url), invalidations,

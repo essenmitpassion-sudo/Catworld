@@ -79,7 +79,10 @@ test('bestehende Discovery und Seitenprüfung erreichen den Clientvertrag mit pa
     const wire=serializeScanReply({...checked,sourceMode:'catalog'},request,now);
     const accepted=parseDealReply(wire,request.input,now,false,requestId);
     assert.equal(accepted.items.length,mpn===product.mpn?1:0);
-    if(mpn!==product.mpn)assert.equal(accepted.unconfirmed,1);
+    if(mpn!==product.mpn) {
+      assert.equal(accepted.unconfirmed,0,'verified variant mismatch is a disproved offer');
+      assert.deepEqual(accepted.invalidations,[{url:source.url,checkedAt:new Date(now).toISOString()}]);
+    }
   }
 });
 

@@ -31,7 +31,7 @@ export async function discover(input, webSearch, {excludedSources=[],approvedDig
   const sources = webSources.filter(source => source.marketId===context.marketId && !excludedSources.includes(source.id)
     && (digitalKey ? source.digitalKey && approvedDigitalSources.includes(source.id) : !source.digitalKey)
     && (scope === 'both' || Boolean(source.marketplace) === (scope === 'secondhand')));
-  if (digitalKey && !sources.length) return {kind:'outside-catalog'};
+  if (!sources.length) return {kind:'outside-catalog'};
   // Keep locally entered delivery and arbitrary details out of provider metadata.
   const {maxTotal,condition,completeCostsOnly}=criteria;
   const rows = await webSearch({ query, scope, domains: sources.map(source => source.domain), criteria:{maxTotal,condition,completeCostsOnly},...context });

@@ -3,6 +3,7 @@ import {createServer} from 'node:http';
 import {performance} from 'node:perf_hooks';
 import {pathToFileURL} from 'node:url';
 import {createOfferSearch} from './offer-search.mjs';
+import {braveSearch,braveRequestUsdMicros} from './brave-search.mjs';
 import {readServiceRequest,serializeScanReply} from './service-contract.mjs';
 import {pageVerifier} from './verification.mjs';
 import {pilotSourceDomains,sources} from './sources.mjs';
@@ -65,7 +66,22 @@ export function createUsbCatalogService({verify=pageVerifier(pilotSourceDomains)
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
-  const server=createUsbCatalogService();
-  server.once('error',()=>{console.error('UDI-USB-Katalog konnte nicht starten.');process.exitCode=1;});
+  const env=process.env;
+  let budget,webSearch=null;
+  if(env.UDI_BRAVE_API_KEY) {
+    const {openProviderBudget}=await import('./provider-budget.mjs');
+    try {
+      budget=openProviderBudget({databasePath:env.UDI_BRAVE_BUDGET_DB,
+        monthlyMicros:Number(env.UDI_BRAVE_MONTH_USD_MICROS),requestMicros:braveRequestUsdMicros});
+      webSearch=braveSearch({apiKey:env.UDI_BRAVE_API_KEY,budget});
+    } catch {
+      budget?.close();
+      console.error('UDI-USB-Katalog braucht eine gültige Brave-Konfiguration und ein separates Betreiberbudget.');
+      process.exit(1);
+    }
+  }
+  const server=createUsbCatalogService({webSearch});
+  server.once('close',()=>budget?.close());
+  server.once('error',()=>{budget?.close();console.error('UDI-USB-Katalog konnte nicht starten.');process.exitCode=1;});
   server.listen(usbCatalogPort,'127.0.0.1',()=>console.log('UDI-USB-Katalog auf 127.0.0.1:'+usbCatalogPort));
 }

@@ -34,10 +34,15 @@ export function matchesMerchantProduct(query, name, mpn) {
     .replace(/\b(?:mit|with)\b/g, ' '));
   const productRequest = withoutRefinements(query).normalize('NFC').toLowerCase()
     .replace(/\s+/gu, ' ').replace(requestPrefix, '');
-  if (/(?:^|[^\p{L}\d])[-−][\p{L}\d]/u.test(productRequest)) return false;
-  const needed = words(productRequest);
-  const proved = new Set(words(name + ' ' + mpn));
-  return needed.length > 0 && needed.every(word => proved.has(word));
+  if (/(?:^|[^\p{L}\d])[-−][\p{L}\d]/u.test(productRequest)) {
+    return false;
+  }
+  if (/\b(?:ohne|kein[a-z]*|nicht|without|not|no|excluding|except|oder|or|statt)\b/u.test(productRequest)) return false;
+  const identifiers = partNumbers(productRequest);
+  if (identifiers.some(part => part !== mpn.toUpperCase())) return false;
+  const needed = words(identifiers.length ? productRequest.replaceAll(mpn.toLowerCase(),' ') : productRequest);
+  const proved = new Set(words(name));
+  return (needed.length > 0 || identifiers.length > 0) && needed.every(word => proved.has(word));
 }
 
 export function search(query) {
