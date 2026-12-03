@@ -14,11 +14,6 @@ on:
 
 permissions:
   contents: read
-concurrency:
-  group: native-builds-${{ github.ref }}
-  # Let an already running simulator finish; a later Android-only correction
-  # must not discard the other platform's startup evidence.
-  cancel-in-progress: false
 
 jobs:
   compile:
@@ -42,6 +37,10 @@ jobs:
             os: macos-26
             profile: fixture
     runs-on: ${{ matrix.os }}
+    concurrency:
+      # Keep each platform and test profile independent and preserve active evidence.
+      group: native-builds-${{ github.ref }}-${{ matrix.platform }}-${{ matrix.profile }}
+      cancel-in-progress: false
     # Eight-minute cold boot + eight-minute full XCTest budget, with finite
     # room for compilation, result export and owned-simulator cleanup.
     timeout-minutes: 25
