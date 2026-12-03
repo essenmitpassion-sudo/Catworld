@@ -50,3 +50,9 @@ Nach dem Update blieben Englisch, die gespeicherte Suche und der genaue Freitext
 5. Die APK über den bewilligten privaten Zielordner bereitstellen. Zugriffsschutz, Dateiidentität und Version am Ziel zurücklesen. Die nächste Version muss dieselbe Paketkennung und Signatur sowie einen höheren Versionscode haben. Ein privater Dateiordner liefert die APK zur manuellen Installation. Android meldet das Update beim Öffnen der APK. Der private Download auf dem Handy, das erneute Öffnen und die installierte Versionsnummer sind separat abzunehmen.
 
 Ein Upload in Google Drive wurde von der automatischen Freigabeprüfung abgelehnt. Eigentümer, Zugriffsschutz und Zielordner waren nicht nachgewiesen. Es wurde keine Freigabe geändert. Ein freigegebener eingeschränkter Ordner oder ein anderer konkreter autorisierter Privatkanal ist die fehlende Voraussetzung. Der lokale Android-Installationsnachweis ist davon unabhängig.
+
+## Update auf dem physischen Android-Handy per USB · 03.12.2026
+
+Auf dem einzelnen per USB freigegebenen Android-Handy wurde die vorhandene signierte Entwicklungs-APK `UDI Android 1.2 - Entwicklungsbuild 7f961e7.apk` mit `adb install -r` installiert. Die SHA-256 der Quelldatei war `50EE870F05C03856AEFC637B2B4DC4E566B884D7FD21421320B18F3CDD49BF6D`. Android meldete «Success». Anschliessend meldete die Paketverwaltung Version 1.2 und Versionscode 3 für `stream.soundweave.udi`. Die USB-Rückleitung für Port 4188 wurde eingerichtet. Android bestätigte den Start mit «Status: ok».
+
+Der lokale Dienst war im Katalogmodus über HTTP erreichbar. Persönliche Suchentwürfe, Anmeldung, ein neuer Händlerabruf am Handy und das Update ohne USB wurden in diesem kurzen Gerätefenster nicht abgenommen. Das Handy war danach für einen weitergehenden Geräteabgleich nicht mehr eindeutig erreichbar. Der Build und die private Übergabe ohne USB bleiben separate Nachweise.
