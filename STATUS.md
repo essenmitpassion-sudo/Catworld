@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## Freie Suche ausserhalb des Katalogs · 03.12.2026
+
+Android 1.2 zeigt mit dem lokalen Dienststand `a98af25` zwei aktuelle DQ-Angebote zu freien Anfragen ausserhalb des Katalogs, wenn die Händlerkandidaten vorab ausgewählt sind. Der Betreiberanschluss, die genaue Artikelnummer und beide echten Händlerabrufe sind belegt. Im Standarddienst fehlt weiterhin der zugelassene Schweizer Sucheinstieg. Der Endpreisfilter für PLZ 3000 schliesst Angebote mit offenen Kosten aus. [Stationen und Fortsetzung](docs/evidence/2026-12-03-udi-01-uncatalogued-android.md).
+
 ## Freie Suche nach externer SSD · 03.12.2026
 
 Der lokale UDI-Dienst deckt die exakte Samsung T7 Shield mit 2 TB am zugelassenen DQ-Detailpfad ab. Dieselbe freie Anfrage im installierten Android-Emulator lieferte vorher die Kataloglücke und danach ein verfügbares Angebot mit offenem Endpreis. Android 1.2 zeigt Anschluss und Kompatibilität direkt in den Angebotsdetails. Die geprüfte APK 1.1 für den Handytest liegt separat vor. [Abnahme](docs/evidence/2026-12-03-udi-01-coverage.md).
