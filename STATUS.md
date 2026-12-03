@@ -2,7 +2,7 @@
 
 ## Android ohne USB · 03.12.2026
 
-Der Android-36-Emulator bestand auf `9bab228` im Standardprofil und im getrennten Testprofil. Die Samsung-Suche in deutscher Umschrift erreicht nach der Korrektur DQ und MIXEL auch mit «ohne Kuehlkoerper». 218 Tests, Typprüfung, Build und Browser-Smoke DE/EN bestanden. Für PLZ 3000 bleiben beide Endpreise offen. Die USB-APK aus `46e7688` ist gebaut und mit dem bisherigen Entwicklungszertifikat signiert. Der echte Endpreis-Filter wurde im Browser DE und EN beobachtet. [Stations- und Freigabenachweis](docs/evidence/2026-12-03-android-without-usb.md).
+Der Android-36-Emulator installierte und startete den korrigierten Stand auf `45de816`. Standardprofil und isolierte Testanmeldung mit freier Suche, Preiszuständen und Wiederherstellung bestanden. Die Samsung-Suche in deutscher Umschrift erreicht nach der Korrektur DQ und MIXEL auch mit «ohne Kuehlkoerper». 218 Tests, Typprüfung, Build und Browser-Smoke DE/EN bestanden. Für PLZ 3000 bleiben beide Endpreise offen. Die USB-APK aus `46e7688` ist gebaut und mit dem bisherigen Entwicklungszertifikat signiert. Der echte Endpreis-Filter wurde im Browser DE und EN beobachtet. [Stations- und Freigabenachweis](docs/evidence/2026-12-03-android-without-usb.md).
 
 ## UDI-09 · 03.12.2026
 

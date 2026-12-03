@@ -8,6 +8,19 @@ Der Android-Job mit isoliertem Testdienst baute `app-debug.apk` aus `c2b5dac`, P
 
 Die gebaute USB-APK `660f252` hat einen getrennten Zweck. Ihr früherer physischer Live-Nachweis ist separat nach Revision dokumentiert. [UDI-09-Geräte- und APK-Nachweis](2026-12-03-udi-09-multi-merchant.md).
 
+## Korrigierter Stand im installierten Android-Emulator · 45de816
+
+Beide Android-36-Läufe installierten und starteten die APK über den normalen App-Einstieg. Die App-Dateien entsprechen der Funktionsrevision `46e7688`. Die Änderungen bis `45de816` betreffen Dokumentation und die Prüflauf-Warteschlange.
+
+| Profil | Beobachtete Ansichten und Übergänge | SHA-256 der Emulator-APK |
+|---|---|---|
+| Standard | Um 07:10 Uhr Schweizer Zeit erschien das englische Freitextfeld mit Search und Saved sowie der Hinweis auf den fehlenden Angebotsdienst. DE/EN-Eingabe, gespeicherte Suchen und Wiederherstellung nach Neustart bestanden. | `c21ef7af8a570b51cd4c5d1d87182e253801f7e315192be668f0f6ff71457192` |
+| Isolierter Testdienst | Um 07:10 Uhr erschien zuerst die deutsche Testanmeldung. Nach Anmeldung funktionierten freie Eingabe, getrennte Kataloglücke mit Entwurf, Test-Nulltreffer, Dienstausfall, beide Testpreiszustände und Wiederherstellung nach Neustart. | `40f140dd77599ece83ae45716abe60a47e63f665a8005680badc0240bbfc28ff` |
+
+Beide Pakete haben die ID `stream.soundweave.udi`, Version `1.0` und Code `1`. Der lokale PNG-Nachweis `UDI Android Emulator 45de816.png` zeigt das Standardprofil auf 320 × 640 Pixeln. Seine SHA-256 ist `b38133dba1ed362b8c56b82b062a50f89c4e26ae0a4d4a8c5506c0e32d7ffdcb`. [Android-Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47047704330/job/144051493560) · [Android-Standardprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47047704330/job/144051494016).
+
+Die neue Warteschlange trennt Plattform und Testprofil. Beide Android-Jobs starteten um 07:08 Uhr, während der vorherige iOS-Testdienstlauf noch bis 07:09 Uhr lief. Die Workflow-Prüfung mit actionlint 1.7.12 bestand. [GitHub-Dokumentation zur Ablaufsteuerung](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+
 ## Wiederholbarer Start ohne physisches Handy
 
 Auf einem Runner mit JDK 21, Android SDK 36 und vorbereitetem Emulator `udi-smoke` im Repository ausführen. Das AVD-Profil und dessen SDK-Installation stehen im [bestehenden Workflow](../../.github/workflows/native.yml).
@@ -41,8 +54,9 @@ Der reale USB-Dienst meldete für «Ich suche eine Samsung 990 PRO 2 TB ohne Kue
 
 | Abnahme | Status und nächste Aktion |
 |---|---|
-| Android ohne USB | Verifiziert auf Android 36 im CI-Emulator mit Testdienst und im Standardprofil auf `9bab228`. Der neue Emulatorlauf für `46e7688` ist [separat zugeordnet](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046927832). |
+| Android ohne USB | Verifiziert im Android-36-Emulator für den aktuellen App-Stand, mit isoliertem Testdienst und im Standardprofil auf `45de816`. |
 | Echter Händlerabruf | Verifiziert für bekannte Angebote im Schweizer Katalog am 03.12. am PC und für `c7b5791` am 02.12. in der physischen App. Für eine freie Anfrage ausserhalb des Katalogs fehlt die freigegebene Quellanbindung. |
 | Echte Kaufempfehlung | Blockiert. Beide Angebote lassen Pflichtkosten offen. Der nächste positive Test braucht einen freigegebenen Händlerbeleg für den konkreten Lieferort und Artikel. |
 | Konkretes Handy | Der frühere reale Händlerabruf auf `c7b5791` ist beobachtet. Die erneute Installation und Prüfung warten auf ein für ADB erreichbares Gerät. |
 | Betrieb bei ausgeschaltetem PC | Blockiert bis zum eingerichteten geschützten HTTPS-Dienst und Testkonto. Der gehostete Emulatorlauf prüft einen isolierten Testdienst. |
+| iOS-Simulator | Standardprofil DE/EN auf `9bab228` bestanden. Das isolierte Profil installierte und startete UDI. XCTest fand nach der Anmeldeaktion das E-Mail-Feld nicht. Am Testdienst ging keine Anfrage ein. [Standard](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046001737/job/144045805840) · [Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046001737/job/144045805924). |
