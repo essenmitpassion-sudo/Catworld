@@ -4,6 +4,13 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Wiederaufnahme · 03.12.2026
 
+### Fortsetzung · iOS-Testprofil und Android-Tastatur
+
+- Ausgangsstand `b07b23d` auf `development/udi`. Der vorbereiteten freien Suche fehlt in der lokalen Umgebung weiter der aktivierte Brave-Suchzugang. UDI-01 bleibt offen.
+- iOS-Standardprofil auf `a98af25` erfolgreich. Das Testprofil fiel während der Datenmigration des Simulators aus, vor Installation und Anmeldung. Bei diesem Timeout startet der Prüflauf den neu erstellten Simulator jetzt einmal neu. Weitere Fehler bleiben sichtbar. 225 Tests, Typprüfung, Build und Chromium-Smoke DE/EN bestanden. Der Lauf auf iOS steht für die Korrektur aus. [Befund](evidence/2026-12-03-android-without-usb.md#ios-simulatorstart-im-erweiterten-prüflauf--03122026).
+- Nächste ausführbare Aktion. Den auf `b07b23d` belegten falschen Klick auf die Android-Navigation nach Texteingabe im lokalen Emulator reproduzieren und die tatsächliche Touch-Aktion separat prüfen. Für iOS im ausgelösten CI-Lauf den Zeitpunkt der Installation und die ersten Testdienstanfragen verfolgen. [Android-Abbruch](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47128626925/job/144331855548).
+
+
 ### Freie Produktsuche skalierbar · UDI-01, UDI-02, UDI-09, UDI-06
 
 - Wiederaufnahme auf `development/udi` bei `5827710`. Arbeitsbaum sauber. Android 1.2, Versionscode 3, normal gestartet. Dieselbe freie 4-TB-Anfrage zeigt erneut die Kataloggrenze mit erhaltenem Entwurf. Der lokale Standarddienst meldet HTTP 422 mit `outside-catalog`. Der Auftrag stoppt bei der Kandidatensuche, vor dem Händlerabruf. [Letzter Live-Detailnachweis](evidence/2026-12-03-udi-01-uncatalogued-android.md).

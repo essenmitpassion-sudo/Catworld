@@ -10,6 +10,7 @@ import {withAndroidPage} from './native-cdp.mjs';
 import {androidFlow} from './native-flow-android.mjs';
 import {androidFixtureFlow} from './native-flow-fixture-android.mjs';
 import {writeScreen,resultScreenshotName} from './native-screens.mjs';
+import {bootIosSimulator} from './native-boot-ios.mjs';
 
 const platform = process.argv[2];
 const profile = process.argv[3] ?? 'unconnected';
@@ -69,8 +70,11 @@ async function recordScreen(label,path) {
 }
 function run(command, args, timeout = 120000) {
   const result = spawnSync(command, args, { encoding: 'utf8', timeout, killSignal: 'SIGKILL', maxBuffer: 8 * 1024 * 1024 });
-  assert(!result.error && result.status === 0,
-    `${command} ${args.join(' ')} failed: ${result.error?.message ?? ''}\n${result.stdout ?? ''}\n${result.stderr ?? ''}`);
+  if(result.error || result.status!==0) {
+    const stdout=result.stdout?.slice(-4000)??'';
+    const stderr=result.stderr?.slice(-4000)??'';
+    throw new Error(`${command} ${args.join(' ')} failed: ${result.error?.message ?? ''}\n${stdout}\n${stderr}`,{cause:result.error});
+  }
   return result.stdout;
 }
 function checkSurface(text) {
@@ -212,14 +216,10 @@ if (platform === 'android') {
   // device on the same runtime instead of erasing any existing simulator.
   const createdId=run('xcrun',['simctl','create','UDI-UI-'+Date.now(),deviceType,selected.runtime]).trim();
   assert(/^[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}$/.test(createdId),'Invalid created simulator ID');
-  const device={...selected.template,udid:createdId,state:'Shutdown'};
+  const device={name:selected.template.name,udid:createdId};
   console.log(`Starting fresh ${device.name} on ${selected.runtime} (${device.udid}).`);
   try {
-    if (device.state !== 'Booted') run('xcrun', ['simctl', 'boot', device.udid]);
-    // A fresh hosted simulator performs its own data migration before our app
-    // is installed. The first probe exhausted four minutes in locationd's
-    // migrator; allow a bounded eight minutes without disabling system services.
-    const boot=run('xcrun', ['simctl', 'bootstatus', device.udid, '-b'], 480000);
+    const boot=bootIosSimulator(device.udid,{run});
     writeFileSync(join(temp,'udi-ios-boot.log'),boot);
     await new Promise((done,fail)=>process.stdout.write('iOS boot status tail:\n'+boot.slice(-4000)+'\n',error=>error?fail(error):done()));
     const derivedData=join(temp,'udi-ios');
