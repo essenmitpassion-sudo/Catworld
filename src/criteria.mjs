@@ -42,9 +42,11 @@ export function refinementsFor(input) {
   const inferredLocation = input.deliveryLocation === undefined
     ? deliveryMentions(withoutBudget(input.query))[0]?.[1].trim().replace(/\s+/gu,' ').replace(/\.$/u, '') : '';
   const deliveryLocation = explicitLocation || inferredLocation;
-  const explicitMust = refinementText(input.mustHave, 120, 'Beschreibe Muss-Kriterien mit höchstens 120 Zeichen ohne Webadresse.');
-  const mustHave = input.mustHave === undefined
-    ? [...input.query.matchAll(moduleClause)][0]?.[0].replace(/^[,;]\s*/u,'').trim() : explicitMust;
+  const moduleCriteria = input.mustHave === undefined
+    ? Array.from(input.query.matchAll(moduleClause), ([clause]) =>
+      clause.replace(/^[,;]\s*/u, '').trim().replace(/\s+/gu, ' ')).join('; ')
+    : input.mustHave;
+  const mustHave = refinementText(moduleCriteria, 120, 'Beschreibe Muss-Kriterien mit höchstens 120 Zeichen ohne Webadresse.');
   const preferences = refinementText(input.preferences, 120, 'Beschreibe Wünsche mit höchstens 120 Zeichen ohne Webadresse.');
   return {
     ...(deliveryLocation || input.deliveryLocation !== undefined ? {deliveryLocation:deliveryLocation ?? ''} : {}),
@@ -66,9 +68,10 @@ export function offerForDelivery(observation, criteria = {}) {
     delivery:null, deliveryDestination:null, discount:undefined, priceConfirmation:undefined};
 }
 
-function excludedModuleCount(criteria) {
-  const match = /^(?:kein(?:e|en)?|no|not)\s+([1-9]\d?)\s+(?:riegel|module(?:s)?|sticks?|dimms?)[.!?]?$/iu.exec(criteria.mustHave ?? '');
-  return match ? Number(match[1]) : null;
+function excludedModuleCounts(criteria) {
+  const matches = (criteria.mustHave ?? '').split(/\s*[,;]\s*/u).map(clause =>
+    /^(?:kein(?:e|en)?|no|not)\s+([1-9]\d?)\s+(?:riegel|module(?:s)?|sticks?|dimms?)[.!?]?$/iu.exec(clause));
+  return matches.every(match => match !== null) ? matches.map(match => Number(match[1])) : [];
 }
 
 export function knownRamModuleCount(observation) {
@@ -86,10 +89,10 @@ export function unverifiedCriteriaFor(criteria, offers = []) {
     missing.push({kind:'delivery', value:criteria.deliveryLocation});
   }
   if (criteria.mustHave) {
-    const excluded = excludedModuleCount(criteria);
-    const verified = excluded !== null && offers.length > 0 && offers.every(({check}) => {
+    const excluded = excludedModuleCounts(criteria);
+    const verified = excluded.length > 0 && offers.length > 0 && offers.every(({check}) => {
       const count = knownRamModuleCount(check);
-      return count !== null && count !== excluded;
+      return count !== null && !excluded.includes(count);
     });
     if (!verified) missing.push({kind:'must-have', value:criteria.mustHave});
   }
@@ -161,8 +164,9 @@ export function criteriaFor(input) {
 }
 
 export function acceptsOffer(observation, criteria = {}) {
-  const excluded = excludedModuleCount(criteria);
-  if (excluded !== null && knownRamModuleCount(observation) === excluded) return false;
+  const excluded = excludedModuleCounts(criteria);
+  const count = excluded.length ? knownRamModuleCount(observation) : null;
+  if (count !== null && excluded.includes(count)) return false;
   const buyerOffer = offerForDelivery(observation, criteria);
   const summary = costs(buyerOffer);
   const conditionMatches = !criteria.condition || criteria.condition === 'any'

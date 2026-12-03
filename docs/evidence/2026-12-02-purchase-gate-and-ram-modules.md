@@ -14,6 +14,14 @@ Quellstand `c7b5791`. Die Herstellerangaben weisen KSM29RD8/16MEI und KF318LS11I
 
 Der isolierte USB-Suchdienst prüfte die Schweizer DDR4-Angebotsseite um 22:05 Uhr. «Keine 4 Riegel» erhielt die belegte Variante zu CHF 169.00 Artikelpreis, «kein 1 Riegel» filterte sie aus. Der Endpreis blieb offen. Auf dem physischen Android-Handy waren im selben DQ-Live-Angebot ein Herstellermodul, offener Versand und der unveränderte Entwurf nach dem Rückweg sichtbar. Deutsch und Englisch wurden im Browser mit Testantworten geprüft. Typprüfung, Build und 216 automatisierte Tests bestanden. Der echte 96-GB-DDR5-Fall braucht weiterhin einen freigegebenen Händlerbeleg.
 
+## Mehrere Modul-Ausschlüsse · 03.12.2026
+
+Der Regressionstest zeigte, dass «keine 4 Riegel, kein 1 Riegel» nur den ersten Ausschluss anwendete. Die Korrektur erhält mehrere einfache Ausschlüsse aus dem freien Suchtext und prüft sie gemeinsam anhand desselben exakten Variantenbelegs. Ein inhaltlich gemischter, nicht vollständig auswertbarer Muss-Text bleibt als ungeprüft sichtbar.
+
+Um 07:28 Uhr Schweizer Zeit lieferte der lokale echte Angebotsdienst für das DQ-Einzelmodul KSM29RD8/16MEI bei «keine 4 Riegel, keine 2 Riegel» CHF 169.00 Artikelpreis. Lieferbeleg und Endpreis blieben für PLZ 3000 offen. «Keine 4 Riegel, kein 1 Riegel» und «no 4 sticks, no 1 module» lieferten je einen konkreten Ausschluss und keine Ergebnisse. Die unveränderte 96-GB-DDR5-Anfrage mit CHF 600 und Bern meldete weiterhin fehlende Quellenabdeckung. [DQ-Direktlink](https://www.dq-solutions.ch/de/kingston-ddr4-ecc-r-dimm-16gb-ddr4-ecc-memory-r01648).
+
+Kingston belegt ein 96-GB-DDR5-Kit aus zwei 48-GB-Modulen. Für die exakte Variante wurde kein passendes Angebot auf einem zugelassenen Produktpfad von DQ oder MIXEL gefunden. Ein separater öffentlicher MIXEL-Eintrag für 128 GB (2 × 64 GB) war als ausverkauft ausgewiesen und liegt ausserhalb des zugelassenen MIXEL-Produktpfads. [Kingston-Variantenbeleg](https://www.kingston.com/datasheets/KF560C32RSK2-96.pdf) · [Öffentlicher MIXEL-Eintrag für 128 GB](https://shop.mixel.ch/en/product/kingston-128gb-5600mt-s-ddr5-cl36-dimm-kit-of-2-fury-beast-black-48046968).
+
 ## Android-Update
 
 `UDI Android USB c7b5791.apk`, 4’197’662 Bytes. SHA-256 `27013172D7F783CA744D0FF53706BE66F849D4042CB13701B5D99CE63C71C7C9`. JDK 21, SDK 36, APK-V2-Signatur, bisheriges Entwicklungszertifikat und 38 gemeinsam gebündelte UI-Dateien sind geprüft. Die APK wurde auf dem verbundenen Android-Handy als Update installiert, die Geräteprüfsumme stimmte. Der iOS-Gerätenachweis bleibt getrennt offen. [Lokales USB-Profil](../UDI-TESTEN.md).

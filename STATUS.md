@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## Präzise RAM-Suche · 03.12.2026
+
+Mehrere einfache Modul-Ausschlüsse bleiben im Suchauftrag und wirken gemeinsam. Die Gegenprobe mit dem echten DQ-Angebot in DE/EN bestand. Für 96 GB DDR5 fehlt im zugelassenen Katalog weiterhin ein passender Händlerbeleg. [Regression und Live-Gegenprobe](docs/evidence/2026-12-02-purchase-gate-and-ram-modules.md#mehrere-modul-ausschlüsse--03122026).
+
 ## iOS-Simulator · 03.12.2026
 
 Standardprofil DE/EN und isoliertes Testprofil bestanden auf `45de816` (iPhone 17 Pro, iOS 26.5). Testanmeldung, Suche, Preiszustände und Wiederherstellung sind über die installierte Simulator-App belegt. Die physische iPhone- und Live-Abnahme bleibt offen. [iOS-Nachweis](docs/evidence/2026-12-03-android-without-usb.md#ios-simulator--45de816).

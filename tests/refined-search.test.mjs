@@ -73,6 +73,14 @@ test('a manufacturer-backed RAM module count verifies a whole exclusion criterio
   const single=await resolve(product+', no 1 module');
   assert.equal(single.items.length,0);
   assert.equal(single.excluded,1);
+  for (const query of [product+', keine 4 Riegel, kein 1 Riegel', product+', no 1 module; no 4 modules']) {
+    const rejected=await resolve(query);
+    assert.equal(rejected.items.length,0,'every explicit module exclusion must apply');
+    assert.equal(rejected.excluded,1);
+  }
+  const positive=await resolve(product,{mustHave:'keine 4 Riegel; keine 2 Riegel'});
+  assert.equal(positive.items.length,1);
+  assert.deepEqual(positive.unverifiedCriteria??[],[]);
   const compound=await resolve(product,{mustHave:'keine 4 Riegel und ohne RGB'});
   assert.equal(compound.items.length,1);
   assert.deepEqual(compound.unverifiedCriteria,[{kind:'must-have',value:'keine 4 Riegel und ohne RGB'}]);
