@@ -26,6 +26,12 @@ Quellcheckpoint `660f252`. Der Gegencheck zeigte, dass der Filter vollständig b
 
 Die isolierte Regression prüft den ersten Händler mit offenen Kosten weiter bis zur Bestätigung eines zweiten Angebots. Fällt dessen Bestätigung weg, endet der strenge Filter ohne bestätigten Treffer. Zwei bestätigte und gleichartige Angebote ergeben in der Browser-Gegenprobe einen belegten relativen Preisvorteil. Abweichende Liefer-PLZ, fehlende Bestätigung und ungeprüfte Muss-Kriterien sperren die Empfehlung. Die Belege in diesem Abschnitt sind synthetisch. 218 automatisierte Tests, Typecheck, Build und Browser-Smoke bestanden. [Allgemeine CI](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46973232715).
 
+## Aktuelle signierte USB-APK · 46e7688
+
+`UDI Android USB 46e7688.apk` aus Quellrevision `46e76889e26fb4a87ba941e597abd3d8306d66b6`, 4’197’874 Bytes. SHA-256 `63F05236D5743A7CA54771378BA458CFC965A1C89604B3C650B241D3FBD83505`. Paket `stream.soundweave.udi`, Version `1.0` (Code 1), Android SDK 36. Gradle baute offline mit JDK 21. APK-Signatur V2, Zertifikatsgleichheit mit `660f252` und 38 gebündelte UI-Dateien sind geprüft. Bei der erneuten lokalen Prüfung war kein Android-Gerät per ADB erreichbar. Installation und Live-UI auf dem konkreten Handy bleiben für diese Revision offen. [USB-Start](../UDI-TESTEN.md) · [Getrennter Emulatorlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046927832).
+
+Um 07:05 Uhr Schweizer Zeit belegte der bestehende Browserablauf mit echten aktuellen Abrufen beider Händler auf Deutsch «Kein Gesamtpreis bestätigt» und auf Englisch «No total price confirmed». Die vorherige Live-Prüfung über den USB-Dienst belegte separat beide Artikelpreise und die zwei Ausschlüsse mit PLZ 3000. [Feldprüfung](#feldprüfung-mit-schweizer-plz--03122026).
+
 ## APK und Geräteabnahme · 03.12.2026
 
 Signierte USB-APK `UDI Android USB 660f252.apk`, 4’197’866 Bytes, SHA-256 `C1E5E12003D6FB6E4D8D31611CD96620E3607576DC90C220FE83C0EE789B216C`. Paket `stream.soundweave.udi`, V2-Signatur, bisheriges Entwicklungszertifikat und 38 UI-Dateien verifiziert. Bei der Wiederaufnahme erkannte ADB kein erreichbares physisches Gerät. Für die aktuelle APK stehen Installation und erneuter Live-Ablauf aus. Der physische Abruf oben gehört zu `c7b5791`.

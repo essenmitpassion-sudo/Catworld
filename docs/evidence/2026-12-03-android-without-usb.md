@@ -41,7 +41,7 @@ Der reale USB-Dienst meldete für «Ich suche eine Samsung 990 PRO 2 TB ohne Kue
 
 | Abnahme | Status und nächste Aktion |
 |---|---|
-| Android ohne USB | Verifiziert auf Android 36 im CI-Emulator mit Testdienst und im Standardprofil auf `9bab228`. |
+| Android ohne USB | Verifiziert auf Android 36 im CI-Emulator mit Testdienst und im Standardprofil auf `9bab228`. Der neue Emulatorlauf für `46e7688` ist [separat zugeordnet](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046927832). |
 | Echter Händlerabruf | Verifiziert für bekannte Angebote im Schweizer Katalog am 03.12. am PC und für `c7b5791` am 02.12. in der physischen App. Für eine freie Anfrage ausserhalb des Katalogs fehlt die freigegebene Quellanbindung. |
 | Echte Kaufempfehlung | Blockiert. Beide Angebote lassen Pflichtkosten offen. Der nächste positive Test braucht einen freigegebenen Händlerbeleg für den konkreten Lieferort und Artikel. |
 | Konkretes Handy | Der frühere reale Händlerabruf auf `c7b5791` ist beobachtet. Die erneute Installation und Prüfung warten auf ein für ADB erreichbares Gerät. |
