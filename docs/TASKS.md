@@ -4,6 +4,12 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Wiederaufnahme · 03.12.2026
 
+### Günstigster echter Pilot · P0–P4
+
+- P0 am Ausgangsstand `be8c333` gesichert. Android 1.2 im Emulator und der iOS-Testprofillauf getrennt abgeglichen. Der derzeit belegte Engpass bleibt eine unterwegs nutzbare Händlerprüfung. [Pilotstatus und Nachweise](PILOT-ECONOMY.md).
+- Nächste Aktion. Modelle für CHF 0 und geringe laufende Kosten an den offiziell zulässigen Übergaben, Quellen und Dauerbetriebsgrenzen prüfen.
+
+
 ### Remote-Suche als P0 · OP-01 und LI-01
 
 - Rückmeldung vom Handy nach Abstecken bestätigt. Die zuvor installierte 1.2-APK nutzt das USB-Profil. Der Dienst auf dem PC antwortete im selben Zeitfenster. Der Ausfall liegt in der Verbindung zum PC, bevor die Anfrage Angebote prüfen kann.
