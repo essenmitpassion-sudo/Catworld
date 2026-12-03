@@ -4,6 +4,7 @@ import {androidControls} from './native-flow-android.mjs';
 const wish='Samsung 990 PRO 2 TB';
 const confirmedWish=wish+' confirmed';
 const unavailableWish='UDI fixture unavailable';
+const outsideWish='Ich suche eine geräuscharme Intenso USB-Festplatte mit vier Terabyte';
 const account='#pilot-account';
 const dialog='#pilot-sign-in';
 const results='#web-results';
@@ -64,7 +65,7 @@ export async function androidFixtureFlow(page,afterRestart) {
   await wait("Capacitor.getPlatform()==='android' && document.readyState==='complete' && ("+visible(account)+" || "+visible('#pilot-entry')+")");
   if(afterRestart) {
     await wait(text(account)+'==="Abmelden"');
-    await expectUsage(2);
+    await expectUsage(3);
     await tap('nav a[href="#watchlist"]');
     await wait("Array.from(document.querySelectorAll('#saved .surface h2')).some(node=>node.textContent==="+JSON.stringify(wish)+')');
     console.log('Android fixture: sign-in, Plus usage and protected saved search restored after force-stop/relaunch');
@@ -98,8 +99,18 @@ export async function androidFixtureFlow(page,afterRestart) {
   assert(!(await evaluate(node(results)+'?.querySelector("article")!==null')),'Sign-in alone must never submit the search');
   console.log('Android fixture: protected login, rejected code and explicit search gate passed');
 
+  await search(outsideWish,{touch:true});
+  await wait(text(results)+'?.includes("Für diese Suche fehlt eine prüfbare Quelle")');
+  assert(await evaluate(text(results)+'?.includes("Suchkontingent bleibt unverändert")'));
+  assert.equal(await evaluate("document.querySelectorAll('#web-results article').length"),0);
+  await expectUsage(0);
+  await tap('#outcome-edit');
+  await wait(value(query)+'==='+JSON.stringify(outsideWish));
+  console.log('Android fixture: free input outside catalogue reached the service, retained draft and used no quota');
+
   await search(wish,{touch:true});
   await expectOffer('Unvollständig / Schätzung','99.00');
+  await wait(text(results)+'?.includes("Teilweise geprüfte Quellen")');
   await tap('#results button.text-button');
   await wait(text('#results button.text-button')+'==="Suche gespeichert"');
   console.log('Android fixture: protected search and incomplete CHF 99.00 price passed; account search saved');
@@ -121,4 +132,11 @@ export async function androidFixtureFlow(page,afterRestart) {
   assert.equal(await evaluate(value(query)),unavailableWish,'Service outage must retain the typed draft');
   assert.equal(await evaluate("document.querySelectorAll('#web-results article').length"),0,'A failed search must clear the preceding result');
   console.log('Android fixture: service error displayed, old offers cleared, draft retained and Plus usage stayed at 2 of 3');
+
+  await search('UDI fixture no offers');
+  await wait(text(results)+'?.includes("Keine passenden Testangebote gefunden")');
+  assert(await evaluate(text(results)+'?.includes("TESTDATEN")'));
+  assert.equal(await evaluate("document.querySelectorAll('#web-results article').length"),0);
+  await expectUsage(3);
+  console.log('Android fixture: completed empty test search is distinct from restricted coverage and service failure');
 }

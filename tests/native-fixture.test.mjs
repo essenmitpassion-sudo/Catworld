@@ -50,6 +50,8 @@ test('der isolierte HTTP-Dienst prüft Authentifizierung, Kontingente, Preise un
   assert.equal((await free.requestCode('person@example.com')).kind,'request-rejected');
   await signIn(free,'free');
   assert.deepEqual(await free.getFixtureAccount(),{test:true,plan:'free',used:0,limit:1});
+  assert.equal((await free.search(input('Ich suche eine geräuscharme Intenso USB-Festplatte mit vier Terabyte'))).kind,'outside-catalog');
+  assert.deepEqual(await free.getFixtureAccount(),{test:true,plan:'free',used:0,limit:1});
   assert.equal((await free.search(input(unavailable))).kind,'unavailable');
   assert.equal((await free.search(input(''))).kind,'invalid');
   assert.equal((await free.search(input('https://example.invalid/'))).kind,'invalid');
@@ -67,6 +69,7 @@ test('der isolierte HTTP-Dienst prüft Authentifizierung, Kontingente, Preise un
   assert(Date.parse(open.completedAt)<=deviceTime());
   assert.equal(Date.parse(open.items[0].expiresAt)-Date.parse(open.completedAt),300000);
   assert.equal(open.items[0].check.total,null);
+  assert.equal(open.unconfirmed,1);
   assert.equal(open.items[0].check.minimum,9900);
   assert.deepEqual(await free.getFixtureAccount(),{test:true,plan:'free',used:1,limit:1});
   await free.saveSearch(input(partial));
@@ -83,7 +86,7 @@ test('der isolierte HTTP-Dienst prüft Authentifizierung, Kontingente, Preise un
   assert.equal(closed.items[0].check.total,10400);
   assert.equal(closed.items[0].check.priceConfirmation.kind,'checkout');
   assert.equal((await plus.search(input(partial))).kind,'results');
-  const empty=await plus.search(input('Quelque chose d’inhabituel 🛰️'));
+  const empty=await plus.search(input('UDI fixture no offers'));
   assert.equal(empty.kind,'results');
   assert.equal(empty.testData,true);
   assert.deepEqual(empty.items,[]);
@@ -104,7 +107,7 @@ test('der isolierte HTTP-Dienst prüft Authentifizierung, Kontingente, Preise un
   const {timeout,invalid,...counts}=health.counts;
   assert(timeout>=1,'native diagnostics count timeout requests that reach the service');
   assert.equal(invalid,1,'native diagnostics count contradictory result requests');
-  assert.deepEqual(counts,{otp:2,verify:2,partial:2,confirmed:1,unavailable:1,quota:3,list:3,save:1,remove:1});
+  assert.deepEqual(counts,{otp:2,verify:2,partial:2,confirmed:1,outsideCatalog:1,zeroResults:1,unavailable:1,quota:3,list:3,save:1,remove:1});
 });
 
 test('der Fixture-Transport verwirft fremde Ziele, Weiterleitungen und als live markierte Antworten',async()=>{

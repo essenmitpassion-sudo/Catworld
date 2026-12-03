@@ -14,6 +14,7 @@ const key='sb_publishable_udi_native_fixture';
 const product='samsung 990 pro 2 tb';
 const confirmed=product+' confirmed';
 const unavailable='udi fixture unavailable';
+const noOffers='udi fixture no offers';
 const queryKey=value=>value.trim().toLowerCase();
 const url='https://www.dq-solutions.ch/de/udi-native-fixture-hs000000';
 const sourceId='dq-solutions.ch';
@@ -55,7 +56,7 @@ function send(response,status,body,headers={}) {
 // Disposable fixture process. Only these synthetic identities can create state.
 export function createNativeFixtureService({servePage}={}) {
   const accounts=new Map([['free@udi.test',account('free',1)],['plus@udi.test',account('plus',3)]]);
-  const counts={otp:0,verify:0,partial:0,confirmed:0,timeout:0,invalid:0,unavailable:0,quota:0,list:0,save:0,remove:0};
+  const counts={otp:0,verify:0,partial:0,confirmed:0,outsideCatalog:0,zeroResults:0,timeout:0,invalid:0,unavailable:0,quota:0,list:0,save:0,remove:0};
   const saves=createAccountSearches(':memory:');
   const reject=(response,status)=>send(response,status,{test:true});
 
@@ -150,14 +151,19 @@ export function createNativeFixtureService({servePage}={}) {
     if(!input.scope && /\b(?:mehr speicher|more storage)\b/i.test(query)) {
       return send(response,200,{...envelope,kind:'clarification'});
     }
+    if(![product,confirmed,noOffers].includes(query)) {
+      counts.outsideCatalog++;
+      return reject(response,422);
+    }
     subject.used++;
     const items=[];
     if([product,confirmed].includes(query)) {
       const isConfirmed=query===confirmed;
       counts[isConfirmed?'confirmed':'partial']++;
       items.push(offer(isConfirmed,checkedAt));
-    }
-    return send(response,200,{...envelope,kind:'results',sourceMode:'catalog',completedAt,items});
+    } else counts.zeroResults++;
+    return send(response,200,{...envelope,kind:'results',sourceMode:'catalog',completedAt,items,
+      unconfirmed:query===product?1:0});
   }
 
   const server=createServer({requestTimeout:3000,headersTimeout:2000,maxHeaderSize:8192},(request,response)=>{
