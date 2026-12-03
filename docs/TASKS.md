@@ -4,6 +4,12 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Wiederaufnahme · 03.12.2026
 
+### Android ohne USB und private Updates
+
+- Ausgangsstand `development/udi` auf `98353da`. Arbeitsbaum und Index waren sauber. Der letzte Handy-Nachweis für den echten Zwei-Händler-Abruf gehört zu `c7b5791`. Die neuere signierte USB-APK `bbab1cb` ist gebaut und im Emulator in getrennten Profilen belegt. Ihre Installation auf dem konkreten Handy bleibt offen. [Bisherige Nachweise](evidence/2026-12-03-android-without-usb.md).
+- Der lokale Dienst lieferte DQ- und MIXEL-Angebote. MIXEL zeigt Gratisversand auf der öffentlichen Produktseite. Für PLZ 3000 fehlt der Endpreisbeleg. Ein geschützter, PC-unabhängiger Live-Dienst mit Pilotkonto und autorisierter Quelle ausserhalb des Katalogs ist bisher offen. [UDI-09](evidence/2026-12-03-udi-09-multi-merchant.md).
+- Erste ausführbare Aktion. Den Android-Emulatorlauf des aktuellen App-Quellstands und die signierte APK aus der letzten Geräteabnahme abgleichen. Anschliessend verfügbare private Kanäle und einen reproduzierbaren Test von Versionscode N zu N+1 ohne USB prüfen. Das Handy bleibt der letzte Abnahmeschritt. Android-Test, echte Suche, Endpreis, Testupdate, Handyupdate und PC-unabhängige Suche werden getrennt geführt.
+
 ### Android-Abnahme ohne USB-Handy
 
 - Einstieg auf `development/udi` bei `c2b5dac`. Arbeitsbaum und Index waren sauber. Der neue Auftrag und dieser Wiedereinstieg sind der erste lokale Checkpoint.
