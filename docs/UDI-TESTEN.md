@@ -3,15 +3,17 @@
 ## Android mit echten Händlerangeboten per USB
 
 1. Im Projekt `node scripts/native-usb-catalog-service.mjs` starten. Der Dienst hört nur auf dem PC unter `127.0.0.1:4188`.
-2. Auf dem verbundenen Android-Gerät USB-Debugging für diesen Rechner freigeben. Die aktuell gebaute und signierte APK «UDI Android USB bbab1cb.apk» aus dem lokalen Ausgabeordner über ADB installieren. Ein Update über die vorhandene Test-App ist mit identischem Signaturzertifikat und `adb -s SERIENNUMMER install -r PFAD_ZUR_APK` möglich. `adb -s SERIENNUMMER reverse --no-rebind tcp:4188 tcp:4188` verbindet die App mit dem Dienst.
+2. Auf dem verbundenen Android-Gerät USB-Debugging für diesen Rechner freigeben. Die aktuell gebaute und signierte APK «UDI Android 1.1 - USB-Test.apk» aus dem lokalen Ausgabeordner über ADB installieren. Ein Update über die vorhandene Test-App ist mit identischem Signaturzertifikat und `adb -s SERIENNUMMER install -r PFAD_ZUR_APK` möglich. `adb -s SERIENNUMMER reverse --no-rebind tcp:4188 tcp:4188` verbindet die App mit dem Dienst.
 3. UDI öffnen und nach «Samsung 990 PRO 2 TB» suchen. Die Schweiz-Quellen werden bei Bedarf geprüft. Öffne den Preisbeleg und den Händlerlink. Versand und Endpreis können offen bleiben. «Arbeitsspeicher DDR5 128 GB» zeigt derzeit die Kataloglücke.
 4. Für den geschützten Anmeldeablauf gelten die separat freigegebenen HTTPS- und Authentifizierungsziele. Die simulierten Daten dienen den getrennten automatisierten Prüfungen.
 
-Zum lokalen Bauen JDK 21, Android SDK 36 und ADB verwenden. Aus dem Projekt `UDI_NATIVE_USB_CATALOG=1`, `npm run native:prepare` und `npm run native:check` ausführen. Im Ordner `android` anschliessend `.\gradlew.bat :app:assembleDebug -PudiNativeUsbCatalog=1`. Die APK liegt danach in `android/app/build/outputs/apk/debug/app-debug.apk`. [Aktueller APK-Nachweis und getrennte Geräteabnahme](evidence/2026-12-02-purchase-gate-and-ram-modules.md#aktuelle-android-apk--bbab1cb).
+Zum lokalen Bauen JDK 21, Android SDK 36 und ADB verwenden. Aus dem Projekt `UDI_NATIVE_USB_CATALOG=1`, `npm run native:prepare` und `npm run native:check` ausführen. Im Ordner `android` anschliessend `.\gradlew.bat :app:assembleDebug -PudiNativeUsbCatalog=1`. Die APK liegt danach in `android/app/build/outputs/apk/debug/app-debug.apk`. [Aktueller APK-Nachweis und getrennte Geräteabnahme](evidence/2026-12-03-android-update-without-usb.md).
 
 Bei «The local offer service is unreachable» zuerst prüfen, ob das entsperrte Handy über ein USB-Datenkabel verbunden und der Rechner für USB-Debugging zugelassen ist. Nach erneutem Einstecken die Weiterleitung prüfen und bei Bedarf neu setzen. Die signierte APK wird separat als Update installiert. Ein Git-Push legt den Quellstand ab. Der automatische Update-Kanal für das Handy ist unter OP-04 offen.
 
 ## Android ohne physisches Handy
+
+Das lokale Testupdate von APK 1.0 auf 1.1 ist über Androids Paketinstaller belegt. Die [Update-Abnahme](evidence/2026-12-03-android-update-without-usb.md#wiederholung-und-auslieferung) dokumentiert Version, Signatur, Prüfsumme, Emulatorstart, Update und behaltenen Entwurf.
 
 Build- und Startbefehle für den vorhandenen Emulator stehen beim [Abnahmenachweis ohne USB-Handy](evidence/2026-12-03-android-without-usb.md#wiederholbarer-start-ohne-physisches-handy).
 
