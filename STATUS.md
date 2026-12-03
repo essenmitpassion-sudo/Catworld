@@ -1,4 +1,8 @@
-# Status · 29.11.2026
+# Status · 03.12.2026
+
+## Android ohne USB · 03.12.2026
+
+Der autorisierte Android-36-Emulator baute und startete `c2b5dac` bis zur Testanmeldung. `9bab228` korrigiert falsche Nulltreffer des isolierten Testdiensts bei fehlender Quellenabdeckung. 218 Tests, Typprüfung, Build und Browser-Smoke DE/EN bestanden. Der echte lokale Preisweg für die beiden zugelassenen Händler wurde mit PLZ 3000 erneut geprüft. Beide Endpreise bleiben offen. [Stations- und Freigabenachweis](docs/evidence/2026-12-03-android-without-usb.md).
 
 ## UDI-09 · 03.12.2026
 

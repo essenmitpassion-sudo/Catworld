@@ -11,6 +11,15 @@ Am 02.12.2026 um 22:16 Uhr Schweizer Zeit erreichte «Ich suche eine Samsung 990
 
 Die strenge Anfrage über den aktuellen USB-Dienst ergab null bestätigte Endpreise und zwei Angebote ohne Gesamtpreisbeleg. Der freigegebene Leseweg reicht für Artikelpreis, Identität und Bestand. Für die echte Kaufempfehlung fehlt weiterhin ein freigegebener Händlerbeleg mit den Pflichtkosten und dem Gesamtbetrag für die konkrete Variante und Schweizer Liefer-PLZ. [Vorherige Prüfung öffentlich verfügbarer Konditionen](2026-12-02-purchase-gate-and-ram-modules.md#beleg-für-den-chf-endpreis).
 
+## Feldprüfung mit Schweizer PLZ · 03.12.2026
+
+Um 06:57 Uhr Schweizer Zeit lieferte der lokale Suchdienst für MZ-V9P2T0BW und die Prüf-PLZ 3000 wieder beide verfügbaren Angebote über die oben verlinkten exakten Produkt-URLs. Der Artikelpreis stimmte zwischen Händleradapter, HTTP-Antwort und App-Vertrag überein. Versand, zusätzliche Steuern, Importkosten und Pflichtgebühren waren im Angebot für PLZ 3000 offen. Es gab keinen belegten Rabatt und keinen Gesamtpreisbeleg.
+
+- DQ Solutions lieferte CHF 439.00 und Bestand im maschinenlesbaren Angebot ohne Versandbetrag oder lieferortspezifische Kosten. Die allgemeinen Händlerkonditionen sind getrennt dokumentiert. [DQ-Versandinformationen](https://www.dq-solutions.ch/de/wissenswert/versandinformationen).
+- MIXEL lieferte CHF 450.90 und Bestand. Seine strukturierten Angebotsdaten enthielten einen landesweiten Versandwert von CHF 0.00. Der sichtbare Angebotstext verwies für den exakten Betrag auf den Checkout, und die Versandbedingungen nennen lager- und sendungsabhängige Tarife. Der landesweite Wert belegt den Versand für PLZ 3000 deshalb nicht. [MIXEL-Versandinformationen](https://shop.mixel.ch/versand).
+
+Beide Angebote blieben nach der gemeinsamen Preisprüfung unvollständig. Der strenge Filter lieferte HTTP 200 mit null bestätigten Treffern und zwei Ausschlüssen wegen fehlender Endpreise. Die Diagnose zeigt die Lücke im Händlerbeleg trotz vorliegender PLZ. Der nächste positive Test braucht einen autorisierten Lesezugang zu einem Händlerbeleg oder Checkout-Gesamtbetrag für dieselbe SKU und Schweizer Liefer-PLZ.
+
 ## Getrennte Prüfung der Empfehlung
 
 Quellcheckpoint `660f252`. Der Gegencheck zeigte, dass der Filter vollständig berechnete Beträge ohne Händlerbestätigung akzeptierte und der Vergleich daraus einen Preisvorteil ableiten konnte. Der gemeinsame Angebotsvertrag und der Vergleich verlangen jetzt einen passenden Endpreisbeleg. Der Preisvorteil im Katalogvergleich setzt zwei vergleichbare bestätigte Angebote für dieselbe Variante, denselben Zustand und Lieferort voraus.
