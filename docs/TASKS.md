@@ -4,6 +4,14 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Wiederaufnahme · 03.12.2026
 
+### Android-Abnahme ohne USB-Handy
+
+- Einstieg auf `development/udi` bei `c2b5dac`. Arbeitsbaum und Index waren sauber. Der neue Auftrag und dieser Wiedereinstieg sind der erste lokale Checkpoint.
+- Abgeschlossen sind der echte Zwei-Händler-Abruf am physischen Handy auf `c7b5791` sowie die getrennte Empfehlungsprüfung mit Testbelegen auf `660f252`. Die signierte APK `660f252` wurde gebaut und verifiziert. [Bisherige Nachweise](evidence/2026-12-03-udi-09-multi-merchant.md).
+- Laufend ist die Abnahme ohne physisches Handy. Erste ausführbare Aktion ist die Prüfung eines lokalen Android-Emulators und des veröffentlichten Prüflaufs für `c2b5dac`. Danach frei formulierte Suche ausserhalb des Katalogs und Ergebniszustände pro Profil prüfen.
+- Offene Voraussetzungen sind der autorisierte geschützte Live-Suchdienst für freie Suchen ausserhalb des Katalogs und ein Händlerbeleg für den Gesamtpreis. Händlerabruf, Empfehlung, konkretes Handy und PC-unabhängiger Betrieb werden getrennt bewertet.
+
+
 - Branch `development/udi`. Funktionscheckpoint `660f252` auf dem autorisierten Remote verifiziert. Der Zwischenstand mit ungeprüften Änderungen ist in `6660bb6` erhalten. Die dort genannten Änderungen sind inzwischen geprüft und versioniert.
 - Erledigt. Zwei echte Händlerantworten über die installierte App `c7b5791`. Endpreisfilter und Vergleich getrennt mit isolierten Belegen verifiziert. Die signierte APK aus `660f252` liegt bereit. [Abruf, Empfehlungen und Geräteabnahme](evidence/2026-12-03-udi-09-multi-merchant.md).
 - Blocker. ADB meldete bei der Wiederaufnahme kein physisches Android-Gerät. Der positive Live-Kaufentscheid wartet auf einen freigegebenen Händlerbeleg mit Gesamtbetrag und passender Schweizer Liefer-PLZ. Der zusätzliche vollständige Masterprompt war als Anhang nicht verfügbar.
