@@ -55,6 +55,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle
+            android/gradle.properties
+            android/gradle/wrapper/gradle-wrapper.properties
+            package-lock.json
       # Isolate repeated simctl stalls on the old macOS15/Xcode26.2 pair.
       # Xcode26.4+ contains Simulator hang fixes and needs macOS26.2+.
       # Keep app, device creation, timeouts and assertions unchanged.
