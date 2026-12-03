@@ -8,6 +8,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 - Rückmeldung vom Handy nach Abstecken bestätigt. Die zuvor installierte 1.2-APK nutzt das USB-Profil. Der Dienst auf dem PC antwortete im selben Zeitfenster. Der Ausfall liegt in der Verbindung zum PC, bevor die Anfrage Angebote prüfen kann.
 - Der vorgesehene UDI-Hostname hat keinen A-/AAAA-Eintrag. In der vorhandenen Bereitstellungsverbindung ist kein getrennt freigegebener UDI-Testhost belegt. Erforderlich sind ein autorisierter, dauerhaft laufender HTTPS-Testhost mit beständigem Speicher und der zugehörige getrennte Auth-Pilot mit Testkonto.
+- Betreiberpaket `artifacts/udi-pilot-04bfa1ba53be.tar.gz` aus `04bfa1b` lokal erstellt und vollständig wiederhergestellt. SHA-256 `6f7b7d9a901c77de254145777bebe5743e00b6f71d4ad7b7af3dee19455635ae`. Aufbau aus Lockdatei, 427 Dateien, Typprüfung, native Vorbereitung und zwei lokale HTTP-Prüfungen bestanden. Der Paketnachweis umfasst keine externe Bereitstellung.
 - Vorprüfung für Android und iOS umgesetzt. Der lokale Test prüft die tatsächliche Schutzgrenze und Origin-Regeln des UDI-Dienstes. Der Aufruf mit fehlender Konfiguration endet ohne Anbieteranfragen. Erste externe Aktion nach Freigabe: `npm run pilot:remote-check`, danach geschützte APK und frische Mobilfunksuche bei ausgeschaltetem PC abnehmen. [Dienstaufbau und Vorprüfung](SERVICE.md#udi-unterwegs--geschützter-https-pilot).
 
 
