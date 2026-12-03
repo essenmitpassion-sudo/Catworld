@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## Native Tastatur- und Simulatorabnahme · 03.12.2026
+
+Android 1.2 im Standardprofil hat den Suchbutton per Touch bei sichtbarer Tastatur auf Deutsch und Englisch erreicht. Der Suchentwurf blieb beim Zurückgehen erhalten und die ursprüngliche USB-APK wurde nach dem Test wieder eingesetzt. Der iOS-Testweg versucht bei einem Bereitschaftstimeout einen einmaligen Neustart seines frisch angelegten Simulators. Der iOS-Nachweis steht für diese Änderung aus. [Prüfstände und Nachweise](docs/evidence/2026-12-03-android-without-usb.md#ios-simulatorstart-im-erweiterten-prüflauf--03122026).
+
 ## Skalierbare Produktsuche · 03.12.2026
 
 Der lokale Dienst unterstützt einen expliziten Brave-Suchzugang mit Monatsgrenze. Die Android-1.2-Kontrollprobe zeigte eine echte DQ-T7-Shield-Variante, nachdem der Testtransport einen neuen Händlerlink ohne MPN geliefert hatte. Die Händlerseite bestätigte MPN, Bestand und Artikelpreis. Zweite Kategorie im isolierten Vertragstest. Automatische Live-Suche und zusätzliche Quellenfreigabe bleiben offen. Der PLZ-3000-Endpreisfilter schliesst die geprüften Angebote aus. [Abnahme und nächster Zugang](docs/evidence/2026-12-03-scalable-product-search.md).

@@ -154,6 +154,7 @@ if (platform === 'android') {
     }
     assert(booted, 'Android emulator did not finish booting within the startup limit.');
     run(adb, ['-e', 'shell', 'input', 'keyevent', '82']);
+    if(!fixture)run(adb,['-e','shell','settings','put','secure','show_ime_with_hard_keyboard','1']);
     if(fixture) {
       reportAndroidClock(adb);
       run(adb,['-e','reverse','tcp:'+fixturePort,'tcp:'+fixturePort]);
@@ -179,7 +180,7 @@ if (platform === 'android') {
           assert(!png.error&&png.status===0,'Android screenshot failed');
           const shot=join(temp,'udi-android-start.png');writeFileSync(shot,png.stdout);await recordScreen('android-start',shot);
         }
-        await flow(page,false);
+        await flow(page,false,{requireSoftwareKeyboard:!fixture});
       });
     }
     catch (error) {

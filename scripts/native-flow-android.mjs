@@ -38,7 +38,7 @@ export function androidControls({send,evaluate},diagnose) {
   return {tap,wait};
 }
 
-export async function androidFlow(page,afterRestart) {
+export async function androidFlow(page,afterRestart,{requireSoftwareKeyboard=false}={}) {
   const {send,evaluate}=page;
   // Only synthetic CI wishes enter this bounded diagnostic trace.
   await evaluate("window.udiQATrace=[];for(const type of ['input','change','click','submit'])document.addEventListener(type,e=>{window.udiQATrace.push({type,target:e.target.id||e.target.className,query:document.querySelector('#search-query').value});window.udiQATrace=window.udiQATrace.slice(-20)},true)");
@@ -64,10 +64,15 @@ export async function androidFlow(page,afterRestart) {
     await tap('.native-settings summary');
     await tap(`[data-language-value="${language}"]`);
     assert.equal(await evaluate("document.documentElement.lang"),language==='de'?'de-CH':'en');
-    await tap('#search-query');
+    const heightBeforeFocus=await evaluate('visualViewport.height');
+    await tap('#search-query',{touch:true});
+    await wait("document.activeElement.id==='search-query'");
+    if(requireSoftwareKeyboard) {
+      await wait('visualViewport.height < '+(heightBeforeFocus-80));
+    }
     await send('Input.insertText',{text:wishes[index]});
     assert.equal(await evaluate("document.querySelector('#search-query').value"),wishes[index],'native input must contain the exact new wish');
-    await tap('.primary-search');
+    await tap('.primary-search',{touch:true});
     await wait("document.querySelector('#results button')?.disabled===false");
     await wait(`document.querySelector('#web-results').textContent.includes(${JSON.stringify(language==='en'?'not connected':'noch nicht verbunden')})`);
     assert(await evaluate("!document.querySelector('#web-results article a')"),'no invented live result or purchase link');
