@@ -2,7 +2,7 @@
 
 ## Android ohne USB · 03.12.2026
 
-Der autorisierte Android-36-Emulator baute und startete `c2b5dac` bis zur Testanmeldung. `9bab228` korrigiert falsche Nulltreffer des isolierten Testdiensts bei fehlender Quellenabdeckung. 218 Tests, Typprüfung, Build und Browser-Smoke DE/EN bestanden. Der echte lokale Preisweg für die beiden zugelassenen Händler wurde mit PLZ 3000 erneut geprüft. Beide Endpreise bleiben offen. [Stations- und Freigabenachweis](docs/evidence/2026-12-03-android-without-usb.md).
+Der Android-36-Emulator bestand auf `9bab228` im Standardprofil und im getrennten Testprofil. Die Samsung-Suche in deutscher Umschrift erreicht nach der Korrektur DQ und MIXEL auch mit «ohne Kuehlkoerper». 218 Tests, Typprüfung, Build und Browser-Smoke DE/EN bestanden. Für PLZ 3000 bleiben beide Endpreise offen. [Stations- und Freigabenachweis](docs/evidence/2026-12-03-android-without-usb.md).
 
 ## UDI-09 · 03.12.2026
 
