@@ -9,6 +9,8 @@
 
 Zum lokalen Bauen JDK 21, Android SDK 36 und ADB verwenden. Aus dem Projekt `UDI_NATIVE_USB_CATALOG=1`, `npm run native:prepare` und `npm run native:check` ausführen. Im Ordner `android` anschliessend `.\gradlew.bat :app:assembleDebug -PudiNativeUsbCatalog=1`. Die APK liegt danach in `android/app/build/outputs/apk/debug/app-debug.apk`. [Aktueller APK-Nachweis und getrennte Geräteabnahme](evidence/2026-12-02-purchase-gate-and-ram-modules.md#aktuelle-android-apk--bbab1cb).
 
+Bei «The local offer service is unreachable» zuerst prüfen, ob das entsperrte Handy über ein USB-Datenkabel verbunden und der Rechner für USB-Debugging zugelassen ist. Nach erneutem Einstecken die Weiterleitung prüfen und bei Bedarf neu setzen. Die signierte APK wird separat als Update installiert. Ein Git-Push legt den Quellstand ab. Der automatische Update-Kanal für das Handy ist unter OP-04 offen.
+
 ## Android ohne physisches Handy
 
 Build- und Startbefehle für den vorhandenen Emulator stehen beim [Abnahmenachweis ohne USB-Handy](evidence/2026-12-03-android-without-usb.md#wiederholbarer-start-ohne-physisches-handy).

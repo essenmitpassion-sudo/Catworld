@@ -31,6 +31,11 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 - Blocker. ADB meldete bei der Wiederaufnahme kein physisches Android-Gerät. Der positive Live-Kaufentscheid wartet auf einen freigegebenen Händlerbeleg mit Gesamtbetrag und passender Schweizer Liefer-PLZ. Der zusätzliche vollständige Masterprompt war als Anhang nicht verfügbar.
 - Erste unabhängige Aktion. Nativen CI-Lauf nach der Gradle-Cache-Änderung lesen. Bei erreichbarem Handy die neue APK als Update installieren und die freie SSD-Suche mit und ohne Endpreisfilter wiederholen. iOS-Testprofil am gesonderten Simulatorlauf beurteilen.
 
+### Android-USB-Verbindung · 03.12.2026
+
+- Gerätefeedback «The local offer service is unreachable. Check the USB connection.» betrifft das installierte USB-Testprofil. Der Dienst auf `127.0.0.1:4188` lieferte um 07:42 Uhr Schweizer Zeit echte Antworten von DQ Solutions und MIXEL. ADB und Windows-Geräteerkennung meldeten kein erreichbares physisches Android-Gerät. Die Prüfsumme der bereitliegenden APK `bbab1cb` stimmt.
+- Erste Aktion bei erreichbarem Handy. USB-Weiterleitung prüfen oder wiederherstellen, installierte APK anhand ihrer Prüfsumme zuordnen und bei Bedarf mit `adb install -r` aktualisieren. Danach UDI starten und den Angebotsabruf am Gerät prüfen. Automatische App-Updates bleiben unter OP-04 getrennt offen.
+
 ## Pareto
 
 1. **Aktiv · OP-02 · iOS-Startdiagnose und Suchzustände.** Der Kontrollpunkt vor der Anmeldung war im neuen Simulatorlauf rot. Diagnosebild auswerten und fehlende Quellenabdeckung sowie leeren Testabschluss abnehmen, sobald der Start vollständig durchläuft. LI-04 bei erreichbarem Handy mit der signierten APK nachziehen.
