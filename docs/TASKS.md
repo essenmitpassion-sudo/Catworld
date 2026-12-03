@@ -4,6 +4,13 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Wiederaufnahme · 03.12.2026
 
+### UDI-01 · Freie Suche ausserhalb des Katalogs
+
+- Ausgangsstand auf `development/udi` bei `b976c63`. Arbeitsbaum und Index waren sauber. Android 36, AVD `udi-private-update`, startete die tatsächlich installierte APK 1.2 mit Versionscode 3. Der SHA-256 der installierten Basis-APK stimmt mit dem archivierten Build von `7f961e7` überein. [Build und bisheriger echter DQ-Treffer für 2 TB](evidence/2026-12-03-udi-01-coverage.md#angebotsdetails-und-separater-android-testbuild).
+- Normaler App-Einstieg → «Ich suche eine externe SSD 4 TB USB-C» → Hinweis zur Kataloggrenze. Die App zeigte keinen Händlerlink. Beim Bearbeiten blieb der Entwurf erhalten. Der direkt abgefragte, lokal erreichbare Angebotsdienst gab für denselben Wunsch HTTP 422 mit `outside-catalog` zurück.
+- Erster defekter Übergang ist die Quellenauswahl nach Ankunft beim Suchdienst. UDI-01 bleibt offen. Erste ausführbare Aktion: autorisierten Suchzugang und die Weitergabe einer neuen Händler-Artikelnummer von der Quellenauswahl über die Händlerprüfung bis zur Anzeige prüfen. APK-Übergabe und Handy bleiben getrennte Abnahmen.
+
+
 ### APK für den Handytest und Masterprompt-Fortsetzung
 
 - Ausgangsstand `development/udi` auf `6a16a0a`. Arbeitsbaum und Index bei der Wiederaufnahme sauber.
