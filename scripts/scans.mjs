@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile, unlink } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { catalog, maxObservationAge } from '../src/deals.mjs';
+import { catalog, matchesMerchantProduct, maxObservationAge, validManufacturerPart } from '../src/deals.mjs';
 import { costs } from '../src/costs.mjs';
 import { acceptsOffer, offerForDelivery, unverifiedCriteriaFor } from '../src/criteria.mjs';
 import {activeMarket,searchContext} from '../src/markets.mjs';
@@ -112,16 +112,26 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
       if (check.discount != null && costs(check).missing.includes('discount')) continue;
       const buyerCheck = offerForDelivery(check,criteria);
       const summary = costs(buyerCheck);
-      if (!acceptsOffer(check, criteria)) {
+      const accepted = acceptsOffer(check, criteria);
+      const meetsBasicCriteria = accepted || (criteria.completeCostsOnly
+        && acceptsOffer(check, {...criteria,completeCostsOnly:false}));
+      let identifiedCandidate = candidate;
+      if (meetsBasicCriteria && discovery.query && !knownProduct && !source.marketplace && !source.digitalKey) {
+        if (!validManufacturerPart(check.mpn) || !matchesMerchantProduct(discovery.query,check.productName,check.mpn)) {
+          checks[checks.length - 1] = {...record,status:'unconfirmed',reason:'identity-unverified'};
+          continue;
+        }
+        identifiedCandidate = {...candidate,title:check.productName,mpn:check.mpn};
+      }
+      if (!accepted) {
         excluded++;
-        const identified = candidate.mpn && check.seller
+        const identified = identifiedCandidate.mpn && check.seller
           && (typeof check.condition === 'string' || (check.condition === null && source.id === 'shop.mixel.ch'));
-        if (identified && criteria.completeCostsOnly
-          && acceptsOffer(check, { ...criteria, completeCostsOnly: false })) missingCompleteCosts++;
+        if (identified && meetsBasicCriteria) missingCompleteCosts++;
         if (canonicalOffer) invalidations.push({ url: candidate.url, checkedAt: check.checkedAt, olderOnly: true });
         continue;
       }
-      items.push({ ...candidate, status: 'partial', check: { ...buyerCheck, ...summary },
+      items.push({ ...identifiedCandidate, status: 'partial', check: { ...buyerCheck, ...summary },
         budgetStatus: criteria.maxTotal == null ? 'none' : summary.total === null ? 'unknown-total' : 'within',
         expiresAt: new Date(checkedAt + maxObservationAge).toISOString() });
     }

@@ -116,6 +116,7 @@ export function inspectPage(item, page, now = Date.now()) {
     currency: offer.priceCurrency === 'CHF' ? 'CHF' : null,
     seller: plain(typeof offer.seller === 'string' ? offer.seller : offer.seller?.name ?? sellerName),
     mpn: observedMpn,
+    productName: plain(product.name),
     condition: new Map([['UsedCondition', 'Gebraucht'], ['NewCondition', 'Neu'],
       ['RefurbishedCondition', 'Generalüberholt'], ['DamagedCondition', 'Beschädigt']])
       .get(schemaName(offer.itemCondition ?? product.itemCondition)) ?? null,

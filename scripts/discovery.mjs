@@ -1,5 +1,5 @@
 import { criteriaFor } from '../src/criteria.mjs';
-import { catalog, conflictsWithCatalogCapacity, conflictsWithCatalogRamGeneration, partNumbers } from '../src/deals.mjs';
+import { catalog, conflictsWithCatalogCapacity, conflictsWithCatalogRamGeneration, partNumbers, validManufacturerPart } from '../src/deals.mjs';
 import {searchContext} from '../src/markets.mjs';
 import {digitalKeyRequest} from '../src/digital-key.mjs';
 import { sources as webSources } from './sources.mjs';
@@ -38,7 +38,7 @@ export async function discover(input, webSearch, {excludedSources=[],approvedDig
   const items = new Map();
   const [requestedPart] = partNumbers(query);
   for (const row of rows) {
-    if (typeof row?.url !== 'string' || typeof row.title !== 'string' || row.url.length > 1000) continue;
+    if (typeof row?.url !== 'string' || row.url.length > 1000) continue;
     let url;
     try { url = new URL(row.url); } catch { continue; }
     if (url.protocol !== 'https:' || url.username || url.password || url.port) continue;
@@ -54,8 +54,9 @@ export async function discover(input, webSearch, {excludedSources=[],approvedDig
     url.search = new URLSearchParams(sellerParams);
     const id = source.marketplace ? source.domain + '/' + match[1] : url.href;
     if (items.has(id)) continue;
-    const title = row.title.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 200);
-    if (!title) continue;
+    const title = typeof row.title === 'string'
+      ? row.title.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 200)
+      : '';
     const knownProduct = catalog.find(product => product.sources.some(source => source.url === url.href));
     if (knownProduct && (conflictsWithCatalogCapacity(query, knownProduct)
       || conflictsWithCatalogRamGeneration(query, knownProduct))) continue;
@@ -63,23 +64,22 @@ export async function discover(input, webSearch, {excludedSources=[],approvedDig
     // detail-page verifier must independently confirm that part before display.
     const adapterPart = row.mpn;
     const fixedPart = requestedPart ?? knownProduct?.mpn;
-    if (adapterPart !== undefined && (typeof adapterPart !== 'string'
-      || !/^(?=[A-Z0-9./_-]*[0-9])[A-Z0-9][A-Z0-9./_-]{1,99}$/i.test(adapterPart)
+    if (adapterPart !== undefined && (!validManufacturerPart(adapterPart)
       || (fixedPart && adapterPart !== fixedPart))) continue;
     if (requestedPart) {
       const inTitle = partNumbers(title);
       const evidence = inTitle.length ? inTitle
         : adapterPart ? [adapterPart] : partNumbers(typeof row.snippet === 'string' ? row.snippet : '');
-      if (!evidence.includes(requestedPart)) continue;
+      if (evidence.length && !evidence.includes(requestedPart)) continue;
     }
     const expectedPart = fixedPart ?? adapterPart;
     items.set(id, {
-      title: knownProduct ? knownProduct.name + ' · ' + knownProduct.variant : title,
+      title: knownProduct ? knownProduct.name + ' · ' + knownProduct.variant : title || source.name,
       url: url.href, source: source.name,sourceId:source.id,marketId:source.marketId,
       type: source.marketplace ? 'listing' : 'shop', status: 'unconfirmed',
       ...(expectedPart ? { mpn: expectedPart } : {}),
     });
     if (items.size === 6) break;
   }
-  return { kind: 'results', items: [...items.values()], criteria,...context, ...(digitalKey?{digitalKey}:{}) };
+  return { kind: 'results', items: [...items.values()], query,criteria,...context, ...(digitalKey?{digitalKey}:{}) };
 }

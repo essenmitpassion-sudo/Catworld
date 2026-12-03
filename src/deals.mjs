@@ -1,9 +1,13 @@
 import {catalog} from './catalog.mjs';
 import { costs, maxObservationAge, priceStatus } from './costs.mjs';
-import { acceptsOffer, offerForDelivery, unverifiedCriteriaFor, withoutBudget } from './criteria.mjs';
+import { acceptsOffer, offerForDelivery, unverifiedCriteriaFor, withoutBudget, withoutRefinements } from './criteria.mjs';
 import {activeMarket} from './markets.mjs';
 export {catalog};
 export { costFields, isAmount, maxObservationAge } from './costs.mjs';
+
+export function validManufacturerPart(value) {
+  return typeof value === 'string' && /^(?=[A-Z0-9./_-]*[0-9])[A-Z0-9][A-Z0-9./_-]{1,99}$/i.test(value);
+}
 
 export function partNumbers(value) {
   return [...value.toUpperCase().matchAll(/\b(?:[A-Z]{2,6}-[A-Z0-9]{5,}(?:\/[A-Z0-9]+)?|[A-Z]{2,6}\d[A-Z0-9]{3,}\/[A-Z0-9]+|\d{3}-\d{6})\b/g)]
@@ -20,6 +24,21 @@ function tokens(value) {
 
 // Strip only complete request introductions. Variant words must match a whole catalog qualifier.
 const requestPrefix = /^(?:(?:ich suche(?: nach)?|ich brauche|ich möchte(?: kaufen)?|finde(?: mir)?) (?:eine[nrms]? |den |die |das )?|(?:i am looking for|i['’]m looking for|i need|i want(?: to buy)?|find(?: me)?) (?:an? |the )?)/u;
+
+// Only require terms which the shop actually identifies on the concrete product.
+export function matchesMerchantProduct(query, name, mpn) {
+  if (typeof name !== 'string' || typeof mpn !== 'string') return false;
+  const words = value => tokens(value.toLowerCase().normalize('NFC')
+    .replace(/\busb[ -]?([abc])\b/g, 'usb$1')
+    .replace(/\b(?:portable|extern(?:e|en|er|es)?)\b/g, 'portable')
+    .replace(/\b(?:mit|with)\b/g, ' '));
+  const productRequest = withoutRefinements(query).normalize('NFC').toLowerCase()
+    .replace(/\s+/gu, ' ').replace(requestPrefix, '');
+  if (/(?:^|[^\p{L}\d])[-−][\p{L}\d]/u.test(productRequest)) return false;
+  const needed = words(productRequest);
+  const proved = new Set(words(name + ' ' + mpn));
+  return needed.length > 0 && needed.every(word => proved.has(word));
+}
 
 export function search(query) {
   const request = withoutBudget(query).normalize('NFC').toLowerCase()

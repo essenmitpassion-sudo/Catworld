@@ -4,6 +4,7 @@ import {once} from 'node:events';
 import test from 'node:test';
 import {nativePilotProfile} from '../scripts/native-pilot-config.mjs';
 import {createUsbCatalogService} from '../scripts/native-usb-catalog-service.mjs';
+import {inspectPage} from '../scripts/verification.mjs';
 import {usbCatalogHeader,usbCatalogPath} from '../scripts/native-usb-catalog-address.mjs';
 import {parseDealReply} from '../src/deal-contract.mjs';
 import {catalog,search} from '../src/deals.mjs';
@@ -82,24 +83,28 @@ test('USB HTTP boundary separates verified, no-match, uncovered and failed searc
 test('an explicitly wired USB discovery adapter can deliver a newly identified offer',async t=>{
   const merchant='https://www.dq-solutions.ch/de/test-portable-ssd-hs99999';
   const mpn='XDS-SSD4000';
-  const title='Test portable SSD 4 TB';
   const seen=[];
-  let checked=0;
+  let checked=0,mode='match';
   const service=createUsbCatalogService({
     webSearch:async request=>{
       seen.push(request.query);
       assert.deepEqual(request.domains,pilotSourceDomains);
       return [
-        {url:'https://www.conrad.ch/de/p/test-ssd-12345.html',title,mpn},
-        {url:merchant+'?tracking=ignored',title,mpn},
+        {url:'https://www.conrad.ch/de/p/test-ssd-12345.html'},
+        {url:merchant+'?tracking=ignored',title:'Unreliable discovery title'},
       ];
     },
     verify:async row=>{
       checked++;
       assert.equal(row.url,merchant);
-      return {url:row.url,sourceId:row.sourceId,marketId:'CH',checkedAt:new Date().toISOString(),
-        status:'partial',httpStatus:200,availability:'active',mpn,
-        seller:'Automated test seller',condition:'Neu',currency:'CHF',price:32500};
+      assert.equal(row.mpn,undefined,'discovery supplied no manufacturer part');
+      const product={
+        '@type':'Product',name:mode==='wrong'?'Portable SSD 2 TB USB-C':'Portable SSD 4 TB USB-C',
+        ...(mode==='no-part'?{}:{mpn}),
+        offers:{'@type':'Offer',url:row.url,availability:'InStock',itemCondition:'NewCondition',
+          seller:{name:'Automated test seller'},priceCurrency:'CHF',price:'325.00'},
+      };
+      return inspectPage(row,{status:200,html:'<script type="application/ld+json">'+JSON.stringify(product)+'</script>'});
     },
   });
   t.after(()=>new Promise((resolve,reject)=>service.close(error=>error?reject(error):resolve())));
@@ -119,11 +124,19 @@ test('an explicitly wired USB discovery adapter can deliver a newly identified o
     const result=await lookup(query);
     assert.equal(result.sourceMode,'web');
     assert.deepEqual(result.items.map(row=>[row.url,row.check.mpn,row.check.total]),[[merchant,mpn,null]]);
+    assert.equal(result.items[0].title,'Portable SSD 4 TB USB-C');
     assert.equal(result.unconfirmed,0);
   }
   const strict=await lookup(queries[0],true);
   assert.equal(strict.items.length,0);
   assert.equal(strict.missingCompleteCosts,1);
-  assert.deepEqual(seen,[...queries,queries[0]]);
-  assert.equal(checked,3,'unapproved sources do not reach the verifier');
+  for(const insufficient of ['wrong','no-part']) {
+    mode=insufficient;
+    const result=await lookup(queries[0],true);
+    assert.equal(result.items.length,0);
+    assert.equal(result.unconfirmed,1);
+    assert.equal(result.missingCompleteCosts??0,0,'uncertain identity is distinct from unknown costs');
+  }
+  assert.deepEqual(seen,[...queries,queries[0],queries[0],queries[0]]);
+  assert.equal(checked,5,'unapproved sources do not reach the verifier');
 });
