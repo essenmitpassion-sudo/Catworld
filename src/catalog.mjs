@@ -43,6 +43,20 @@ export const catalog = [{
     { seller: 'DQ Solutions', marketId:'CH', sourceId:'dq-solutions.ch', url:'https://www.dq-solutions.ch/de/samsung-1-tb-t7-shield-portable-ssd-schwarz-hs1114' },
   ],
 }, {
+  category: 'ssd',
+  name: 'Samsung T7 Shield',
+  model: 'T7 Shield',
+  variant: '2 TB · Schwarz',
+  mpn: 'MU-PE2T0S/EU',
+  gtin13: '8806092968431',
+  compatibility: 'Externe SSD mit USB-C. Unterstützt USB 3.2 Gen 2.',
+  manufacturer: 'https://www.samsung.com/ch/memory-storage/portable-ssd/t7-shield-2tb-black-external-storage-nvme-1050-mbs-mu-pe2t0s-eu/',
+  terms: 'samsung t7 shield 2tb ssd externe extern external portable usb c type typ schwarz black mit with',
+  lookupGroups: [['ssd'], ['2tb'], ['externe', 'extern', 'external', 'portable'], ['usb c', 'usb typ c', 'usb type c']],
+  sources: [
+    { seller: 'DQ Solutions', marketId: 'CH', sourceId: 'dq-solutions.ch', url: 'https://www.dq-solutions.ch/de/samsung-2-tb-t7-shield-portable-ssd-schwarz-hs2114' },
+  ],
+}, {
   category: 'ram',
   name: 'Kingston DDR4 ECC RDIMM',
   model: 'DDR4 ECC RDIMM 16 GB',

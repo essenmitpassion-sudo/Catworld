@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## Freie Suche nach externer SSD · 03.12.2026
+
+Der lokale UDI-Dienst deckt die exakte Samsung T7 Shield mit 2 TB am zugelassenen DQ-Detailpfad ab. Dieselbe freie Anfrage im installierten Android-Emulator lieferte vorher die Kataloglücke und danach ein verfügbares Angebot mit offenem Endpreis. [Abnahme](docs/evidence/2026-12-03-udi-01-coverage.md).
+
 ## Android-Update ohne USB · 03.12.2026
 
 Auf dem lokalen Android-36-Emulator wechselte die exakte bisherige Handy-APK per Systeminstallation von 1.0 auf 1.1. Sprache, gespeicherte Suche und Entwurf blieben erhalten. Zwei reale Händlerergebnisse sind in 1.1 belegt. Für PLZ 3000 fehlt der bestätigte Endpreis. Private externe Ablage, Update auf dem konkreten Handy und geschützter Betrieb bei ausgeschaltetem PC bleiben getrennt offen. [Abnahme und Wiederholung](docs/evidence/2026-12-03-android-update-without-usb.md).

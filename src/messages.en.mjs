@@ -456,6 +456,7 @@ const extra = {
   "Für einen M.2-2280-Steckplatz mit NVMe-Unterstützung.":"Requires an M.2 2280 slot with NVMe support.",
   "Externe SSD mit USB-C. Unterstützt USB 3.2 Gen 2.":"External SSD with USB-C. Supports USB 3.2 Gen 2.",
   "1 TB · Schwarz":"1 TB · Black",
+  "2 TB · Schwarz":"2 TB · Black",
   "Neu":"New",
   "Gebraucht":"Used",
   "Generalüberholt":"Refurbished",
