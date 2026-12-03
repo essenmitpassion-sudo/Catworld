@@ -50,6 +50,10 @@ Auf `9bab228` bestanden 218 automatisierte Tests, Typprüfung, Build und Browser
 
 Der reale USB-Dienst meldete für «Ich suche eine Samsung 990 PRO 2 TB ohne Kuehlkoerper.» ursprünglich fehlende Quellenabdeckung. Die exakte deutsche Alternativschreibweise ist jetzt für dieselbe Katalogvariante hinterlegt. Der Regressionstest schlug davor fehl. Die erneute Live-Anfrage um 07:00 Uhr Schweizer Zeit lieferte HTTP 200 mit zwei verfügbaren Angeboten für MZ-V9P2T0BW. DQ meldete CHF 439.00 und MIXEL CHF 450.90, beide mit offenem Endpreis. Der Endpreisfilter schloss beide aus. «Mit Kuehlkoerper» und der freie Intenso-Wunsch lieferten weiterhin HTTP 422. Typprüfung, 218 automatisierte Tests, Build und Browser-Smoke DE/EN bestanden nach der Änderung.
 
+## iOS-Simulator · 45de816
+
+Beide Profile wurden für iPhone 17 Pro mit iOS 26.5 gebaut, installiert und ausgeführt. Das Standardprofil bestand auf Deutsch und Englisch mit Texteingabe, korrektem Hinweis zum fehlenden Dienst und gespeicherten Suchen nach Neustart. Im englischen Testprofil war die Anmeldeansicht der Einstieg. XCTest belegte Ablehnung eines falschen Testcodes, erfolgreiche Anmeldung, expliziten Suchstart, offene und bestätigte Testpreise, Timeout, widersprüchliches Angebot und Dienstausfall. Nach Neustart blieben Sitzung, Kontingent und gespeicherte Suche verfügbar. Der isolierte Dienst protokollierte zwei Codeanforderungen und je einen Abruf für die geprüften Angebots- und Fehlerfälle. SHA-256 der Testprofil-Programmdatei `9d9460039e9191a14d91c65d684d595233972dbd9337dc6618540990fc807214`. [iOS-Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47047704330/job/144051493894) · [iOS-Standardprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47047704330/job/144051493838).
+
 ## Getrennte Freigaben
 
 | Abnahme | Status und nächste Aktion |
@@ -59,4 +63,4 @@ Der reale USB-Dienst meldete für «Ich suche eine Samsung 990 PRO 2 TB ohne Kue
 | Echte Kaufempfehlung | Blockiert. Beide Angebote lassen Pflichtkosten offen. Der nächste positive Test braucht einen freigegebenen Händlerbeleg für den konkreten Lieferort und Artikel. |
 | Konkretes Handy | Der frühere reale Händlerabruf auf `c7b5791` ist beobachtet. Die erneute Installation und Prüfung warten auf ein für ADB erreichbares Gerät. |
 | Betrieb bei ausgeschaltetem PC | Blockiert bis zum eingerichteten geschützten HTTPS-Dienst und Testkonto. Der gehostete Emulatorlauf prüft einen isolierten Testdienst. |
-| iOS-Simulator | Standardprofil DE/EN auf `9bab228` bestanden. Das isolierte Profil installierte und startete UDI. XCTest fand nach der Anmeldeaktion das E-Mail-Feld nicht. Am Testdienst ging keine Anfrage ein. [Standard](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046001737/job/144045805840) · [Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046001737/job/144045805924). |
+| iOS-Simulator | Beide Profile auf `45de816` bestanden. Der ältere isolierte Lauf auf `9bab228` stoppte in XCTest am E-Mail-Feld vor der ersten Dienstanfrage. [Älterer Testdienstlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046001737/job/144045805924). |
