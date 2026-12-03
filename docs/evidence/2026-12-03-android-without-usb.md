@@ -58,7 +58,9 @@ Beide Profile wurden für iPhone 17 Pro mit iOS 26.5 gebaut, installiert und aus
 
 Der neue Test verlangt eine sichtbare Unterscheidung zwischen fehlender Quellenabdeckung, einem leeren Testabschluss und technischen Fehlern. Er prüft auch Entwurf und Kontingent. Der Simulator installierte die Test-App auf `4f721fb`. XCTest stoppte vor der Anmeldeaktion, als die WebView keine erkennbaren Sprach- und Markt-Bedienelemente meldete. Die Dienstzähler blieben auf null. Der gleiche frühe Abbruch ist auf `46e7688` beobachtet. Der vollständige vorherige Durchlauf auf `45de816` bleibt getrennt belegt. [Erweiterter iOS-Testlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47050009568/job/144059277300) · [Früherer Abbruch](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046927832/job/144052031855).
 
-Der folgende Prüfstand hängt bei genau diesem Fehler vor der Anmeldung ein gezielt markiertes App-Bild an. Der Prüflauf übernimmt nur dieses markierte Bild aus dem Testresultat und behält den Fehlerstatus. Damit lässt sich beim nächsten Abbruch unterscheiden, welche Ansicht sichtbar war und ob XCTest die vorhandenen Bedienelemente erkannt hat.
+Auch der getrennte Standardlauf auf `4f721fb` blieb offen. Xcode erreichte das Zeitlimit ohne vollständigen Testbericht. [iOS-Standardlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47050009568/job/144059277400).
+
+Der [Diagnoselauf auf `80e6722`](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47051767520) hängt bei genau diesem Fehler vor der Anmeldung ein gezielt markiertes App-Bild an. Der Prüflauf übernimmt nur dieses markierte Bild aus dem Testresultat und behält den Fehlerstatus. Damit lässt sich beim nächsten Abbruch unterscheiden, welche Ansicht sichtbar war und ob XCTest die vorhandenen Bedienelemente erkannt hat.
 
 ## Getrennte Freigaben
 
