@@ -2,7 +2,7 @@
 
 ## Präzise RAM-Suche · 03.12.2026
 
-Mehrere einfache Modul-Ausschlüsse bleiben im Suchauftrag und wirken gemeinsam. Die Gegenprobe mit dem echten DQ-Angebot in DE/EN bestand. Für 96 GB DDR5 fehlt im zugelassenen Katalog weiterhin ein passender Händlerbeleg. [Regression und Live-Gegenprobe](docs/evidence/2026-12-02-purchase-gate-and-ram-modules.md#mehrere-modul-ausschlüsse--03122026).
+Mehrere einfache Modul-Ausschlüsse bleiben im Suchauftrag und wirken gemeinsam. Die Gegenprobe mit dem echten DQ-Angebot in DE/EN bestand. Für 96 GB DDR5 fehlt im zugelassenen Katalog weiterhin ein passender Händlerbeleg. Die aktualisierte signierte Android-USB-APK aus `bbab1cb` liegt bereit. [Regression und Live-Gegenprobe](docs/evidence/2026-12-02-purchase-gate-and-ram-modules.md#mehrere-modul-ausschlüsse--03122026).
 
 ## iOS-Simulator · 03.12.2026
 

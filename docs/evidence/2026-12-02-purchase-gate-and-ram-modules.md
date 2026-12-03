@@ -22,6 +22,10 @@ Um 07:28 Uhr Schweizer Zeit lieferte der lokale echte Angebotsdienst für das DQ
 
 Kingston belegt ein 96-GB-DDR5-Kit aus zwei 48-GB-Modulen. Für die exakte Variante wurde kein passendes Angebot auf einem zugelassenen Produktpfad von DQ oder MIXEL gefunden. Ein separater öffentlicher MIXEL-Eintrag für 128 GB (2 × 64 GB) war als ausverkauft ausgewiesen und liegt ausserhalb des zugelassenen MIXEL-Produktpfads. [Kingston-Variantenbeleg](https://www.kingston.com/datasheets/KF560C32RSK2-96.pdf) · [Öffentlicher MIXEL-Eintrag für 128 GB](https://shop.mixel.ch/en/product/kingston-128gb-5600mt-s-ddr5-cl36-dimm-kit-of-2-fury-beast-black-48046968).
 
+## Aktuelle Android-APK · bbab1cb
+
+`UDI Android USB bbab1cb.apk` aus `bbab1cb0584f9486c0fdd3f19129961e2e672578`, 4’197’990 Bytes. SHA-256 `D527F5D86538474820DACE8F6C3D7D5C0F47013990EA8520737ECBED66DB95DB`. Paket `stream.soundweave.udi`, Version `1.0` (Code 1), Android SDK 36, offline gebaut und mit demselben Entwicklungszertifikat wie `46e7688` signiert. APK-Signatur V2 und 38 gebündelte UI-Dateien verifiziert. Typprüfung, 218 automatisierte Tests, Build und Browser-Smoke DE/EN bestanden. Die erneute Geräteinstallation wartet auf ein erreichbares Android-Handy. [USB-Start](../UDI-TESTEN.md) · [Aktuelle Emulatorläufe](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47050400523).
+
 ## Android-Update
 
 `UDI Android USB c7b5791.apk`, 4’197’662 Bytes. SHA-256 `27013172D7F783CA744D0FF53706BE66F849D4042CB13701B5D99CE63C71C7C9`. JDK 21, SDK 36, APK-V2-Signatur, bisheriges Entwicklungszertifikat und 38 gemeinsam gebündelte UI-Dateien sind geprüft. Die APK wurde auf dem verbundenen Android-Handy als Update installiert, die Geräteprüfsumme stimmte. Der iOS-Gerätenachweis bleibt getrennt offen. [Lokales USB-Profil](../UDI-TESTEN.md).
