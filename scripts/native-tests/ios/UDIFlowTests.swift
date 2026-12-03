@@ -8,7 +8,15 @@ final class UDIFlowTests: XCTestCase {
         let web = app.webViews.firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 15), "Installed app must launch its WebView")
         let settings = web.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Language and market:", "Sprache und Markt:")).firstMatch
-        XCTAssertTrue(settings.waitForExistence(timeout: 35), "The installed WebView must expose its controls")
+        let controlsReady = settings.waitForExistence(timeout: 35)
+        if !controlsReady {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "UDI-final-native-screen"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            print("iOS fixture: captured the app before sign-in while WebView controls were unavailable")
+        }
+        XCTAssertTrue(controlsReady, "The installed WebView must expose its controls")
         let englishSettings = web.buttons["Language and market: English"].firstMatch
         if !englishSettings.exists {
             settings.tap()

@@ -21,7 +21,8 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 - Die aktualisierte USB-APK aus `bbab1cb` ist gebaut, signiert und mit 38 geprüften UI-Dateien gespeichert. Beim letzten lokalen ADB-Check war kein Gerät erreichbar. [APK-Nachweis](evidence/2026-12-02-purchase-gate-and-ram-modules.md#aktuelle-android-apk--bbab1cb).
 - Beide Android-Emulatorprofile auf `bbab1cb` bestanden. Die RAM-Kriterien wurden separat am echten Händlerangebot im PC-Dienst geprüft. [Android-Testprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47050400523/job/144060621342) · [Android-Standardprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47050400523/job/144060620780).
 - Die öffentliche MIXEL-Produktseite zeigte für die konkrete SSD CHF 450.90 inklusive MwSt. und Gratisversand. Ein belegter Gesamtbetrag für PLZ 3000 fehlt weiterhin. [Sichtbarer Angebotsversand](evidence/2026-12-03-udi-09-multi-merchant.md#sichtbarer-angebotsversand-bei-mixel--03122026).
-- Erste ausführbare Aktion. Den isolierten iOS-Suchtest aus `4f721fb` auswerten. Bei erreichbarem Android-Handy die signierte APK aktualisieren und die RAM-Gegenprobe ausführen. Keine offenen Codeänderungen aus diesem Checkpoint.
+- Der erweiterte iOS-Test auf `4f721fb` installierte und startete die App, stoppte jedoch vor der Anmeldung bei der Erkennung der WebView-Bedienelemente. Am Testdienst gingen null Anfragen ein. Der Lauf auf `46e7688` zeigte denselben Abbruchpunkt. Der erfolgreiche vollständige Durchlauf auf `45de816` ist separat belegt. [Erweiterter iOS-Testlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47050009568/job/144059277300).
+- Erste ausführbare Aktion. Die neue iOS-Startdiagnose auswerten. Sie sichert bei fehlenden Bedienelementen vor der Anmeldung einen begrenzten Simulator-Screenshot. Damit sichtbare Ansicht und deren Erkennung in XCTest getrennt prüfen. Bei erreichbarem Android-Handy die signierte APK aktualisieren und die RAM-Gegenprobe ausführen. Keine offenen Codeänderungen aus diesem Checkpoint.
 
 
 - Branch `development/udi`. Funktionscheckpoint `660f252` auf dem autorisierten Remote verifiziert. Der Zwischenstand mit ungeprüften Änderungen ist in `6660bb6` erhalten. Die dort genannten Änderungen sind inzwischen geprüft und versioniert.
@@ -31,7 +32,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Pareto
 
-1. **Aktiv · OP-02 · Suchzustände auf iOS abnehmen.** Standardprofil und isolierte iOS-Anmeldung bestanden. Fehlende Quellenabdeckung und einen leeren Testabschluss wie auf Android in der installierten App nachweisen. LI-04 bei erreichbarem Handy mit der signierten APK nachziehen.
+1. **Aktiv · OP-02 · iOS-Startdiagnose und Suchzustände.** Der Kontrollpunkt vor der Anmeldung war im neuen Simulatorlauf rot. Diagnosebild auswerten und fehlende Quellenabdeckung sowie leeren Testabschluss abnehmen, sobald der Start vollständig durchläuft. LI-04 bei erreichbarem Handy mit der signierten APK nachziehen.
 2. **Danach · UDI-09 / SU-04 · Erster echter Kaufentscheid.** Die Live-Zwei-Händler-Suche und der Endpreis-Ausschluss sind belegt. Die positive Abnahme benötigt einen freigegebenen Händlerbeleg mit Gesamtpreis und Pflichtkosten für Artikel und Schweizer Liefer-PLZ.
 3. **Danach · LI-01 / SU-03 / OP-01 · Geschützter breiter Suchweg.** Sobald UDI-HTTPS-Testdienst, Pilotkonto und genehmigter Suchadapter bereitstehen, eine freie Anfrage ausserhalb des Katalogs mit echten Ergebnissen und ohne Entwicklungs-PC aus beiden Apps prüfen. Die digitale Kaufprobe USP-02 bleibt daran anschliessend offen.
 

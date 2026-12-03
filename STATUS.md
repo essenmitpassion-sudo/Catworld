@@ -6,7 +6,7 @@ Mehrere einfache Modul-Ausschlüsse bleiben im Suchauftrag und wirken gemeinsam.
 
 ## iOS-Simulator · 03.12.2026
 
-Standardprofil DE/EN und isoliertes Testprofil bestanden auf `45de816` (iPhone 17 Pro, iOS 26.5). Testanmeldung, Suche, Preiszustände und Wiederherstellung sind über die installierte Simulator-App belegt. Die physische iPhone- und Live-Abnahme bleibt offen. [iOS-Nachweis](docs/evidence/2026-12-03-android-without-usb.md#ios-simulator--45de816).
+Standardprofil DE/EN und isoliertes Testprofil bestanden auf `45de816` (iPhone 17 Pro, iOS 26.5). Testanmeldung, Suche, Preiszustände und Wiederherstellung sind über die installierte Simulator-App belegt. Der erweiterte Lauf `4f721fb` stoppte vor dem Aufruf des isolierten Dienstes. Die Startdiagnose erfasst beim betroffenen Kontrollpunkt die Simulatoransicht. Die physische iPhone- und Live-Abnahme bleibt offen. [iOS-Nachweis](docs/evidence/2026-12-03-android-without-usb.md#ios-simulator--45de816).
 
 ## Android ohne USB · 03.12.2026
 

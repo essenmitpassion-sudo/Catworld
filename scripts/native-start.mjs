@@ -245,12 +245,9 @@ if (platform === 'android') {
       console.log(errors.slice(-15).map(line=>line.replaceAll('plus@udi.test','[fixture account]').replace(/\b\d{6}\b/g,'[fixture code]').slice(0,500)).join('\n'));
     }
     console.log('iOS runner result: '+JSON.stringify({status:result.status,signal:result.signal,error:result.error?.code}));
-    if(fixture) {
-      if(result.error||result.status!==0)await reportFixtureCounters();
-      assert(!result.error&&result.status===0&&flowLog.includes('iOS fixture: sign-in, Plus usage and protected saved search restored'),
-        'iOS fixture acceptance failed or was not executed; see bounded diagnostics above.');
-    } else {
-      let captured=false;
+    const succeeded=!result.error&&result.status===0;
+    let captured=false;
+    if(!fixture||!succeeded) {
       try {
         // Capture while XCTest still owns the foreground app. Only the explicitly
         // named UDI attachment is selected, not an arbitrary exported diagnostic.
@@ -261,6 +258,12 @@ if (platform === 'android') {
         await recordScreen('ios-flow',join(directory,screenshot));captured=true;
         console.log('iOS image source: explicitly marked XCTest app attachment.');
       } catch(error) {console.log('iOS XCTest image unavailable: '+String(error?.message??error).slice(-1500));}
+    }
+    if(fixture) {
+      if(!succeeded)await reportFixtureCounters();
+      assert(succeeded&&flowLog.includes('iOS fixture: sign-in, Plus usage and protected saved search restored'),
+        'iOS fixture acceptance failed or was not executed; see bounded diagnostics above.');
+    } else {
       if(!captured) {
         try {
           const screenshot=join(temp,'udi-ios-flow.png');
@@ -268,7 +271,7 @@ if (platform === 'android') {
           await recordScreen('ios-flow',screenshot);captured=true;
         } catch(error) {console.log('iOS post-test screenshot unavailable; no visual claim. '+String(error?.message??error).slice(-1500));}
       }
-      assert(!result.error&&result.status===0,'iOS native flow test failed; see Xcode log above.');
+      assert(succeeded,'iOS native flow test failed; see Xcode log above.');
       assert(captured,'iOS flow passed but screenshot could not be captured; visual acceptance remains open.');
     }
   } finally {

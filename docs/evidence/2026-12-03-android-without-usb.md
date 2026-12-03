@@ -54,6 +54,12 @@ Der reale USB-Dienst meldete für «Ich suche eine Samsung 990 PRO 2 TB ohne Kue
 
 Beide Profile wurden für iPhone 17 Pro mit iOS 26.5 gebaut, installiert und ausgeführt. Das Standardprofil bestand auf Deutsch und Englisch mit Texteingabe, korrektem Hinweis zum fehlenden Dienst und gespeicherten Suchen nach Neustart. Im englischen Testprofil war die Anmeldeansicht der Einstieg. XCTest belegte Ablehnung eines falschen Testcodes, erfolgreiche Anmeldung, expliziten Suchstart, offene und bestätigte Testpreise, Timeout, widersprüchliches Angebot und Dienstausfall. Nach Neustart blieben Sitzung, Kontingent und gespeicherte Suche verfügbar. Der isolierte Dienst protokollierte zwei Codeanforderungen und je einen Abruf für die geprüften Angebots- und Fehlerfälle. SHA-256 der Testprofil-Programmdatei `9d9460039e9191a14d91c65d684d595233972dbd9337dc6618540990fc807214`. [iOS-Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47047704330/job/144051493894) · [iOS-Standardprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47047704330/job/144051493838).
 
+## Erweiterte iOS-Suchprüfung · 4f721fb
+
+Der neue Test verlangt eine sichtbare Unterscheidung zwischen fehlender Quellenabdeckung, einem leeren Testabschluss und technischen Fehlern. Er prüft auch Entwurf und Kontingent. Der Simulator installierte die Test-App auf `4f721fb`. XCTest stoppte vor der Anmeldeaktion, als die WebView keine erkennbaren Sprach- und Markt-Bedienelemente meldete. Die Dienstzähler blieben auf null. Der gleiche frühe Abbruch ist auf `46e7688` beobachtet. Der vollständige vorherige Durchlauf auf `45de816` bleibt getrennt belegt. [Erweiterter iOS-Testlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47050009568/job/144059277300) · [Früherer Abbruch](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47046927832/job/144052031855).
+
+Der folgende Prüfstand hängt bei genau diesem Fehler vor der Anmeldung ein gezielt markiertes App-Bild an. Der Prüflauf übernimmt nur dieses markierte Bild aus dem Testresultat und behält den Fehlerstatus. Damit lässt sich beim nächsten Abbruch unterscheiden, welche Ansicht sichtbar war und ob XCTest die vorhandenen Bedienelemente erkannt hat.
+
 ## Getrennte Freigaben
 
 | Abnahme | Status und nächste Aktion |
