@@ -333,6 +333,7 @@ const extra = {
   "Prüfung und offene Angaben":"Checks and missing details",
   "Herstellernummer":"Manufacturer part number",
   "RAM-Module laut Hersteller":"RAM modules per manufacturer",
+  "Kompatibilität":"Compatibility",
   "Zustand laut Quelle":"Condition reported by source",
   "Verkäufer laut Quelle":"Seller reported by source",
   "Unbekannt":"Unknown",

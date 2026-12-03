@@ -764,6 +764,7 @@ function renderWebResults(result, query) {
     const moduleCount = knownRamModuleCount(check);
     details.append(summary,back,facts([
       ...(moduleCount === null ? [] : [[m('RAM-Module laut Hersteller'), String(moduleCount)]]),
+      ...(product?.compatibility ? [[m('Kompatibilität'), m(product.compatibility)]] : []),
       [m('Preisquelle'),new URL(item.url).hostname],
       ...(check.mpn?[[m('Herstellernummer'),check.mpn]]:[]),
       ...(check.condition?[[m('Zustand laut Quelle'),conditionText(check.condition)]]:[]),

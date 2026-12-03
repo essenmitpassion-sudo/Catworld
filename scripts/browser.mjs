@@ -225,6 +225,11 @@ try {
     assert(await evaluate("!document.querySelector('#web-results .offer-limitations')"),'the verified exclusion is no longer marked unknown');
     await click('#web-results .offer summary');
     await until(()=>evaluate(`Array.from(document.querySelectorAll('#web-results .offer details dt')).some(term=>term.textContent===${JSON.stringify(label)} && term.nextElementSibling.textContent==='1')`),'module count shown in the offer details');
+    const specsLabel = language==='de' ? 'Kompatibilität' : 'Compatibility';
+    const specs = language==='de' ? 'Registriertes DDR4-ECC-Modul. Prüfe die RDIMM-Unterstützung deines Geräts.'
+      : 'Registered DDR4 ECC memory. Check that your device supports RDIMMs.';
+    assert(await evaluate(`Array.from(document.querySelectorAll('#web-results .offer details dt')).some(term=>term.textContent===${JSON.stringify(specsLabel)} && term.nextElementSibling.textContent===${JSON.stringify(specs)})`),
+      'the exact product compatibility is visible inside the offer details');
     await click('#web-results .offer-back');
     await click('#outcome-edit');
     await until(()=>evaluate("location.hash==='#suche'"),'return to RAM request');
