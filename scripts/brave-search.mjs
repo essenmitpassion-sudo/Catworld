@@ -36,7 +36,7 @@ export function braveSearch({apiKey,budget,fetchImpl=fetch}) {
       let source;
       try {source=sourceFor(new URL(row.url));} catch {continue;}
       if(!allowed.includes(source))continue;
-      candidates.push({url:row.url,...(typeof row.title==='string'?{title:row.title}:{})});
+      candidates.push({url:row.url});
     }
     return candidates;
   };

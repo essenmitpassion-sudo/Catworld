@@ -91,11 +91,12 @@ test('an explicitly wired USB discovery adapter can deliver a newly identified o
   const dock='https://www.dq-solutions.ch/de/test-docking-station-hs99998';
   const mpn='XDS-SSD4000';
   const seen=[];
-  let checked=0,mode='match';
+  let checked=0,mode='match',upstreamStatus=200;
   const service=createUsbCatalogService({
     webSearch:braveSearch({apiKey:'fixture-token',budget:{reserve:()=>true},fetchImpl:async url=>{
       const product=url.searchParams.get('q');
       seen.push(product);
+      if(upstreamStatus!==200)return Response.json({error:{code:'CREDIT_EXHAUSTED'}},{status:upstreamStatus});
       return Response.json({type:'search',web:{results:[
         {url:'https://www.conrad.ch/de/p/test-ssd-12345.html'},
         product.includes('docking station')?{url:dock}:{url:merchant+'?tracking=ignored',title:'Unreliable discovery title'},
@@ -120,12 +121,13 @@ test('an explicitly wired USB discovery adapter can deliver a newly identified o
   await once(service,'listening');
   const url='http://127.0.0.1:'+service.address().port+usbCatalogPath;
   const requestId='0123456789abcdef0123456789abcdef';
-  const lookup=async(query,completeCostsOnly=false)=>{
+  const lookup=async(query,completeCostsOnly=false,expected=200)=>{
     const input={query,marketId:'CH',deliveryCountry:'CH',currency:'CHF',completeCostsOnly};
     const response=await fetch(url,{method:'POST',headers:{[usbCatalogHeader]:'1','Content-Type':'application/json'},
       body:JSON.stringify({...input,schemaVersion:1,requestId})});
-    assert.equal(response.status,200);
-    return parseDealReply(await response.json(),input,Date.now(),false,requestId);
+    assert.equal(response.status,expected);
+    const payload=await response.json();
+    return expected===200 ? parseDealReply(payload,input,Date.now(),false,requestId) : payload;
   };
   const queries=['Ich suche eine externe SSD 4 TB USB-C','Find me a portable 4 TB USB-C SSD'];
   for(const query of queries) {
@@ -149,7 +151,9 @@ test('an explicitly wired USB discovery adapter can deliver a newly identified o
   const differentCategory='I need a USB-C docking station';
   const result=await lookup(differentCategory);
   assert.deepEqual(result.items.map(row=>[row.url,row.check.mpn,row.check.total]),[[dock,'DOCK-1313',null]]);
-  assert.deepEqual(seen,[...queries,queries[0],queries[0],queries[0],differentCategory]);
+  upstreamStatus=402;
+  assert.deepEqual(await lookup(differentCategory,false,503),{kind:'unavailable'});
+  assert.deepEqual(seen,[...queries,queries[0],queries[0],queries[0],differentCategory,differentCategory]);
   assert.equal(checked,6,'unapproved sources do not reach the verifier');
 });
 

@@ -23,19 +23,27 @@ Der geschützte Pilot bleibt an seine geprüften HTTPS-Ziele und Arbeitsspeicher
 
 `node scripts/native-usb-catalog-service.mjs` stellt auf `127.0.0.1:4188` ausschliesslich den vorhandenen Schweizer Händlerabruf bereit. Das bewusst aktivierte Debug-Profil `UDI_NATIVE_USB_CATALOG=1` nutzt mit Android `-PudiNativeUsbCatalog=1` und ADB-Rückleitung den festen Anbieterpfad. Das Profil ist von Fixture und geschütztem Pilot getrennt. Es weist Cookies und Autorisierungsheader zurück, startet höchstens einen Abruf gleichzeitig und ruft nur die bereits zugelassenen festen DQ- und MIXEL-Produktseiten ab. Der gemeinsame Live-Vertrag prüft Variante, Markt, Aktualität und Kosten. [Startablauf](UDI-TESTEN.md#android-mit-echten-händlerangeboten-per-usb).
 
-## Optionale freie Produktsuche im lokalen Android-Dienst
+## Brave-Vorprüfung für den lokalen Android-Pilot
 
-Der lokale Entwicklungsdienst kann mit einem ausdrücklich freigegebenen Brave-Search-Betreiberzugang neue Kandidaten aus den bereits für Detailabrufe zugelassenen Händlerpfaden finden. Der Katalog bleibt der schnelle Weg für bekannte Varianten. Der Suchadapter liefert Links. Der gemeinsame Händlerprüfer ermittelt danach Artikel, Verfügbarkeit und Preis. [Brave Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search).
+Ein autorisierter Brave-Search-Prepaid-Zugang ergänzt den lokalen Katalog. Die Suche liefert Kandidatenlinks für zugelassene Händlerpfade. Produkt, Bestand, Preis und Gesamtkosten prüft weiterhin der gemeinsame Händlerprüfer. Die Ausgangsanfrage und ihre Kriterien bleiben in UDI erhalten. Der Adapter übermittelt den Produkttext ohne erkannte Budget- oder Lieferklauseln und verwirft Titel, Snippets und sonstige Brave-Daten. Die Prüfberichte verwenden nur die unabhängig am Händler bestätigten Daten und aggregierte Versuchszahlen. [Brave Web Search](https://api-dashboard.search.brave.com/documentation/services/web-search) · [Speicherbedingungen und Abrechnung](https://api-dashboard.search.brave.com/documentation/resources/help-feedback).
 
-Für einen autorisierten Test die folgenden Werte ausschliesslich in der Betreiberumgebung des Dienstes setzen:
+### Freigabe und verbindliche Grenze
 
-- `UDI_BRAVE_API_KEY` für das freigegebene Search-Produkt.
-- `UDI_BRAVE_BUDGET_DB` als absoluter Pfad zu einer eigenen SQLite-Datei ausserhalb des Git-Repositories.
-- `UDI_BRAVE_MONTH_USD_MICROS` für den genehmigten monatlichen Höchstbetrag. 5’000’000 entsprechen USD 5. Bei einer Reservierung von 5’000 pro Suchaufruf sind das höchstens 1’000 Aufrufe je UTC-Monat. Ein Aufruf pro Kataloglücke, ohne automatische Wiederholung.
+Der Kontoverwalter verwendet einen freigegebenen **Prepaid Search**-Plan mit **USD 0 bezahltem Guthaben**, ausgeschaltetem **Auto-Reload** und dem niedrigsten verfügbaren **Usage Limit**. Ist eine Zusatzgrenze von USD 0 wählbar, gilt diese. Im Prepaid-Modell stoppt der Anbieter bei ausgeschöpftem Guthaben. Brave nennt USD 5 wiederkehrendes Monatsguthaben und verlangt für die Aktivierung eine Karte. Laut Anbieter kann die Kartenprüfung USD 0 oder USD 1 vorübergehend reservieren. Bestehende Postpaid-Schlüssel und bezahltes Guthaben gelten für diesen Nullkosten-Test nicht als freigegeben. Ohne belegte Einstellungen bleibt der Katalogmodus aktiv. [Brave-Konto und Kosten](https://api-dashboard.search.brave.com/documentation/resources/help-feedback) · [API-Schlüssel](https://api-dashboard.search.brave.com/documentation/guides/authentication).
 
-Start wie bisher mit `node scripts/native-usb-catalog-service.mjs`. Ohne Betreiber-Schlüssel läuft das Katalogprofil weiter. Der Schlüssel bleibt serverseitig. Erkannte Lieferangabe und Budgetklausel werden aus der Suchanfrage an Brave entfernt. Die App behält den ursprünglichen Wunsch und Kriterien zur lokalen Prüfung. Die Anbieteranfrage enthält verbleibenden Produkttext. Das Guthaben und die Freigabe im Brave-Konto sind zusätzlich zur lokalen Grenze zu prüfen.
+UDI reserviert dauerhaft höchstens **vier Anbieter-Versuche für den gesamten lokalen Pilot**. Zum veröffentlichten Tarif von USD 5 pro 1’000 Anfragen entsprechen sie USD 0.02 nominellem Verbrauch. Fehlgeschlagene und manuell wiederholte Aufrufe zählen. Automatische Neustarts des Dienstes, getrennte Prozesse und Monatswechsel setzen die Grenze nicht zurück. Kataloganfragen verbrauchen kein Brave-Kontingent. [Brave-Tarif](https://brave.com/search/api/).
 
-Brave nennt USD 5 pro 1’000 Search-Anfragen und USD 5 wiederkehrendes Monatsguthaben. Eine Karte ist auch für USD 0 Vorauszahlung erforderlich. Für UDI fehlt ein aktivierter und freigegebener Betreiberzugang. Der bestehende lokale Emulator ist der erste Testweg. Der geschützte Pilot bleibt getrennt. [Preise](https://brave.com/search/api/#pricing) · [Vorauszahlung und Guthaben](https://api-dashboard.search.brave.com/documentation/resources/help-feedback).
+### Einmalige Übergabe und Vorprüfung
+
+Der Kontoverwalter hinterlegt den vom Konto freigegebenen Search-Schlüssel im lokalen Windows-Terminal im UDI-Arbeitsordner:
+
+~~~powershell
+powershell.exe -NoProfile -File scripts/native-brave-pilot.ps1 -Mode Enroll
+~~~
+
+Die verdeckte Eingabe wird unter `.udi/brave-pilot/key.dpapi` für dasselbe Windows-Konto verschlüsselt gespeichert. Der Launcher übergibt sie nur an den Dienstprozess als `UDI_BRAVE_API_KEY`. `.udi/brave-pilot/budget.sqlite` enthält ausschliesslich Versuchszahlen. Der Einrichtungsbefehl führt anschliessend automatisch die Vorprüfung aus. «Brave-Schlüssel geladen … Kein API-Aufruf» bestätigt den lokalen Zugriff auf den Schlüssel und den Budget-Speicher. Die Vorprüfung prüft weder Gültigkeit beim Anbieter noch dessen Kontoeinstellungen. Nach der Einrichtung lässt sich dieselbe Vorprüfung mit `-Mode Check` wiederholen. Den Schlüssel weder in Git noch im Chat hinterlegen.
+
+Für die Live-Abnahme den bisherigen lokalen Standarddienst anhalten und dasselbe Skript mit `-Mode Start` ausführen. Das Pilotprofil muss bewusst aktiviert sein. Bei einem fehlenden Schlüssel oder ungültigen Budgetspeicher findet kein Brave-Aufruf statt. Die produktive App-Konfiguration bleibt vom lokalen Pilot getrennt. Nach der Abnahme den Standarddienst mit `node scripts/native-usb-catalog-service.mjs` wieder starten. Den Budget-Speicher bei Neustart oder Schlüsseltausch beibehalten.
 
 ## Kontogeschützter lokaler Pilot · 25.11.2026
 

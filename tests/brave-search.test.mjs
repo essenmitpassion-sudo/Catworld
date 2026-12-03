@@ -21,7 +21,7 @@ test('Brave supplies scoped link candidates with one reserved call and leaves ch
     },
   });
   const rows=await lookup({domains,marketId:'CH',query:'Externe SSD 4 TB, unter CHF 500, Versand nach 3000 Bern'});
-  assert.deepEqual(rows,[{url:dq,title:'Search title only'},{url:mixel}]);
+  assert.deepEqual(rows,[{url:dq},{url:mixel}]);
   assert.equal(reservations,1);
   const [{url,options}]=requests;
   assert.equal(url.origin,'https://api.search.brave.com');

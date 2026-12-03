@@ -4,6 +4,13 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Wiederaufnahme · 03.12.2026
 
+### Brave-Pilot mit fester Obergrenze
+
+- Ausgangsstand `f056273` auf `development/udi`, sauberer Arbeitsbaum. Ein freigegebener Brave-Zugang fehlt weiter. Die Abrechnung ist auf einen ausdrücklich freigegebenen Prepaid-Pilot mit USD 0 bezahltem Guthaben, deaktivierter Aufladung und Usage Limit vorbereitet.
+- Windows-Einrichtung und lokale Vorprüfung sind geprüft. Der Schlüssel liegt nur verschlüsselt im lokalen, ignorierten Betreiberbereich. Vier Versuche insgesamt bleiben über Neustarts, mehrere Verbindungen und Monatswechsel begrenzt. Anbieterfehler und echte leere Antworten werden im Vertrag getrennt. [Brave-Nachweis](evidence/2026-12-03-brave-pilot.md).
+- Nächste ausführbare Aktion. Die aktuelle Suchfehleranzeige im Android-Emulator mit gekennzeichneter Anbieter-Testantwort beobachten. Danach den verbleibenden iOS-XCTest-Abbruch und die neuen PLZ-3000-Abrufe auswerten. Für den echten UDI-01-Suchbeleg fehlt nur die dokumentierte Kontoeinrichtung.
+
+
 ### Fortsetzung · iOS-Testprofil und Android-Tastatur
 
 - Ausgangsstand `b07b23d` auf `development/udi`. Der vorbereiteten freien Suche fehlt in der lokalen Umgebung weiter der aktivierte Brave-Suchzugang. UDI-01 bleibt offen.

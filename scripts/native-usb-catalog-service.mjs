@@ -3,7 +3,6 @@ import {createServer} from 'node:http';
 import {performance} from 'node:perf_hooks';
 import {pathToFileURL} from 'node:url';
 import {createOfferSearch} from './offer-search.mjs';
-import {braveSearch,braveRequestUsdMicros} from './brave-search.mjs';
 import {readServiceRequest,serializeScanReply} from './service-contract.mjs';
 import {pageVerifier} from './verification.mjs';
 import {pilotSourceDomains,sources} from './sources.mjs';
@@ -66,22 +65,31 @@ export function createUsbCatalogService({verify=pageVerifier(pilotSourceDomains)
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
-  const env=process.env;
-  let budget,webSearch=null;
-  if(env.UDI_BRAVE_API_KEY) {
-    const {openProviderBudget}=await import('./provider-budget.mjs');
+  const check=process.argv.includes('--brave-check');
+  let pilot;
+  if(process.env.UDI_BRAVE_PILOT_APPROVED==='1') {
     try {
-      budget=openProviderBudget({databasePath:env.UDI_BRAVE_BUDGET_DB,
-        monthlyMicros:Number(env.UDI_BRAVE_MONTH_USD_MICROS),requestMicros:braveRequestUsdMicros});
-      webSearch=braveSearch({apiKey:env.UDI_BRAVE_API_KEY,budget});
+      const {openBravePilot}=await import('./brave-pilot.mjs');
+      pilot=openBravePilot(process.env,{onAttempt:status=>{
+        console.log('Brave-Pilot: reservierte Versuche '+status.reserved+' / '+status.limit);
+      }});
     } catch {
-      budget?.close();
-      console.error('UDI-USB-Katalog braucht eine gültige Brave-Konfiguration und ein separates Betreiberbudget.');
+      console.error('Brave-Pilot aus. Der freigegebene Schlüssel oder der lokale Budget-Speicher fehlt.');
       process.exit(1);
     }
   }
-  const server=createUsbCatalogService({webSearch});
-  server.once('close',()=>budget?.close());
-  server.once('error',()=>{budget?.close();console.error('UDI-USB-Katalog konnte nicht starten.');process.exitCode=1;});
-  server.listen(usbCatalogPort,'127.0.0.1',()=>console.log('UDI-USB-Katalog auf 127.0.0.1:'+usbCatalogPort));
+  if(check) {
+    if(!pilot) {
+      console.log('Brave-Pilot aus. Keine lokale Freigabe geladen.');
+      process.exit(1);
+    }
+    const status=pilot.status();
+    pilot.close();
+    console.log('Brave-Schlüssel geladen: '+status.reserved+' / '+status.limit+' Versuche reserviert. Kein API-Aufruf.');
+  } else {
+    const server=createUsbCatalogService({webSearch:pilot?.search??null});
+    server.once('close',()=>pilot?.close());
+    server.once('error',()=>{pilot?.close();console.error('UDI-USB-Katalog konnte nicht starten.');process.exitCode=1;});
+    server.listen(usbCatalogPort,'127.0.0.1',()=>console.log('UDI-USB-Katalog auf 127.0.0.1:'+usbCatalogPort));
+  }
 }
