@@ -9,6 +9,10 @@
 
 Zum lokalen Bauen JDK 21, Android SDK 36 und ADB verwenden. Aus dem Projekt `UDI_NATIVE_USB_CATALOG=1`, `npm run native:prepare` und `npm run native:check` ausführen. Im Ordner `android` anschliessend `.\gradlew.bat :app:assembleDebug -PudiNativeUsbCatalog=1`. Die APK liegt danach in `android/app/build/outputs/apk/debug/app-debug.apk`. [Aktueller APK-Nachweis und getrennte Geräteabnahme](evidence/2026-12-03-udi-09-multi-merchant.md#apk-und-geräteabnahme--03122026).
 
+## Android ohne physisches Handy
+
+Build- und Startbefehle für den vorhandenen Emulator stehen beim [Abnahmenachweis ohne USB-Handy](evidence/2026-12-03-android-without-usb.md#wiederholbarer-start-ohne-physisches-handy).
+
 ## Native Prüfung
 
 Die gleiche App-Oberfläche und der gleiche lokale Testdienst werden in getrennten Android-Emulator- und iOS-Simulatorläufen geprüft. Der Windows-Start ist die persönliche Browser-Testansicht. Für einen nativen Start benötigt Android einen Emulator oder ein Gerät mit der vorbereiteten Debug-App. Die iOS-Simulator-App braucht einen Mac mit Xcode. Der technische [Aufbau des isolierten nativen Profils](SERVICE.md#lokaler-nativer-testdienst) steht im Dienstprotokoll.
