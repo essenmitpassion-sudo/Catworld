@@ -55,3 +55,14 @@ Signierte USB-APK `UDI Android USB 660f252.apk`, 4’197’866 Bytes, SHA-256 `C
 Die nativen Standardprofile für Android und iOS bestanden auf `660f252`. Der Android-Job mit isoliertem Testdienst scheiterte beim Maven-Download mit HTTP 429. Der entsprechende iOS-Job endete beim Simulatorstart mit `ETIMEDOUT`, vor dem App-Ablauf. Das Android-Testprofil aus demselben Checkpoint wurde anschliessend lokal mit den vorhandenen Gradle-Abhängigkeiten offline kompiliert. Die Prüfung bestätigte den isolierten Testtransport und die getrennten Paketdateien. Der CI-Workflow verwendet jetzt den eingebauten Gradle-Cache von Setup Java. Workflow-Syntax ist per Actionlint geprüft. Cache-Wiederverwendung und native Testabläufe sind im nächsten CI-Lauf zu prüfen. [Setup-Java-Dokumentation](https://github.com/actions/setup-java/blob/v5/README.md#caching-packages-dependencies) · [Native CI und Jobprotokolle](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46973231615).
 
 Der engste nächste Schritt am Handy ist das Update auf `660f252` und dieselbe freie SSD-Suche mit und ohne Endpreisfilter, danach der echte positive Fall sobald ein autorisierter Händlerbeleg bereitsteht. Der vollständige zusätzlich angekündigte Masterprompt war als Anhang nicht verfügbar. UDI-09 folgt der konkreten Anweisung im Chat.
+
+## Weitere Produktarten für PLZ 3000 · 03.12.2026
+
+Der Standarddienst fragte zwei bereits zugelassene DQ-Detailseiten neu ab. Der Artikelpreis blieb vom Händler bis zum App-Vertrag erhalten. Beide konkreten Produktangebote enthielten strukturierte Ware, Bestand und Preis ohne `shippingDetails`, `priceSpecification` oder lieferzielbezogenen Gesamtbeleg.
+
+| Angebot | Beobachtung am lokalen Standarddienst | Kostenbeleg |
+|---|---|---|
+| [Logitech MX Anywhere 3S Graphit](https://www.dq-solutions.ch/de/logitech-mx-anywhere-3s-maus-elm044) · 910-006929 | 16:11:01 CH, CHF 74.00, verfügbar | PLZ 3000, Versand und Gesamtbetrag offen. Der Endpreisfilter wies den Treffer explizit als Kostenlücke ab. |
+| [Kingston DDR3L SO-DIMM 8 GB](https://www.dq-solutions.ch/de/kingston-ddr3l-so-dimm-8gb-ddr3l-sodimm-r00861) · KF318LS11IB/8 | 16:11:13 CH, CHF 99.00, verfügbar | PLZ 3000, Versand und Gesamtbetrag offen. |
+
+Die isolierte Rohprüfung der gleichen Produktangebote um 16:13 Schweizer Zeit fand keine zusätzlichen Angebotsdaten für diese Kosten. Die DQ-Versandseite nennt portofreie Inlandslieferung und einen Zuschlag für Warenwert unter CHF 49. Die DQ-AGB nennen Mehrwertsteuer im Preis sowie separat berechenbare Nebenkosten. Die allgemeinen Regeln ergänzen die Prüfung. Für PLZ 3000 fehlt ein verbindlicher Auftragsbeleg über sämtliche Pflichtkosten und den Gesamtbetrag. Der konkrete Kostenbeleg fehlt bei diesen Abrufen bereits im Datensatz auf der Händlerseite. [DQ-Versand](https://www.dq-solutions.ch/de/wissenswert/versandinformationen) · [DQ-Bedingungen, Ziff. 4](https://www.dq-solutions.ch/de/wissenswert/agb).

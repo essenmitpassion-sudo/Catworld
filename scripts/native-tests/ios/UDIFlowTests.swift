@@ -4,17 +4,19 @@ final class UDIFlowTests: XCTestCase {
     func testProtectedFixtureSearchAndRestoration() {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "stream.soundweave.udi")
+        addTeardownBlock {
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "UDI-final-native-screen"
+            attachment.lifetime = .keepAlways
+            self.add(attachment)
+        }
         app.launch()
         let web = app.webViews.firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 15), "Installed app must launch its WebView")
         let settings = web.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Language and market:", "Sprache und Markt:")).firstMatch
         let controlsReady = settings.waitForExistence(timeout: 35)
         if !controlsReady {
-            let attachment = XCTAttachment(screenshot: app.screenshot())
-            attachment.name = "UDI-final-native-screen"
-            attachment.lifetime = .keepAlways
-            add(attachment)
-            print("iOS fixture: captured the app before sign-in while WebView controls were unavailable")
+            print("iOS fixture: WebView controls were unavailable before sign-in")
         }
         XCTAssertTrue(controlsReady, "The installed WebView must expose its controls")
         let englishSettings = web.buttons["Language and market: English"].firstMatch
@@ -37,8 +39,8 @@ final class UDIFlowTests: XCTestCase {
         let sellerLinkDisabled = web.staticTexts["Test data: seller link disabled."].firstMatch
         let signOut = web.buttons["Sign out"].firstMatch
 
-        func tapVisible(_ control: XCUIElement, in surface: XCUIElement) {
-            XCTAssertTrue(control.waitForExistence(timeout: 10))
+        func tapVisible(_ control: XCUIElement, in surface: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+            XCTAssertTrue(control.waitForExistence(timeout: 10), "Expected a visible control", file: file, line: line)
             for _ in 0..<4 {
                 var visible = surface.frame
                 let keyboard = app.keyboards.firstMatch
@@ -55,7 +57,7 @@ final class UDIFlowTests: XCTestCase {
                     surface.swipeUp(velocity: .slow)
                 }
             }
-            XCTFail("Control must clear the keyboard and navigation before tapping")
+            XCTFail("Control must clear the keyboard and navigation before tapping", file: file, line: line)
         }
 
         func search(_ replacement: String, replacing previous: String? = nil) {
@@ -169,7 +171,7 @@ final class UDIFlowTests: XCTestCase {
         XCTAssertTrue(unchanged.waitForExistence(timeout: 5))
         XCTAssertFalse(offerMarker.exists)
         checkUsage(2)
-        tapVisible(web.buttons["Back to search"].firstMatch, in: main)
+        tapVisible(web.buttons["Edit search request"].firstMatch, in: main)
         XCTAssertEqual(field.value as? String, outside)
         print("iOS fixture: free input outside catalogue retained the draft and used no quota")
 

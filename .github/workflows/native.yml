@@ -120,7 +120,12 @@ jobs:
           export ANDROID_USER_HOME="$RUNNER_TEMP/udi-android-user"
           mkdir -p "$ANDROID_AVD_HOME" "$ANDROID_USER_HOME"
           printf '%s\n' "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'emulator' 'system-images;android-36;google_apis;x86_64' < /dev/null
+          packages=('system-images;android-36;google_apis;x86_64')
+          emulator_bin="$ANDROID_HOME/emulator/emulator"
+          if [[ ! -x "$emulator_bin" ]] || ! "$emulator_bin" -version; then
+            packages=('emulator' "${packages[@]}")
+          fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "${packages[@]}" < /dev/null
           printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name udi-smoke --package 'system-images;android-36;google_apis;x86_64' --force
           test -f "$ANDROID_AVD_HOME/udi-smoke.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds

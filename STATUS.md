@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## Brave-Vorbereitung und weitere PLZ-3000-Angebote · 03.12.2026
+
+Die Windows-Vorprüfung speichert den Schlüssel verschlüsselt und prüft ihn ohne API-Aufruf. Der lokale Pilot begrenzt alle Versuche auf vier. Android unterscheidet mit gekennzeichneten Anbieter-Testantworten leere Treffer von einer Ablehnung und prüft einen vorgegebenen Händlerlink live. Für die echte Brave-Suche fehlt die Kontofreigabe. Auch die neu geprüften Maus- und RAM-Angebote haben keinen bestätigten Endpreis für PLZ 3000. Android/iOS-Standardprofile bestanden. Die korrigierten Testprofile erwarten noch ihre erneute Abnahme. [Brave und Android](docs/evidence/2026-12-03-brave-pilot.md) · [UDI-09](docs/evidence/2026-12-03-udi-09-multi-merchant.md#weitere-produktarten-für-plz-3000--03122026).
+
 ## Native Tastatur- und Simulatorabnahme · 03.12.2026
 
 Android 1.2 im Standardprofil hat den Suchbutton per Touch bei sichtbarer Tastatur auf Deutsch und Englisch erreicht. Der Suchentwurf blieb beim Zurückgehen erhalten und die ursprüngliche USB-APK wurde nach dem Test wieder eingesetzt. Der iOS-Testweg versucht bei einem Bereitschaftstimeout einen einmaligen Neustart seines frisch angelegten Simulators. Der iOS-Nachweis steht für diese Änderung aus. [Prüfstände und Nachweise](docs/evidence/2026-12-03-android-without-usb.md#ios-simulatorstart-im-erweiterten-prüflauf--03122026).
