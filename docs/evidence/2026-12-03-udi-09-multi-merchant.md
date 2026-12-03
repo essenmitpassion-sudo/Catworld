@@ -1,0 +1,26 @@
+# UDI-09 · Mehrhändlersuche und bestätigter Endpreis
+
+## Reale Suche am Android-Handy
+
+Am 02.12.2026 um 22:16 Uhr Schweizer Zeit erreichte «Ich suche eine Samsung 990 PRO 2 TB ohne Kühlkörper» von der installierten APK `c7b5791` über den USB-Dienst beide zugelassenen Schweizer Händler für MZ-V9P2T0BW. Auf dem Android-Gerät erschienen beide als verfügbare Angebote mit Prüfzeit. Zurück erhielt den Suchentwurf. Der unabhängige PC-Abruf ab 22:14 Uhr lieferte dieselben Artikelpreise und für beide Angebote einen offenen Gesamtbetrag.
+
+| Quelle | Artikelpreis | Endpreis |
+|---|---:|---|
+| [DQ Solutions](https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-pro-nvme-m-2-ssd-m-2-hs2011) | CHF 439.00 | Offen |
+| [MIXEL](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209) | CHF 450.90 | Offen |
+
+Die strenge Anfrage über den aktuellen USB-Dienst ergab null bestätigte Endpreise und zwei Angebote ohne Gesamtpreisbeleg. Der freigegebene Leseweg reicht für Artikelpreis, Identität und Bestand. Für die echte Kaufempfehlung fehlt weiterhin ein freigegebener Händlerbeleg mit den Pflichtkosten und dem Gesamtbetrag für die konkrete Variante und Schweizer Liefer-PLZ. [Vorherige Prüfung öffentlich verfügbarer Konditionen](2026-12-02-purchase-gate-and-ram-modules.md#beleg-für-den-chf-endpreis).
+
+## Getrennte Prüfung der Empfehlung
+
+Quellcheckpoint `660f252`. Der Gegencheck zeigte, dass der Filter vollständig berechnete Beträge ohne Händlerbestätigung akzeptierte und der Vergleich daraus einen Preisvorteil ableiten konnte. Der gemeinsame Angebotsvertrag und der Vergleich verlangen jetzt einen passenden Endpreisbeleg. Der Preisvorteil im Katalogvergleich setzt zwei vergleichbare bestätigte Angebote für dieselbe Variante, denselben Zustand und Lieferort voraus.
+
+Die isolierte Regression prüft den ersten Händler mit offenen Kosten weiter bis zur Bestätigung eines zweiten Angebots. Fällt dessen Bestätigung weg, endet der strenge Filter ohne bestätigten Treffer. Zwei bestätigte und gleichartige Angebote ergeben in der Browser-Gegenprobe einen belegten relativen Preisvorteil. Abweichende Liefer-PLZ, fehlende Bestätigung und ungeprüfte Muss-Kriterien sperren die Empfehlung. Die Belege in diesem Abschnitt sind synthetisch. 218 automatisierte Tests, Typecheck, Build und Browser-Smoke bestanden. [Allgemeine CI](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46973232715).
+
+## APK und Geräteabnahme · 03.12.2026
+
+Signierte USB-APK `UDI Android USB 660f252.apk`, 4’197’866 Bytes, SHA-256 `C1E5E12003D6FB6E4D8D31611CD96620E3607576DC90C220FE83C0EE789B216C`. Paket `stream.soundweave.udi`, V2-Signatur, bisheriges Entwicklungszertifikat und 38 UI-Dateien verifiziert. Bei der Wiederaufnahme erkannte ADB kein erreichbares physisches Gerät. Für die aktuelle APK stehen Installation und erneuter Live-Ablauf aus. Der physische Abruf oben gehört zu `c7b5791`.
+
+Die nativen Standardprofile für Android und iOS bestanden auf `660f252`. Der Android-Job mit isoliertem Testdienst scheiterte beim Maven-Download mit HTTP 429. Der entsprechende iOS-Job endete beim Simulatorstart mit `ETIMEDOUT`, vor dem App-Ablauf. Das Android-Testprofil aus demselben Checkpoint wurde anschliessend lokal mit den vorhandenen Gradle-Abhängigkeiten offline kompiliert. Die Prüfung bestätigte den isolierten Testtransport und die getrennten Paketdateien. Der CI-Workflow verwendet jetzt den eingebauten Gradle-Cache von Setup Java. Workflow-Syntax ist per Actionlint geprüft. Cache-Wiederverwendung und native Testabläufe sind im nächsten CI-Lauf zu prüfen. [Setup-Java-Dokumentation](https://github.com/actions/setup-java/blob/v5/README.md#caching-packages-dependencies) · [Native CI und Jobprotokolle](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/46973231615).
+
+Der engste nächste Schritt am Handy ist das Update auf `660f252` und dieselbe freie SSD-Suche mit und ohne Endpreisfilter, danach der echte positive Fall sobald ein autorisierter Händlerbeleg bereitsteht. Der vollständige zusätzlich angekündigte Masterprompt war als Anhang nicht verfügbar. UDI-09 folgt der konkreten Anweisung im Chat.

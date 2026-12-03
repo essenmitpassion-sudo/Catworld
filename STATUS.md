@@ -1,5 +1,9 @@
 # Status · 29.11.2026
 
+## UDI-09 · 03.12.2026
+
+Die installierte Android-App `c7b5791` erreichte DQ Solutions und MIXEL über den USB-Dienst. Beide Endpreise blieben offen. Auf `660f252` bestehen der gemeinsame Endpreisfilter und die Empfehlungsprüfung mit isolierten Belegen. Die signierte APK liegt bereit. Die aktuelle Geräteinstallation und ein freigegebener echter Endpreisbeleg stehen aus. [UDI-09-Nachweis](docs/evidence/2026-12-03-udi-09-multi-merchant.md).
+
 ## Kaufempfehlung · 02.12.2026
 
 Ein bestätigter CHF-Endpreis für eine konkrete Variante und Schweizer Liefer-PLZ bleibt die wichtigste offene Voraussetzung. Die öffentlichen Versand- und Zahlungsbedingungen von DQ und MIXEL sind geprüft. UDI kann für zwei belegte Kingston-Varianten jetzt einen einfachen Modul-Ausschluss anhand des Herstellerbelegs prüfen. Das Paket `c7b5791` ist auf dem Android-Handy installiert. Ein Herstellermodul stand im echten DQ-Angebot. [Quellenprüfung und Fortschritt](docs/evidence/2026-12-02-purchase-gate-and-ram-modules.md).
