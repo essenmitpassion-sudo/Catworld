@@ -4,6 +4,13 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Wiederaufnahme · 03.12.2026
 
+### APK für den Handytest und Masterprompt-Fortsetzung
+
+- Ausgangsstand `development/udi` auf `6a16a0a`. Arbeitsbaum und Index bei der Wiederaufnahme sauber.
+- Für den Handytest aufbewahrt: `C:/Users/TimG/Documents/Codex/2026-11-27/sei-ceo-und-lead-developer-warte/outputs/UDI Android 1.1 - USB-Test.apk`, Android 1.1, Versionscode 2, `9f12660c5d47d0aebffbe621cfdbc98ee4bd1523`, 4’197’986 Bytes. SHA-256 `FA6C4137FD68F9B5B12EC2074E3AA4BE289B5861E1EF414EA1CD79518EF39CCC` erneut abgeglichen. Neue Builds erhalten eigene Pfade. [Emulator-Update 1.0 → 1.1 und Paketbeleg](evidence/2026-12-03-android-update-without-usb.md).
+- Handy-Update und Live-Betrieb bei ausgeschaltetem PC bleiben eigene Abnahmen. Für die private Ablage fehlt der verifizierte, ausdrücklich freigegebene Zielordner. Auf dem Handy lautet die Prüfung APK öffnen → «Aktualisieren» → UDI starten → Version 1.1 und erhaltene Daten prüfen.
+- Erste ausführbare Aktion. UDI-01 (SU-01/SU-03) mit einer freien Anfrage im Android-Emulator am Produktkatalog abgleichen. Danach eine begrenzte Erweiterung über den autorisierten DQ-Detailabruf prüfen. Dann UDI-09 für PLZ 3000 und die nächste ausführbare Verbesserung aufnehmen.
+
 ### Android ohne USB und private Updates
 
 - Ausgangsstand `development/udi` auf `98353da`. Arbeitsbaum und Index waren sauber. Der letzte Handy-Nachweis für den echten Zwei-Händler-Abruf gehört zu `c7b5791`. Die neuere signierte USB-APK `bbab1cb` ist gebaut und im Emulator in getrennten Profilen belegt. Ihre Installation auf dem konkreten Handy bleibt offen. [Bisherige Nachweise](evidence/2026-12-03-android-without-usb.md).
