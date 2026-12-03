@@ -7,7 +7,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 ### Günstigster echter Pilot · P0–P4
 
 - P0 am Ausgangsstand `be8c333` gesichert. Android 1.2 im Emulator und der iOS-Testprofillauf getrennt abgeglichen. Der derzeit belegte Engpass bleibt eine unterwegs nutzbare Händlerprüfung. [Pilotstatus und Nachweise](PILOT-ECONOMY.md).
-- P2 gesichert, P3 in Arbeit. Lokaler Rechercheauftrag implementiert und automatisch geprüft. Nächste Aktion. Neue Android-APK ohne Händlerserver testen und iOS-Lauf auswerten. Mobilfunk- und Kaufergebnisnachweis bleiben offen.
+- P3-Android-Nachweis gesichert. APK 1.2 aus `fd1c97d` ohne Angebotsdienst im Emulator installiert, Kopieren und Einfügen verifiziert. Android CI beide Profile grün. iOS kompiliert, Simulatorläufe offen. Nächste Aktion. Lauf auswerten, Startentscheidung dokumentieren und den Händlernachweis getrennt halten.
 
 
 ### Remote-Suche als P0 · OP-01 und LI-01
