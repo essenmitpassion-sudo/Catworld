@@ -56,15 +56,23 @@ export async function discover(input, webSearch, {excludedSources=[],approvedDig
     if (items.has(id)) continue;
     const title = row.title.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 200);
     if (!title) continue;
-    if (requestedPart) {
-      const inTitle = partNumbers(title);
-      const evidence = inTitle.length ? inTitle : partNumbers(typeof row.snippet === 'string' ? row.snippet : '');
-      if (!evidence.includes(requestedPart)) continue;
-    }
     const knownProduct = catalog.find(product => product.sources.some(source => source.url === url.href));
     if (knownProduct && (conflictsWithCatalogCapacity(query, knownProduct)
       || conflictsWithCatalogRamGeneration(query, knownProduct))) continue;
-    const expectedPart = requestedPart ?? knownProduct?.mpn;
+    // Adapters can propose an exact manufacturer part for a new URL. The
+    // detail-page verifier must independently confirm that part before display.
+    const adapterPart = row.mpn;
+    const fixedPart = requestedPart ?? knownProduct?.mpn;
+    if (adapterPart !== undefined && (typeof adapterPart !== 'string'
+      || !/^(?=[A-Z0-9./_-]*[0-9])[A-Z0-9][A-Z0-9./_-]{1,99}$/i.test(adapterPart)
+      || (fixedPart && adapterPart !== fixedPart))) continue;
+    if (requestedPart) {
+      const inTitle = partNumbers(title);
+      const evidence = inTitle.length ? inTitle
+        : adapterPart ? [adapterPart] : partNumbers(typeof row.snippet === 'string' ? row.snippet : '');
+      if (!evidence.includes(requestedPart)) continue;
+    }
+    const expectedPart = fixedPart ?? adapterPart;
     items.set(id, {
       title: knownProduct ? knownProduct.name + ' · ' + knownProduct.variant : title,
       url: url.href, source: source.name,sourceId:source.id,marketId:source.marketId,

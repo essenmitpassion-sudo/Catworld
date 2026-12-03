@@ -19,9 +19,9 @@ async function readBody(request) {
   return readServiceRequest(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks))));
 }
 
-export function createUsbCatalogService({verify=pageVerifier(pilotSourceDomains)}={}) {
+export function createUsbCatalogService({verify=pageVerifier(pilotSourceDomains),webSearch=null}={}) {
   const excludedSources=sources.filter(source=>!pilotSourceDomains.includes(source.id)).map(source=>source.id);
-  const search=createOfferSearch({verify,excludedSources});
+  const search=createOfferSearch({verify,webSearch,excludedSources});
   let running=false,calls=0,windowEnds=0;
   return createServer({requestTimeout:8000,headersTimeout:2500,maxHeaderSize:4096},async(request,response)=>{
     const send=(status,payload)=>{

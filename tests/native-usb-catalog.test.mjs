@@ -78,3 +78,52 @@ test('USB HTTP boundary separates verified, no-match, uncovered and failed searc
   mode='unavailable';
   assert.equal((await request()).status,503);
 });
+
+test('an explicitly wired USB discovery adapter can deliver a newly identified offer',async t=>{
+  const merchant='https://www.dq-solutions.ch/de/test-portable-ssd-hs99999';
+  const mpn='XDS-SSD4000';
+  const title='Test portable SSD 4 TB';
+  const seen=[];
+  let checked=0;
+  const service=createUsbCatalogService({
+    webSearch:async request=>{
+      seen.push(request.query);
+      assert.deepEqual(request.domains,pilotSourceDomains);
+      return [
+        {url:'https://www.conrad.ch/de/p/test-ssd-12345.html',title,mpn},
+        {url:merchant+'?tracking=ignored',title,mpn},
+      ];
+    },
+    verify:async row=>{
+      checked++;
+      assert.equal(row.url,merchant);
+      return {url:row.url,sourceId:row.sourceId,marketId:'CH',checkedAt:new Date().toISOString(),
+        status:'partial',httpStatus:200,availability:'active',mpn,
+        seller:'Automated test seller',condition:'Neu',currency:'CHF',price:32500};
+    },
+  });
+  t.after(()=>new Promise((resolve,reject)=>service.close(error=>error?reject(error):resolve())));
+  service.listen(0,'127.0.0.1');
+  await once(service,'listening');
+  const url='http://127.0.0.1:'+service.address().port+usbCatalogPath;
+  const requestId='0123456789abcdef0123456789abcdef';
+  const lookup=async(query,completeCostsOnly=false)=>{
+    const input={query,marketId:'CH',deliveryCountry:'CH',currency:'CHF',completeCostsOnly};
+    const response=await fetch(url,{method:'POST',headers:{[usbCatalogHeader]:'1','Content-Type':'application/json'},
+      body:JSON.stringify({...input,schemaVersion:1,requestId})});
+    assert.equal(response.status,200);
+    return parseDealReply(await response.json(),input,Date.now(),false,requestId);
+  };
+  const queries=['Ich suche eine externe SSD 4 TB USB-C','Find me a portable 4 TB USB-C SSD'];
+  for(const query of queries) {
+    const result=await lookup(query);
+    assert.equal(result.sourceMode,'web');
+    assert.deepEqual(result.items.map(row=>[row.url,row.check.mpn,row.check.total]),[[merchant,mpn,null]]);
+    assert.equal(result.unconfirmed,0);
+  }
+  const strict=await lookup(queries[0],true);
+  assert.equal(strict.items.length,0);
+  assert.equal(strict.missingCompleteCosts,1);
+  assert.deepEqual(seen,[...queries,queries[0]]);
+  assert.equal(checked,3,'unapproved sources do not reach the verifier');
+});
