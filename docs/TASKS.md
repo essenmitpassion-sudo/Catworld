@@ -7,7 +7,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 ### Günstigster echter Pilot · P0–P4
 
 - P0 am Ausgangsstand `be8c333` gesichert. Android 1.2 im Emulator und der iOS-Testprofillauf getrennt abgeglichen. Der derzeit belegte Engpass bleibt eine unterwegs nutzbare Händlerprüfung. [Pilotstatus und Nachweise](PILOT-ECONOMY.md).
-- Nächste Aktion. Modelle für CHF 0 und geringe laufende Kosten an den offiziell zulässigen Übergaben, Quellen und Dauerbetriebsgrenzen prüfen.
+- P1 dokumentiert. Lokale, explizite Textübergabe ist der CHF-0-Testkandidat. Hybrid bleibt für belegte Händlerprüfung interessant. Nächste Aktion. Beide Kaufaufgaben mit Händlerbelegen prüfen und P2-Kosten rechnen.
 
 
 ### Remote-Suche als P0 · OP-01 und LI-01
