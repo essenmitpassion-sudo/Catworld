@@ -8,7 +8,8 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 - Ausgangsstand auf `6d3e5d9`. Aktualisierung per USB auf Version 1.2, Code 3, und normaler App-Start bestätigt. Lokaler Katalogmodus erreichbar. Das Handy wurde nach der Installation dem Nutzer überlassen. [Handy-Nachweis](evidence/2026-12-03-android-update-without-usb.md#update-auf-dem-physischen-android-handy-per-usb--03122026).
 - Beide Android-CI-Profile auf `6d3e5d9` bestanden, einschliesslich des isolierten Testdienstes. Die entsprechende iOS-Warteschlange ist offen. [Nativer CI-Lauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47160951216).
-- Nächste unabhängige Aktion. Den Such-Touch bei der Tastaturumschaltung am lokalen Emulator mit Android-Eingabe statt nur WebView-Testereignissen abgrenzen. Brave-Live-Nachweis bleibt offen, bis der Betreiber-Schlüssel lokal eingerichtet ist.
+- Der lokale Android-Emulator bestätigte zweimal einen Android-Systemtipp auf «Suchen» bei sichtbarer Tastatur. Die Kataloggrenze erschien und Zurück erhielt den Entwurf. Die zusätzliche Gegenprobe mit geschlossener Tastatur stoppte beim Diagnosewerkzeug. [System-Touch](evidence/2026-12-03-android-without-usb.md#system-touch-im-lokalen-android-emulator--03122026).
+- Nächste unabhängige Aktion. Die laufenden iOS-Profile auf `6d3e5d9` auswerten. Danach den Android-Gegenlauf mit geschlossener Tastatur über die belegte WebView-Geometrie durchführen. Für Brave-Live fehlt weiterhin der freigegebene Betreiber-Schlüssel.
 
 
 ### Brave-Pilot mit fester Obergrenze
