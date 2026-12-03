@@ -13,7 +13,7 @@ import { intentFor, addCapacity } from './intent.mjs';
 import { setupVoice } from './voice.mjs';
 import { costs, priceStatus } from './costs.mjs';
 import { setupInstall } from './install.mjs';
-import { setupSharing, readSharedSearch } from './share.mjs';
+import { setupSharing, readSharedSearch, setupResearchBrief } from './share.mjs';
 import {runtimePlatform,discoverOffers,loadObservations} from './runtime.mjs';
 import {searchContext} from './markets.mjs';
 import {pilotSourceDomains} from './sources.mjs';
@@ -53,6 +53,7 @@ let skippedQuestion = null;
 let suggestionReceipt = null;
 let voice;
 let sharer;
+let researchBrief;
 mountIcons();
 initializeLanguage();
 const platform=runtimePlatform();
@@ -302,6 +303,7 @@ function refreshIntent({invalidate=true}={}) {
   if(!refinementSnapshot)saveDraft();
   if(invalidate)sharer?.invalidate();
   const input = draftInput();
+  researchBrief?.update(input.query);
   if(outcomeDraft && !matchesOutcome(input)) {
     outcomeDraft=undefined;
     activeSearch?.abort();
@@ -1303,6 +1305,7 @@ get('search-query').addEventListener('keydown', event => {
 });
 voice = setupVoice(composer, refreshIntent,{allowBrowser:!localTestMode});
 if (!localTestMode) sharer = setupSharing(document, draftInput);
+researchBrief=setupResearchBrief(get('research-brief'),draftInput);
 let lastImportedSearch;
 function importSharedSearch() {
   try {

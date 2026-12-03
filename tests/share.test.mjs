@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sharedSearchUrl, readSharedSearch } from '../src/share.mjs';
+import * as sharing from '../src/share.mjs';
+import { setLanguage } from '../src/i18n.mjs';
 
 test('geteilte Suche erhält Unicode und wirksame Kriterien ohne Preise oder Zugangsdaten',()=>{
   const input={query:'Gebrauchte SSD für Zürich bis CHF 250',condition:'used',maxPrice:'250',completeCostsOnly:true,price:100,secrets:'do not share'};
@@ -28,4 +30,27 @@ test('manipulierte und mehrdeutige Freigaben werden ohne Ausführung abgewiesen'
   assert.throws(()=>readSharedSearch(hash(valid)+'&redirect=https://evil.test/'));
   assert.throws(()=>readSharedSearch('#suche?auftrag=%broken'));
   assert.throws(()=>readSharedSearch('#suche?auftrag='+'x'.repeat(9000)));
+});
+
+test('lokaler Rechercheauftrag erhält Produkt und Kaufkriterien ohne Kontodaten oder Angebotsbehauptung',()=>{
+  const query='Corsair CMK96GX5M2B6000C30, 96 GB';
+  const input={query,deliveryLocation:'3000',condition:'new',maxPrice:'600',mustHave:'Keine 4 Riegel',preferences:'Leise',
+    completeCostsOnly:true,allowAlternatives:true,accessToken:'account-token',price:9999};
+  try {
+    setLanguage('de');
+    const german=sharing.buildResearchBrief(input);
+    for(const value of [query,'3000','600','Keine 4 Riegel','Leise','Nur neu','Gutschein','Händler-Direktlink']) {
+      assert(german.includes(value),value);
+    }
+    assert.doesNotMatch(german,/account-token|9999/);
+    setLanguage('en');
+    const english=sharing.buildResearchBrief({...input,allowAlternatives:false});
+    for(const value of [query,'3000','600.00','Must-haves','No substitutes','checkout']) {
+      assert(english.includes(value),value);
+    }
+    assert.throws(()=>sharing.buildResearchBrief({query:'  '}));
+    assert.throws(()=>sharing.buildResearchBrief({...input,deliveryLocation:'http://example.org/'}));
+  } finally {
+    setLanguage('de');
+  }
 });

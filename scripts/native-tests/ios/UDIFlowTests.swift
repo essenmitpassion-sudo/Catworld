@@ -313,5 +313,19 @@ final class UDIFlowTests: XCTestCase {
         web.links.matching(NSPredicate(format: "label == %@ OR label == %@", "Saved", "Gespeichert")).firstMatch.tap()
         for wish in wishes { XCTAssertTrue(web.staticTexts[wish].firstMatch.waitForExistence(timeout: 5)) }
         print("iOS: saved wishes and German UI survived terminate/relaunch; no live service or voice claim")
+
+        web.links["Suche"].firstMatch.tap()
+        let savedField = web.textViews.firstMatch
+        XCTAssertTrue(savedField.waitForExistence(timeout: 10))
+        XCTAssertEqual(savedField.value as? String, wishes[1])
+        let brief = web.buttons["Rechercheauftrag für einen Chat"].firstMatch
+        XCTAssertTrue(brief.waitForExistence(timeout: 10))
+        if !brief.isHittable { web.swipeUp(velocity: .slow) }
+        XCTAssertTrue(brief.isHittable)
+        brief.tap()
+        let copy = web.buttons["Auftrag kopieren"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: 10))
+        XCTAssertTrue(copy.isEnabled)
+        print("iOS: local research brief opened from the restored search with no offer service")
     }
 }

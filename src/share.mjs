@@ -1,6 +1,6 @@
 import { criteriaFor, refinementFields } from './criteria.mjs';
 import {searchContext,legacySearchMarket} from './markets.mjs';
-import {m,t,setText,uiError} from './i18n.mjs';
+import {formatMoney,m,t,setText,uiError} from './i18n.mjs';
 
 function queryText(value) {
   if(typeof value!=='string'||!value.trim()||value.trim().length>300||/https?:\/\/|www\.|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/i.test(value))throw new Error('Gib einen Kaufwunsch mit höchstens 300 Zeichen ohne Webadresse ein.');
@@ -31,6 +31,68 @@ export function readSharedSearch(hash) {
   const input={...searchContext(value.v===1?legacySearchMarket:value),query:queryText(value.q),maxPrice:value.maxPrice,condition:value.condition,completeCostsOnly:value.completeCostsOnly};
   const {maxTotal,condition,completeCostsOnly,...refinements}=criteriaFor({...input,...fields});
   return {...input,...refinements};
+}
+
+export function buildResearchBrief(input) {
+  const query=queryText(input.query);
+  const {maxTotal,condition,deliveryLocation,mustHave,preferences,allowAlternatives,completeCostsOnly}=criteriaFor({...input,query});
+  const request=[
+    t('Kaufwunsch – {query}',{query}),
+    t('Liefermarkt – Schweiz · CHF'),
+    deliveryLocation && t('Lieferort – {location}',{location:deliveryLocation}),
+    maxTotal!==null && t('Gesamtbudget – {budget}',{budget:formatMoney(maxTotal)}),
+    condition!=='any' && t('Zustand – {condition}',{condition:t(condition==='new'?'Nur neu':'Gebraucht oder generalüberholt')}),
+    mustHave && t('Muss-Kriterien – {criteria}',{criteria:mustHave}),
+    preferences && t('Wünsche – {preferences}',{preferences}),
+    t(allowAlternatives?'Alternativen separat nennen.':'Keine Ersatzprodukte vorschlagen.')
+  ].filter(Boolean).join('\n');
+  const checks=[
+    t('Finde aktuell kaufbare Angebote. Gib je Angebot Händler-Direktlink, genaue Variante, Herstellerartikelnummer soweit relevant, Bestand, Prüfzeitpunkt und CHF-Gesamtpreis mit Versand, Steuern und Pflichtgebühren an. Prüfe bei digitalen Angeboten Edition, Auslieferung und Einlösung in der Schweiz. Rechne Gutscheine nur bei belegter Anwendbarkeit ein. Kennzeichne offene Angaben ausdrücklich.'),
+    completeCostsOnly && t('Nur Angebote mit im Checkout oder beim Händler bestätigten Gesamtkosten in die Empfehlung aufnehmen.')
+  ].filter(Boolean).join('\n');
+  return request+'\n\n'+checks;
+}
+
+export function setupResearchBrief(panel,getDraft) {
+  const field=panel.querySelector('textarea');
+  const copy=panel.querySelector('button');
+  const status=panel.querySelector('[role="status"]');
+  function clear() {
+    field.value='';
+    copy.disabled=true;
+    setText(status,'');
+  }
+
+  panel.addEventListener('toggle',()=>{
+    clear();
+    if(!panel.open)return;
+    try {
+      field.value=buildResearchBrief(getDraft());
+      copy.disabled=false;
+    } catch (error) {
+      setText(status,uiError(error));
+    }
+  });
+  copy.addEventListener('click',async()=>{
+    const value=field.value;
+    if(!value)return;
+    try {
+      await navigator.clipboard.writeText(value);
+      if(field.value===value)setText(status,m('Auftrag kopiert. Du kannst ihn in deinen Chat einfügen.'));
+    } catch {
+      if(field.value!==value)return;
+      field.focus();
+      field.select();
+      setText(status,m('Kopiere den markierten Auftrag von Hand.'));
+    }
+  });
+  return {
+    update(query) {
+      panel.hidden=!query;
+      panel.open=false;
+      clear();
+    }
+  };
 }
 
 export function setupSharing(root,getDraft) {

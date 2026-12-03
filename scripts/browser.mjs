@@ -402,6 +402,13 @@ try {
       assert(await evaluate("!document.querySelector('#web-results').textContent"),'onboarding does not start scanning');
       if(width===390) {
         await evaluate("navigator.clipboard.writeText=async value=>{window.udiCopied=value}");
+        await click('#research-brief summary');
+        await until(()=>evaluate("document.querySelector('#research-text').value.includes('Samsung 990 PRO 2 TB')"),'local research preview');
+        assert(await evaluate("window.udiCopied===undefined && performance.getEntriesByType('resource').every(entry=>!entry.name.includes('/api/discovery'))"),'opening the brief does not copy or start a search');
+        await click('#research-brief button');
+        assert(await evaluate("window.udiCopied===document.querySelector('#research-text').value"));
+        await noOverflow();
+        await click('#research-brief summary');
         await click('.share-search summary');await click('[data-share-prepare]');
         assert(await evaluate("document.querySelector('[data-share-status]').textContent.includes('lokaler Testlink')"));
         assert(await evaluate("document.querySelector('[data-share-native]').hidden"));
