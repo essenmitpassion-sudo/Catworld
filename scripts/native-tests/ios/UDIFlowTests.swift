@@ -124,6 +124,7 @@ final class UDIFlowTests: XCTestCase {
 
         search(wish)
         checkOffer("Incomplete / estimate", amount: "99.00")
+        XCTAssertTrue(web.staticTexts["Partially verified sources"].firstMatch.waitForExistence(timeout: 5))
         tapVisible(web.buttons["Save search"].firstMatch, in: main)
         XCTAssertTrue(web.buttons["Search saved"].firstMatch.waitForExistence(timeout: 8))
         print("iOS fixture: protected search and incomplete CHF 99.00 price passed; account search saved")
@@ -153,10 +154,28 @@ final class UDIFlowTests: XCTestCase {
         XCTAssertEqual(field.value as? String, failing)
         print("iOS fixture: service error displayed, old offers cleared, draft retained and Plus usage stayed at 2 of 3")
 
+        let outside = "Intenso 4 TB USB disk"
+        search(outside, replacing: failing)
+        XCTAssertTrue(web.staticTexts["No source can verify this search yet"].firstMatch.waitForExistence(timeout: 10))
+        let unchanged = web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Your search allowance stays the same.")).firstMatch
+        XCTAssertTrue(unchanged.waitForExistence(timeout: 5))
+        XCTAssertFalse(offerMarker.exists)
+        checkUsage(2)
+        tapVisible(web.buttons["Back to search"].firstMatch, in: main)
+        XCTAssertEqual(field.value as? String, outside)
+        print("iOS fixture: free input outside catalogue retained the draft and used no quota")
+
+        search("UDI fixture no offers", replacing: outside)
+        XCTAssertTrue(web.staticTexts["No matching test offers found."].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(offerMarker.exists, "Empty fixture search must also be marked as test data")
+        XCTAssertFalse(sellerLinkDisabled.exists)
+        checkUsage(3)
+        print("iOS fixture: completed empty test search is distinct from restricted coverage and service failure")
+
         app.terminate()
         app.launch()
         XCTAssertTrue(signOut.waitForExistence(timeout: 15), "Fixture session must restore after process termination")
-        checkUsage(2)
+        checkUsage(3)
         let saved = web.links["Saved"].firstMatch
         XCTAssertTrue(saved.waitForExistence(timeout: 10))
         saved.tap()

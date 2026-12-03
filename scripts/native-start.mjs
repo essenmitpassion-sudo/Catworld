@@ -21,7 +21,7 @@ const appId = 'stream.soundweave.udi';
 const fixturePort = 4175;
 const flow = fixture ? androidFixtureFlow : androidFlow;
 const fixtureCoverage={otp:2,verify:1,partial:1,confirmed:1,timeout:1,invalid:1,unavailable:1,list:1,save:1,
-  ...(platform==='android'?{outsideCatalog:1,zeroResults:1}:{})};
+  outsideCatalog:1,zeroResults:1};
 
 async function readFixtureCounters() {
   const response=await fetch('http://127.0.0.1:'+fixturePort+'/healthz',{signal:AbortSignal.timeout(3000),redirect:'error'});
