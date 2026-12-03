@@ -3,7 +3,7 @@ import { mkdir, readFile, rename, writeFile, unlink } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { catalog, matchesMerchantProduct, maxObservationAge, validManufacturerPart } from '../src/deals.mjs';
 import { costs } from '../src/costs.mjs';
-import { acceptsOffer, offerForDelivery, unverifiedCriteriaFor } from '../src/criteria.mjs';
+import { acceptsOffer, offerForDelivery, requestedPostalCode, unverifiedCriteriaFor } from '../src/criteria.mjs';
 import {activeMarket,searchContext} from '../src/markets.mjs';
 import {sourceFor} from './sources.mjs';
 import {matchesDigitalKey} from '../src/digital-key.mjs';
@@ -56,6 +56,8 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
   if (discovery.kind !== 'results') return discovery;
   const context=searchContext(discovery);
   const criteria = discovery.criteria ?? {};
+  const postalCode = requestedPostalCode(criteria.deliveryLocation);
+  const deliveryDestination = postalCode ? {country:context.deliveryCountry,postalCode} : null;
   const checks = [];
   const invalidations = [];
   const items = [];
@@ -76,7 +78,7 @@ export async function scan(discovery, { verify, journalPath, now = Date.now, sig
       const known=new URL(entry.url);let target;try{target=new URL(candidate.url);}catch{return false;}
       return known.hostname.replace(/^www\./,'')===target.hostname.replace(/^www\./,'')&&known.pathname===target.pathname;
     }));
-    try { if(matching)check = await verify?.(candidate); } catch { interrupted = true; }
+    try { if(matching)check = await verify?.(candidate, {signal, deliveryDestination}); } catch { interrupted = true; }
     signal?.throwIfAborted();
     const checkedAt = typeof check?.checkedAt === 'string' ? Date.parse(check.checkedAt) : NaN;
     const currentTime = now();

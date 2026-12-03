@@ -10,6 +10,10 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 - P3/P4 gesichert. APK 1.2 aus `fd1c97d` ohne Angebotsdienst im Android-Emulator installiert und Kopieren mit echtem Wiedereinfügen verifiziert. iOS-Simulator ohne Dienst bestand Vorschau und Entwurfswiederherstellung. CHF 0 für den lokalen Versuch, kein gemessener Kaufvorteil. Nächste Aktion. Zwei weitere belegte Kaufaufträge starten und die Kandidaten direkt beim Händler abgleichen. UDI-01/UDI-09, physischer Mobilfunk und iOS-Kopieren in einen Chat bleiben separat offen.
 
 
+### UDI-09 · Liefer-PLZ am Händlerübergang
+
+- Die Preisprüfung übergibt das Ziel CH/3000 an den Prüfer. Zwei weitere reale Kaufanfragen lieferten Artikelpreis und Bestand. Der verbindliche Endpreisbeleg fehlt. Nächste Aktion. Den korrigierten Suchdienst im Android-Emulator mit denselben Live-Daten und dem Endpreisfilter prüfen. [UDI-09-Nachweis](evidence/2026-12-03-udi-09-multi-merchant.md#verifizierter-übergang-von-plz-3000-zur-händlerschnittstelle--03122026).
+
 ### Remote-Suche als P0 · OP-01 und LI-01
 
 - Rückmeldung vom Handy nach Abstecken bestätigt. Die zuvor installierte 1.2-APK nutzt das USB-Profil. Der Dienst auf dem PC antwortete im selben Zeitfenster. Der Ausfall liegt in der Verbindung zum PC, bevor die Anfrage Angebote prüfen kann.

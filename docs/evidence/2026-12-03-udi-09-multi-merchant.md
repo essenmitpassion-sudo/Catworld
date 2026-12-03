@@ -66,3 +66,18 @@ Der Standarddienst fragte zwei bereits zugelassene DQ-Detailseiten neu ab. Der A
 | [Kingston DDR3L SO-DIMM 8 GB](https://www.dq-solutions.ch/de/kingston-ddr3l-so-dimm-8gb-ddr3l-sodimm-r00861) · KF318LS11IB/8 | 16:11:13 CH, CHF 99.00, verfügbar | PLZ 3000, Versand und Gesamtbetrag offen. |
 
 Die isolierte Rohprüfung der gleichen Produktangebote um 16:13 Schweizer Zeit fand keine zusätzlichen Angebotsdaten für diese Kosten. Die DQ-Versandseite nennt portofreie Inlandslieferung und einen Zuschlag für Warenwert unter CHF 49. Die DQ-AGB nennen Mehrwertsteuer im Preis sowie separat berechenbare Nebenkosten. Die allgemeinen Regeln ergänzen die Prüfung. Für PLZ 3000 fehlt ein verbindlicher Auftragsbeleg über sämtliche Pflichtkosten und den Gesamtbetrag. Der konkrete Kostenbeleg fehlt bei diesen Abrufen bereits im Datensatz auf der Händlerseite. [DQ-Versand](https://www.dq-solutions.ch/de/wissenswert/versandinformationen) · [DQ-Bedingungen, Ziff. 4](https://www.dq-solutions.ch/de/wissenswert/agb).
+
+## Verifizierter Übergang von PLZ 3000 zur Händlerschnittstelle · 03.12.2026
+
+Die PLZ erreichte bisher die Preisfilter, fehlte aber beim Aufruf der Händlerschnittstelle. Der neue Regressionstest war vor der Korrektur rot. Der gemeinsame Suchlauf übergibt jetzt höchstens Land und vierstellige PLZ. Ein Ortsname allein erzeugt keine PLZ. Der Quellenadapter erhält keine Präferenzen aus dem Suchentwurf. Die bestehenden Produktseitenabrufe übermitteln weiterhin keine PLZ an den Händler. Ein künftiger freigegebener Angebotsabruf kann den Lieferkontext nutzen.
+
+Der lokale USB-Dienst lieferte zwei echte, aktuelle Angebote und protokollierte die PLZ beim Prüfer. Die DQ-Detailseiten antworteten nach einem vorübergehend gescheiterten Abruf bei der SSD um 21:23:02 und beim RAM um 21:23:13 Schweizer Zeit mit HTTP 200.
+
+| Angebot für CH/3000 | Artikelpreis vom Händler | Nachweis |
+|---|---:|---|
+| Samsung T7 Shield 1 TB Schwarz · MU-PE1T0S/EU | CHF 239.00 | Verfügbar, Pflichtkosten und Gesamtbetrag offen. [Händlerseite](https://www.dq-solutions.ch/de/samsung-1-tb-t7-shield-portable-ssd-schwarz-hs1114). |
+| Kingston DDR4 ECC RDIMM 16 GB · KSM29RD8/16MEI | CHF 169.00 | Verfügbar, Pflichtkosten und Gesamtbetrag offen. [Händlerseite](https://www.dq-solutions.ch/de/kingston-ddr4-ecc-r-dimm-16gb-ddr4-ecc-memory-r01648). |
+
+DQ nennt für beide Artikel relevante allgemeine Bedingungen zu Standardversand und Inklusivsteuern. Die AGB lassen weitere Nebenkosten zu. Für die konkrete Lieferung fehlt weiterhin eine autorisierte Offerte mit allen Pflichtkosten. [Versand](https://www.dq-solutions.ch/de/wissenswert/versandinformationen) · [AGB, Ziff. 4](https://www.dq-solutions.ch/de/wissenswert/agb).
+
+Der synthetische Vergleich belegt, dass nach dem ersten Händler mit offenen Kosten ein zweiter Händler einen passenden Preisbeleg für CH/3000 liefern kann. Nur dieser passende Beleg kommt durch den Endpreisfilter bis zum Client. Ein Beleg für CH/8000 und eine ungeklärte Stadt liefern keine bestätigte Empfehlung für die Anfrage. Nächste Aktion ist der aktualisierte Android-Nachweis mit realen offenen Preisen. Der positive Live-Nachweis wartet auf einen freigegebenen lieferzielbezogenen Händlerweg.

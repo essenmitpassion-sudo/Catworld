@@ -56,8 +56,12 @@ export function refinementsFor(input) {
   };
 }
 
+export function requestedPostalCode(location = '') {
+  return /^([1-9]\d{3})(?: |$)/u.exec(location)?.[1] ?? null;
+}
+
 function matchesDelivery(observation, location) {
-  const postalCode = /^([1-9]\d{3})(?: |$)/u.exec(location)?.[1];
+  const postalCode = requestedPostalCode(location);
   const destination = observation?.deliveryDestination;
   return Boolean(postalCode && destination?.country === activeMarket.deliveryCountry && destination.postalCode === postalCode);
 }

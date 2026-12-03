@@ -275,6 +275,32 @@ test('UDI-09 checks the remaining merchant when the first total is incomplete or
   }
 });
 
+test('UDI-09 gives the merchant verifier only the requested country and postcode', async () => {
+  const ctx=context();
+  for(const [deliveryLocation,quotePostcode,expected] of [
+    ['3000 Bern','3000',true],
+    ['3000 Bern','8000',false],
+    ['Bern','3000',false],
+  ]) {
+    const wanted={...input,deliveryLocation,completeCostsOnly:true,preferences:'Nicht an den Händler weitergeben'};
+    const received=[];
+    const search=createOfferSearch({now:()=>now,verify:async (item,options)=>{
+      received.push(options);
+      if(item.sourceId!=='shop.mixel.ch')return fixture(item);
+      const destination={country:'CH',postalCode:quotePostcode};
+      return {...fixture(item),shipping:900,taxes:0,imports:0,fees:0,deliveryDestination:destination,
+        priceConfirmation:{kind:'merchant-quote',total:10900,...destination}};
+    }});
+    const raw=await search(wanted,ctx);
+    assert.deepEqual(received[0],{signal:ctx.signal,deliveryDestination:deliveryLocation==='Bern'?null:{country:'CH',postalCode:'3000'}});
+    assert.deepEqual(raw.items.map(item=>item.sourceId),expected?['shop.mixel.ch']:[]);
+    if(expected) {
+      const accepted=parseDealReply(serializeScanReply(raw,{input:wanted,requestId:ctx.requestId},now),wanted,now,false,ctx.requestId);
+      assert.equal(accepted.items[0].check.total,10900);
+    }
+  }
+});
+
 test('ein nicht identifizierter Webtreffer wird nicht als reine Kostenlücke gezählt', async () => {
   const wanted={...input,query:'Portable SSD',completeCostsOnly:true};
   const search=createOfferSearch({now:()=>now,

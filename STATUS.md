@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## UDI-09 · Liefer-PLZ im Händlerprüfer · 03.12.2026
+
+Ausgangsstand `a4f4487`, Branch `development/udi`, sauber. Schweizer PLZ jetzt im gemeinsamen Prüferaufruf verfügbar und gegen abweichende Lieferbelege getestet. Zwei zugelassene DQ-Detailseiten lieferten live CHF 239.00 für die Samsung T7 Shield 1 TB und CHF 169.00 für das Kingston-DDR4-Modul. Für die Pflichtkosten fehlt der Händlerbeleg für CH/3000. Nächste Aktion. Standard- und Endpreisfilter in der installierten Android-App gegentesten. Aus dem iOS-Testprofil liegt zusätzlich ein belegtes Problem beim Ersetzen der Suche im Prüftreiber vor. [UDI-09-Nachweis](docs/evidence/2026-12-03-udi-09-multi-merchant.md#verifizierter-übergang-von-plz-3000-zur-händlerschnittstelle--03122026).
+
 ## Suche über mobile Daten · 03.12.2026
 
 Priorität ist der PC-unabhängige Betrieb. Android 1.2 auf dem physischen Handy nutzt die lokale USB-Verbindung. Nach dem Abstecken blieb der Dienst nur am PC erreichbar. Die HTTPS-Vorprüfung für beide nativen Plattformen ist lokal geprüft. Der getrennt freigegebene UDI-Testhost und der geschützte Auth-Pilot bleiben die Voraussetzungen für die Mobilfunk-Abnahme. [Dienstaufbau und Vorprüfung](docs/SERVICE.md#udi-unterwegs--geschützter-https-pilot).

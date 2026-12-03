@@ -29,7 +29,7 @@ export function createOfferSearch({verify,webSearch=null,now=Date.now,excludedSo
     if(outsideCatalog)return {kind:'outside-catalog'};
     // Do not select a shared personal journal from user-controlled input. Public
     // source facts stay in the verifier; private histories need separate storage.
-    const result=await scan(found,{now,signal,verify:item=>verify(item,{signal})});
+    const result=await scan(found,{now,signal,verify});
     signal.throwIfAborted();
     return result.kind==='results'?{...result,sourceMode}:result;
   };

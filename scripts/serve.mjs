@@ -63,7 +63,7 @@ export function server({ webSearch = null, verify = null, journalPath } = {}) {
           running--;
         }
       });
-      const checked = await scan(result, { verify, journalPath });
+      const checked = await scan(result, { verify, journalPath, signal: disconnect.signal });
       if (checked.kind === 'unavailable') return reply(502, checked);
       reply(200, { ...checked, sourceMode });
     } catch (error) {
