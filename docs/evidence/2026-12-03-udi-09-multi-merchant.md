@@ -20,6 +20,10 @@ Um 06:57 Uhr Schweizer Zeit lieferte der lokale Suchdienst für MZ-V9P2T0BW und 
 
 Beide Angebote blieben nach der gemeinsamen Preisprüfung unvollständig. Der strenge Filter lieferte HTTP 200 mit null bestätigten Treffern und zwei Ausschlüssen wegen fehlender Endpreise. Die Diagnose zeigt die Lücke im Händlerbeleg trotz vorliegender PLZ. Der nächste positive Test braucht einen autorisierten Lesezugang zu einem Händlerbeleg oder Checkout-Gesamtbetrag für dieselbe SKU und Schweizer Liefer-PLZ.
 
+## Sichtbarer Angebotsversand bei MIXEL · 03.12.2026
+
+Um etwa 07:33 Uhr Schweizer Zeit zeigte die öffentliche, vollständig gerenderte Seite für MZ-V9P2T0BW CHF 450.90 inklusive Mehrwertsteuer, Bestand und kostenlosen Versand für genau diesen Artikel. Die geöffneten Lieferdetails nannten ein Schweizer Distributionslager. Damit ist die öffentliche Versandangabe zum Produkt sichtbar belegt. Beim vorangehenden maschinenlesbaren Abruf fehlte dieser sichtbare Produktkontext, und für das Lieferziel PLZ 3000 liegt weiterhin kein Händlerbeleg mit allen Pflichtkosten und Gesamtbetrag vor. Der automatisierte Endpreisfilter übernimmt die sichtbare Angabe daher nicht als Liefer- oder Preisbestätigung. [MIXEL-Produktseite](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209).
+
 ## Getrennte Prüfung der Empfehlung
 
 Quellcheckpoint `660f252`. Der Gegencheck zeigte, dass der Filter vollständig berechnete Beträge ohne Händlerbestätigung akzeptierte und der Vergleich daraus einen Preisvorteil ableiten konnte. Der gemeinsame Angebotsvertrag und der Vergleich verlangen jetzt einen passenden Endpreisbeleg. Der Preisvorteil im Katalogvergleich setzt zwei vergleichbare bestätigte Angebote für dieselbe Variante, denselben Zustand und Lieferort voraus.
