@@ -56,6 +56,10 @@ summary { cursor: pointer; min-height: 2.75rem; font-weight: 650; padding-block:
 .composer[data-refining] :is(.composer-submit,#delete-draft,#research-brief) { display:none; }
 #research-brief textarea { display:block; width:100%; margin:.45rem 0 .65rem; resize:vertical; }
 #research-brief > p:last-child:empty { display:none; }
+#chat-review { margin-top:.8rem; }
+#chat-review textarea { border:1px solid var(--line); border-radius:.5rem; padding:.45rem; margin:.4rem 0 .65rem; }
+#chat-review > :is(p, ul):empty { display:none; }
+#chat-review li > a { display:inline-flex; align-items:center; min-height:44px; }
 .search-outcome[data-offer-view] #outcome-edit { display:none; }
 .outcome-bar #outcome-edit::before, .offer-back::before, .route-back::before { content:'←'; margin-inline-end:.4rem; }
 .offer-details { margin-block:.65rem; }

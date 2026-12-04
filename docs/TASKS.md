@@ -4,6 +4,12 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Wiederaufnahme · 03.12.2026
 
+### Chat-Rückimport auf dem Android-Handy · 04.12.2026
+
+- Ausgangsstand `95fc66a`, sauber. Das physische Android meldete die bisherige USB-APK 1.2 aus `7f961e7`, keine USB-Weiterleitung und kein Teilen-Ziel für UDI. ChatGPT, Claude und Gemini sind installiert.
+- Lokaler Einstieg «Chat-Antwort prüfen» implementiert. UDI sammelt unterstützte Händler-Direktlinks aus bewusst eingefügtem Text. Chat-Preise, Bestand und Gutscheine bleiben ungeprüft. Verarbeitung ohne Angebotsdienst, Anmeldung oder Speicherung des Chats. Beim Schliessen wird der Text entfernt. 232 Tests, Typprüfung, Build und Browser-Smoke bestanden.
+- Nächste Aktion. Signierte Test-APK mit bestehendem USB-Profil als Update installieren und den lokalen Import am verbundenen Android ohne USB-Weiterleitung nachweisen. Das Konto-unabhängige Prüfen von Links und ein bestätigtes Live-Angebot bleiben eigene Abnahmen.
+
 ### Chat-Rückimport · 04.12.2026
 
 - Die installierte Android-APK 1.2 startet im Emulator. Android löst «Teilen» für diese App nicht auf. Der Gast-Chat liefert Text mit Händlerlinks per Kopieren. Der aktuelle Digitalprüfer kann keinen der vier Kandidaten abrufen. GamersGate belegt eine konkrete Schweizer Steam-Aktivierung, Endpreis und Gutschein bleiben offen. Cloudflare-Login und das physische Android fehlen in der aktuellen Umgebung. [Vergleich und Entscheidung](PILOT-ECONOMY.md#chat-antwort-in-udi-übernehmen--04122026).

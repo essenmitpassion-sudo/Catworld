@@ -54,3 +54,24 @@ test('lokaler Rechercheauftrag erhält Produkt und Kaufkriterien ohne Kontodaten
     setLanguage('de');
   }
 });
+
+test('chat review keeps clean merchant links and ignores imported price and coupon claims',()=>{
+  const shop='https://www.gamersgate.com/en-ch/product/warhammer-40000-dawn-of-war-iv-commander-edition/';
+  const loaded='https://www.loaded.com/warhammer-40000-dawn-of-war-iv-commander-edition-pc-steam';
+  const pasted=['CHF 9.00 – Gutschein angeblich akzeptiert',
+    '[GamersGate]('+shop+'?utm_source=chat&account=private)',
+    shop,
+    loaded+'?__currency=gbp',
+    'https://chatgpt.com/share/example',
+    'https://redirect.gameforest.de/?next='+encodeURIComponent(shop),
+    'https://www.gamersgate.com/cart/',
+    'https://www.loaded.com/unrelated-support',
+    'https://www.gamersgate.com.example/en-ch/product/fake/',
+    'https://user:pass@www.gamersgate.com/en-ch/product/private/'
+  ].join('\n');
+  assert.deepEqual(sharing.chatMerchantLinks(pasted),[
+    {seller:'GamersGate',url:shop},{seller:'Loaded',url:loaded+'?__currency=chf'}
+  ]);
+  assert.deepEqual(sharing.chatMerchantLinks('https://chatgpt.com/share/example'),[]);
+  assert.deepEqual(sharing.chatMerchantLinks(shop+'x'.repeat(16001)),[]);
+});

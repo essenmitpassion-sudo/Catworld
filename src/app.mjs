@@ -13,7 +13,7 @@ import { intentFor, addCapacity } from './intent.mjs';
 import { setupVoice } from './voice.mjs';
 import { costs, priceStatus } from './costs.mjs';
 import { setupInstall } from './install.mjs';
-import { setupSharing, readSharedSearch, setupResearchBrief } from './share.mjs';
+import { setupSharing, readSharedSearch, setupResearchBrief, setupChatReview } from './share.mjs';
 import {runtimePlatform,discoverOffers,loadObservations} from './runtime.mjs';
 import {searchContext} from './markets.mjs';
 import {pilotSourceDomains} from './sources.mjs';
@@ -1205,6 +1205,9 @@ function renderRoute(focus = false) {
   get('search-outcome').hidden=!showOutcome;
   get('suche').classList.toggle('has-search',showOutcome);
   get('search-home').hidden=showOutcome;
+  const chatReview=get('chat-review');
+  chatReview.hidden=route!=='suche'||showOutcome||['verfeinern','anmelden'].includes(hash);
+  if(chatReview.hidden)chatReview.open=false;
   applyOfferHistory();
   for (const anchor of document.querySelectorAll('nav a')) {
     const tab=compactLayout?(route==='watchlist'?'watchlist':'suche'):(route==='passport'?'vergleich':route);
@@ -1306,6 +1309,7 @@ get('search-query').addEventListener('keydown', event => {
 voice = setupVoice(composer, refreshIntent,{allowBrowser:!localTestMode});
 if (!localTestMode) sharer = setupSharing(document, draftInput);
 researchBrief=setupResearchBrief(get('research-brief'),draftInput);
+setupChatReview(get('chat-review'),link);
 let lastImportedSearch;
 function importSharedSearch() {
   try {

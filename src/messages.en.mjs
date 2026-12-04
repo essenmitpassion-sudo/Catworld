@@ -1,5 +1,10 @@
 // Gettext-style controlled UI messages. Never use for raw merchant/user text.
 const base = {
+  "Chat-Antwort prüfen":"Review chat answer",
+  "Antwort mit Händlerlinks einfügen":"Paste an answer with merchant links",
+  "Händlerlinks anzeigen":"Show merchant links",
+  "Händlerlinks aus dem Chat. Preis, Bestand und Gutschein sind ungeprüft.":"Merchant links from the chat. Price, stock and coupon are unverified.",
+  "Keine unterstützten Händlerlinks. Füge die Antwort mit direkten Produktlinks ein.":"No supported merchant links. Paste the answer with direct product links.",
   "Rechercheauftrag für einen Chat":"Research brief for a chat",
   "Prüfe den Text vor dem Einfügen in deinen Chat.":"Review the text before pasting it into your chat.",
   "Dein Rechercheauftrag":"Your research brief",

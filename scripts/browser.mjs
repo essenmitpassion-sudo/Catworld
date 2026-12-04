@@ -409,6 +409,16 @@ try {
         assert(await evaluate("window.udiCopied===document.querySelector('#research-text').value"));
         await noOverflow();
         await click('#research-brief summary');
+        await click('#chat-review summary');
+        await evaluate("const answer=document.querySelector('#chat-answer'); answer.value='CHF 9 Gutschein bestätigt https://www.gamersgate.com/en-ch/product/warhammer-40000-dawn-of-war-iv-commander-edition/?utm_source=chat https://chatgpt.com/share/example'; answer.dispatchEvent(new Event('input',{bubbles:true}))");
+        await click('#chat-review button');
+        assert(await evaluate("document.querySelector('#chat-review [role=status]').textContent.includes('ungeprüft')"));
+        assert.equal(await evaluate("document.querySelectorAll('#chat-review li a').length"),1);
+        assert.equal(await evaluate("document.querySelector('#chat-review li a').search"),'');
+        assert(await evaluate("document.querySelector('#search-query').value==='Samsung 990 PRO 2 TB' && performance.getEntriesByType('resource').every(entry=>!entry.name.includes('/api/discovery') && !entry.name.includes('gamersgate.com'))"),'reviewing text leaves the search draft intact and does not start a merchant request');
+        await noOverflow();
+        await click('#chat-review summary');
+        await until(()=>evaluate("!document.querySelector('#chat-answer').value && !document.querySelector('#chat-review li')"),'closing drops the pasted answer');
         await click('.share-search summary');await click('[data-share-prepare]');
         assert(await evaluate("document.querySelector('[data-share-status]').textContent.includes('lokaler Testlink')"));
         assert(await evaluate("document.querySelector('[data-share-native]').hidden"));

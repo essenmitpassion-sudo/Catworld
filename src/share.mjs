@@ -1,5 +1,6 @@
 import { criteriaFor, refinementFields } from './criteria.mjs';
 import {searchContext,legacySearchMarket} from './markets.mjs';
+import {pilotSourceDomains,sourceFor} from './sources.mjs';
 import {formatMoney,m,t,setText,uiError} from './i18n.mjs';
 
 function queryText(value) {
@@ -93,6 +94,61 @@ export function setupResearchBrief(panel,getDraft) {
       clear();
     }
   };
+}
+
+const reviewMerchants = [
+  {seller:'GamersGate',host:'www.gamersgate.com',path:/^\/en-ch\/product\/[a-z0-9-]+\/?$/},
+  {seller:'Loaded',host:'www.loaded.com',path:/^\/[a-z0-9-]+-pc-steam\/?$/,currency:'chf'}
+];
+
+export function chatMerchantLinks(text) {
+  if(typeof text!=='string'||text.length>16000)return [];
+  const found=new Map();
+  for(const [raw] of text.matchAll(/https:\/\/[^\s<>"'()[\]\\\x60]+/gi)) {
+    let url;
+    try { url=new URL(raw.replace(/[.,;!?]+$/u,'')); } catch { continue; }
+    if(url.username||url.password||url.port)continue;
+    const manual=reviewMerchants.find(entry=>(
+      url.hostname===entry.host || url.hostname===entry.host.slice(4)
+    )&&entry.path.test(url.pathname));
+    const source=sourceFor(url);
+    if(!manual&&!pilotSourceDomains.includes(source?.id))continue;
+    url.hostname=manual?.host??source.hostname;
+    url.hash='';
+    url.search=manual?.currency?new URLSearchParams({__currency:manual.currency}).toString():'';
+    if(manual)url.pathname=url.pathname.replace(/\/$/,'')+(manual.seller==='GamersGate'?'/':'');
+    found.set(url.href,{seller:manual?.seller??source.name,url:url.href});
+    if(found.size===6)break;
+  }
+  return [...found.values()];
+}
+
+export function setupChatReview(panel, link) {
+  const form=panel.querySelector('form'), input=form.querySelector('textarea');
+  const status=panel.querySelector('[role="status"]'), list=panel.querySelector('ul');
+  function clearResults() {
+    setText(status,'');
+    list.replaceChildren();
+  }
+  input.addEventListener('input',clearResults);
+  panel.addEventListener('toggle',()=>{
+    if(panel.open)return;
+    input.value='';
+    clearResults();
+  });
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const links=chatMerchantLinks(input.value);
+    list.replaceChildren(...links.map(({seller,url})=>{
+      const row=document.createElement('li');
+      row.append(link(seller,url,'',true));
+      return row;
+    }));
+    setText(status,links.length
+      ?m('Händlerlinks aus dem Chat. Preis, Bestand und Gutschein sind ungeprüft.')
+      :m('Keine unterstützten Händlerlinks. Füge die Antwort mit direkten Produktlinks ein.'));
+    input.blur();
+  });
 }
 
 export function setupSharing(root,getDraft) {
