@@ -55,6 +55,14 @@ Der bestehende Pilot läuft mit Node.js 24 über `npm run pilot:service` auf Loo
 
 Für die erste Prüfung setzt der Betreiber `UDI_PILOT_SEARCH_ORIGIN`, `UDI_AUTH_ORIGIN` und `UDI_AUTH_PUBLISHABLE_KEY` auf die bestätigten Werte und führt `npm run pilot:remote-check` aus. Die Vorprüfung fragt Android und iOS separat ab. Sie prüft die Origin-Freigabe für die Auth- und Suchroute sowie die Ablehnung am echten UDI-Suchdienst ohne gültige Sitzung. Eine Hosting-Anmeldeseite oder allgemeine HTTP-401-Antwort reicht dafür nicht. Der Prüfschritt fordert keinen Einmalcode an, übergibt keinen Nutzertoken und belegt nur die Schnittstellen. Ein erfolgreicher Sachnachweis folgt auf dem Gerät mit neuer Anmeldung, ausgeschaltetem Entwicklungs-PC, mobilen Daten und einem aktuellen Händlerergebnis.
 
+### Cloudflare-Worker für die geschützte Katalogsuche · 04.12.2026
+
+Der begrenzte Worker bedient `/api/v1/search` für beide nativen App-Origins. Er verwendet die vorhandene Supabase-Prüfung für bestätigte eingeladene Konten. Die drei Betreiberwerte `UDI_AUTH_ORIGIN`, `UDI_AUTH_PUBLISHABLE_KEY` und `UDI_PILOT_ACCOUNTS` werden nur im separaten UDI-Pilotprojekt konfiguriert. Ohne gültige Konfiguration bleibt der Dienst geschlossen. Kontospeicherung, Tagesupdates und das bestehende monatliche App-Kontingent gehören zum Node-Pilot.
+
+Der SQLite-basierte Durable Object begrenzt den DQ-Pilot auf 24 Händlerabrufe je UTC-Tag mit 20 Sekunden Pause zwischen Reservierungen. Das erhält die Händlerpause auch bei langsamen Anfragen. Auch gescheiterte Abrufe zählen. Der gemeinsame Speicher enthält nur Tagesgrenze, Zähler und nächste mögliche Abrufzeit. Der Worker nimmt höchstens einen zugelassenen Kataloglink je Suche an. [Cloudflare SQLite Durable Objects](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/).
+
+Das Paket lässt sich ohne Zugang mit `npx.cmd --yes wrangler@4.171.0 deploy --dry-run --config scripts/cloudflare/wrangler.pilot.jsonc` prüfen. Die Konfiguration enthält keine Route, `workers.dev` und Vorschau-URLs sind abgeschaltet. Für den nächsten Schritt braucht der Betreiber eine getrennt freigegebene Cloudflare-Umgebung mit Schreibrecht und ein UDI-Auth-Testprojekt. Nach Einrichtung zuerst `npm run pilot:remote-check` ausführen, dann die authentifizierte Händlerprobe und CPU-Zeit unter Workers Free messen. Erst danach folgt ein App-Build mit dem bestätigten HTTPS-Ursprung. [Nachweis](evidence/2026-12-04-cloudflare-merchant-probe.md#geschützter-worker-und-persistenz).
+
 ## Kontogeschützter lokaler Pilot · 25.11.2026
 
 `npm run pilot:service` startet den gemeinsamen Such- und Einstellungsdienst auf `127.0.0.1:4174`. Der Dienst verlangt folgende Betreiberkonfiguration:

@@ -21,3 +21,13 @@ Der Worker verwendet dieselbe Katalogsuche, Händleridentität, Angebotsprüfung
 ## Offene Abnahmen
 
 Für Free-Betrieb wird die tatsächliche CPU-Zeit im Cloudflare-Konto benötigt. Die gemessene lokale Antwortzeit ist keine CPU-Messung. Für den geschützten Pilot folgen die echte Kontoprüfung und die dauerhafte Abrufgrenze. Bereitstellung, Android-/iOS-Geräteablauf über Mobilfunk und freier Suchzugang ausserhalb des Katalogs haben eigene offene Nachweise. Für einen bestätigten Endpreis braucht UDI einen belegten Gesamtbetrag für das konkrete Lieferziel. [Cloudflare-Laufzeit und lokale Entwicklung](https://developers.cloudflare.com/workers/local-development/) · [Workers-Limits](https://developers.cloudflare.com/workers/platform/limits/).
+
+## Geschützter Worker und Persistenz
+
+Fortsetzung ab `6569737`. Die gemeinsame Kontoprüfung wurde aus dem Node-Dienst übernommen. Wrangler 4.171.0 baute das Paket lokal mit dem SQLite-basierten `OfferBudget` (729.18 KiB, gzip 180.79 KiB). Der Vorgang lief mit `--dry-run`.
+
+In der lokalen Cloudflare-Laufzeit antwortete die Produktionskonfiguration ohne Betreiberwerte mit 503. Der isolierte Integrationslauf mit simuliertem Auth-Anbieter und Händler antwortete für eine abgelehnte Identität mit 401. Für das bestätigte Testkonto wurde ein simulierter Händlerausfall als 502 zurückgegeben. Nach Neustart mit demselben SQLite-Speicher blieb die verbrauchte Reservierung erhalten und die zweite Anfrage erhielt 429. Unter eingeschränkten Windows-Prozessrechten scheiterte die SQLite-Bindung. Dieselbe lokale Prüfung mit normalen Windows-Rechten bestand. Der Tageswechsel und parallele Reservierungen sind zusätzlich automatisiert abgedeckt.
+
+237 automatisierte Tests, Typprüfung, Build und Vorbereitung der 36 identischen UI-Assets je Plattform bestanden. Der Browser-Smoke für den Händler-Meilenstein bestand in Deutsch und Englisch. ADB und Windows meldeten bei der aktuellen Geräteprüfung keine Android-Schnittstelle. Physischer Android-Test sowie iOS-Geräteprüfung im geschützten Worker-Profil bleiben offen.
+
+Die Sitzung bestätigte Cloudflare per OAuth mit Leserechten. Eine getrennte Worker-Umgebung mit Schreibfreigabe und ein freigegebenes UDI-Auth-Testprojekt mit bestätigtem Konto fehlen. Es gibt noch keinen HTTPS-Suchdienst für den Betrieb ohne PC. Nächste Aktion nach Bereitstellung des getrennten Ziels ist die HTTPS-Vorprüfung und die Messung des ersten echten Händlerabrufs unter dem Gratislimit. [Betrieb und Konfiguration](../SERVICE.md#cloudflare-worker-für-die-geschützte-katalogsuche--04122026).
