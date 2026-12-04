@@ -2,7 +2,23 @@
 
 Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den Status. [PLAN](../PLAN.md) hält frühere Entscheidungen und Detailpläne fest. Der [Pilot-Testbogen](PILOT-TEST.md) enthält die praktischen Prüfabläufe. Ein Status «verifiziert» gilt für das jeweilige Abnahmekriterium und die ausdrücklich genannte Umgebung. «Umgesetzt» steht für vorliegenden Code mit ausstehendem Nachweis. «Blockiert» benennt die fehlende Voraussetzung. «Offen» und «in Arbeit» zeigen die nächste ausführbare Arbeit.
 
-## Wiederaufnahme · 03.12.2026
+## Verbindlicher Arbeitsablauf
+
+- Zu Beginn `docs/TASKS.md` lesen, den aktuellen Commit und lokale Änderungen abgleichen und sofort mit der notierten ausführbaren Aktion beginnen. Vorhandene Nachweise genügen, solange ihr Quellstand und ihr Prüfzweck gelten.
+- Vor längeren Läufen und nach jedem verwertbaren Test oder jeder Korrektur den Wiederaufnahme-Abschnitt am Dateianfang aktualisieren. Den Nachweis mit Ergebnis und Pfad sichern. Eigene zusammenhängende Änderungen gezielt committen. Den bereits autorisierten Remote und Branch prüfen, pushen und den Remote-Commit zurücklesen. Ist der Remote nicht erreichbar, den lokalen Checkpoint und die Ursache eintragen. Zugangsdaten gehören in den dafür vorgesehenen Secrets-Speicher.
+- Im selben Durchlauf unmittelbar die nächste ausführbare Aktion starten. Test, Fortschrittsmeldung, Commit und Push sind Zwischenstände. Bei einem Blocker festhalten, welcher Nachweis davon abhängt, welche Voraussetzung fehlt und welcher unabhängige Schritt weiterläuft.
+- Bei knappem Kontext- oder Sitzungslimit den aktuellen Arbeitsstand sofort auf dem Datenträger prüfen und sichern. Bei einem unfertigen Versuch die eigenen geänderten Dateien, den beobachteten Fehler und den konkreten Wiederaufnahmeschritt festhalten. Die verbleibende Zeit für den wertvollsten noch abschliessbaren Teilschritt verwenden.
+- Die Sitzung erst beenden, wenn die ausführbare Arbeit erledigt ist, die übrigen Aufgaben konkret blockiert sind oder das Sitzungslimit erreicht ist. Jede Übergabe beginnt am vermerkten Einstieg.
+
+## Aktuelle Wiederaufnahme · 04.12.2026
+
+- **Nächste ausführbare Aktion** · OP-02. Im [zuletzt notierten iOS-Testlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47411170021/job/145314758082) den ersten fehlgeschlagenen XCTest-Schritt und zugehörige Diagnose auslesen. Mit dem aktuellen Start- und Anmeldetest unter `ios/` abgleichen. Erst bei belegter Ursache am Prüfschritt ändern.
+- **Letzter gesicherter Stand** · `development/udi`, `7ef802e`, Push auf `origin/development/udi` durch Rücklesen bestätigt. Vor diesem Dokumentationsschritt war der Arbeitsbaum sauber.
+- **Aktuelle Arbeit** · OP-02 im iOS-Testprofil. Händlervergleich und Endpreisfilter des Cloudflare-Workers sind abgeschlossen. Aktuell nur die Übergaberegeln in dieser Datei geändert, keine ungesicherten Codeänderungen.
+- **Letzter Nachweis** · 244 Tests, Typprüfung und Build bestanden. Im lokalen Worker liefern DQ und MIXEL dieselbe SSD-Variante mit Artikelpreis und Bestand. Der Endpreisfilter für CH/3000 zeigt zwei ausgeschlossene Treffer. [Messung und Nachweis](evidence/2026-12-04-cloudflare-merchant-probe.md#zwei-händler-für-dieselbe-variante--udi-09).
+- **Blocker** · OP-01/LI-01 benötigen eine separat freigegebene Cloudflare-Worker-Umgebung mit Schreibrecht und ein bestätigtes UDI-Auth-Testkonto. UDI-09 benötigt einen echten Gesamtpreisbeleg für CH/3000. OP-02 läuft unabhängig über iOS-CI und vorhandene Diagnose.
+
+## Nachweise und frühere Übergaben
 
 ### Cloudflare-Zugang · OP-01 · 04.12.2026
 
