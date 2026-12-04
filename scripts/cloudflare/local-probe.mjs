@@ -2,7 +2,7 @@ import { createPilotWorker } from './pilot-worker.mjs';
 
 // For a loopback Wrangler session only. Use a new random token in the
 // untracked local environment and discard the process after the check.
-let nextRequest = 0;
+const nextRequest = new Map();
 let attempts = 0;
 export default {
   async fetch(request, env) {
@@ -13,11 +13,11 @@ export default {
     }
     return createPilotWorker({
       authenticate: async token => token === secret ? 'local-worker-probe' : null,
-      reserve: async () => {
+      reserve: async ({ sourceId }) => {
         const now = Date.now();
-        if (attempts >= 4 || now < nextRequest) return false;
+        if (attempts >= 4 || now < (nextRequest.get(sourceId) ?? 0)) return false;
         attempts++;
-        nextRequest = now + 13_000;
+        nextRequest.set(sourceId, now + 13_000);
         return true;
       },
     })(request);

@@ -19,7 +19,9 @@ function budgetState() {
   };
 }
 
-const reserve = worker => worker.fetch(new Request('https://budget.invalid/reserve', { method: 'POST' }));
+const reserve = (worker, sourceId = 'dq-solutions.ch') => worker.fetch(new Request('https://budget.invalid/reserve', {
+  method: 'POST', headers: { 'X-UDI-Source': sourceId },
+}));
 const midnight = Date.parse('2026-12-04T00:00:00Z');
 
 test('the same persistent budget serializes parallel claims and survives instance restart', async () => {
@@ -43,6 +45,32 @@ test('the same persistent budget serializes parallel claims and survives instanc
   assert.equal((await reserve(budget)).status, 204);
   now -= 5000;
   assert.equal((await reserve(budget)).status, 429);
+});
+
+test('the global cap counts both merchants while each merchant keeps its own pause', async () => {
+  const state = budgetState();
+  let now = midnight;
+  const budget = new OfferBudget(state, {}, () => now);
+  assert.equal((await reserve(budget, 'unapproved.ch')).status, 400);
+  for (let pass = 0; pass < 12; pass++) {
+    assert.equal((await reserve(budget)).status, 204);
+    assert.equal((await reserve(budget, 'shop.mixel.ch')).status, 204);
+    assert.equal((await reserve(budget, 'shop.mixel.ch')).status, 429);
+    now += 20_000;
+  }
+  assert.equal((await reserve(budget)).status, 429);
+  assert.equal((await reserve(budget, 'shop.mixel.ch')).status, 429);
+});
+
+test('the former single-merchant reservation remains charged after the upgrade', async () => {
+  const state = budgetState();
+  await state.storage.transaction(transaction => transaction.put('budget', {
+    day: midnight / 86_400_000, attempts: 23, next: midnight + 20_000,
+  }));
+  const budget = new OfferBudget(state, {}, () => midnight);
+  assert.equal((await reserve(budget)).status, 429);
+  assert.equal((await reserve(budget, 'shop.mixel.ch')).status, 204);
+  assert.equal((await reserve(budget, 'shop.mixel.ch')).status, 429);
 });
 
 test('the protected wrapper fails closed without config or a permitted verified account and reserves before fetching', async () => {

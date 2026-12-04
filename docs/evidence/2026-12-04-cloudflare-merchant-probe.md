@@ -46,3 +46,16 @@ Der lokale Worker lieferte anschliessend zwei echte DQ-Angebote durch denselben 
 | 22:08:33, iOS-Origin | [Kingston 16 GB DDR4 ECC RDIMM](https://www.dq-solutions.ch/de/kingston-ddr4-ecc-r-dimm-16gb-ddr4-ecc-memory-r01648) · KSM29RD8/16MEI | CHF 169.00, verfügbar | Versand und Gesamtpreis offen |
 
 239 Tests, Typprüfung, Build, Offline-Lockfile-Trockenlauf und Chromium-Smoke DE/EN sind grün. Die Gegenproben enthalten verschachtelte Verkaufshinweise, HTML-Entities, fehlerhafte und mehrdeutige Produktdaten. Die Geräte- und die Cloudflare-CPU-Abnahme bleiben getrennt. Für die nächste Geräteprobe bleibt ein freigegebenes UDI-HTTPS-Ziel mit Auth-Testprojekt erforderlich. Die Kataloggrenze für freie Produktsuche und der fehlende Gesamtpreisbeleg bleiben offen.
+
+## Zwei Händler für dieselbe Variante · UDI-09
+
+Ausgangsstand `33a1fc1`. Im ersten Live-Vergleich prüfte der Worker DQ, warf aber die MIXEL-Variante als unbelegt aus. Ein direkter Vergleich derselben öffentlichen Seite zwischen dem bisherigen Dienst und dem Worker isolierte die Ursache. Bei MIXEL stehen MPN-Beschriftung und Wert als Nachbarn in einem Container innerhalb der Spezifikationsliste. Nach der Korrektur stimmen beide Prüfpfade auf derselben Seite überein. Der Prüfer verlangt die exakte MPN und die zum Katalog passende GTIN.
+
+| Abruf am 04.12.2026 · Schweizer Zeit | Quelle für MZ-V9P2T0BW | Artikelpreis und Bestand | PLZ 3000 |
+|---|---|---|---|
+| 22:14:34 | [DQ Solutions](https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-pro-nvme-m-2-ssd-m-2-hs2011) | CHF 439.00, verfügbar | Versand und Gesamtpreis offen |
+| 22:14:34 | [MIXEL Shop](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209) | CHF 450.90, verfügbar | Versand und Gesamtpreis offen |
+
+Der gemeinsame App-Client erhielt beide Händlerfakten mit Android-Origin über den laufenden lokalen Worker. Die Gegenprobe um 22:14:48 erhielt mit iOS-Origin, PLZ 3000 und dem Endpreisfilter HTTP 200, null Treffer und genau zwei Ausschlüsse wegen unvollständiger Pflichtkosten. MIXEL verweist beim lieferortspezifischen Versand auf den Checkout. Keiner der Abrufe bestätigt einen Gesamtbetrag. Ein weiterer Kauf- oder Checkout-Schritt fand nicht statt.
+
+Automatisiert geprüft sind die fortgesetzte MIXEL-Prüfung bei gestörter DQ-Aufnahme, der Erhalt des früheren Quellenprofils und das Weiterzählen alter Abrufreservierungen. Beide Händler teilen sich das bestehende Tageslimit von 24 Abrufen. Je Händler gilt eine getrennte Pause. 244 Tests, Typprüfung und Build bestanden. Chromium-Smoke DE/EN bestand für den Worker-Integrationsstand. Die Herkunftsnachweise stammen aus echten Händlerseiten, die Anmeldung der Prüfinstanz und die App-Origins waren lokal. UDI-09 bleibt bis zum echten lieferzielbezogenen Gesamtpreis offen. PC-unabhängiger Gerätebetrieb und echte freie Suche ausserhalb des Katalogs bleiben eigene Abnahmen.

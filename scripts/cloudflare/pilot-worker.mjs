@@ -1,13 +1,13 @@
 import { catalog } from '../../src/catalog.mjs';
+import { additionalSourcesAccept } from '../../src/deal-contract.mjs';
 import { createOfferSearch } from '../offer-search.mjs';
 import { readServiceRequest, serializeScanReply } from '../service-contract.mjs';
-import { sources } from '../sources.mjs';
+import { pilotSourceDomains, sources } from '../sources.mjs';
 import { inspectMerchantPage } from './merchant-html.mjs';
 
-const sourceId = 'dq-solutions.ch';
-const productUrls = new Set(catalog.flatMap(product => product.sources)
-  .filter(source => source.sourceId === sourceId).map(source => source.url));
-const excludedSources = sources.filter(source => source.id !== sourceId).map(source => source.id);
+const productSources = new Map(catalog.flatMap(product => product.sources)
+  .filter(source => pilotSourceDomains.includes(source.sourceId)).map(source => [source.url, source.sourceId]));
+const excludedSources = sources.filter(source => !pilotSourceDomains.includes(source.id)).map(source => source.id);
 const appOrigins = new Set(['https://localhost', 'capacitor://localhost']);
 const encoder = new TextEncoder();
 
@@ -59,7 +59,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     const origin = request.headers.get('origin');
     const headers = new Headers({
       'Content-Type': 'application/vnd.udi.deals.v1+json',
-      'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin',
+      'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin, Accept',
     });
     if (appOrigins.has(origin)) headers.set('Access-Control-Allow-Origin', origin);
     const reject = (status, kind = 'unavailable') =>
@@ -91,32 +91,42 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     try { envelope = readServiceRequest(JSON.parse(await readText(request, 2048))); }
     catch (error) { return reject(error instanceof RangeError ? 413 : 400, 'invalid'); }
 
-    let admission;
+    const admission = new Map();
     const search = createOfferSearch({
       excludedSources,
       verify: async (item) => {
-        if (!productUrls.has(item.url)) return inspectMerchantPage(item, { reason: 'missing-evidence' });
-        // At most one source request per search, even for broader input.
-        if (admission !== undefined) return inspectMerchantPage(item, { reason: 'source-cooldown' });
-        admission = 'failed';
-        if (await reserve({ subject, requestId: envelope.requestId, signal }) !== true) {
-          admission = 'limited';
-          return inspectMerchantPage(item, { reason: 'source-cooldown' });
+        const sourceId = productSources.get(item.url);
+        if (!sourceId || sourceId !== item.sourceId) return inspectMerchantPage(item, { reason: 'missing-evidence' });
+        // At most one detail request per allowed merchant in a search.
+        if (admission.has(sourceId)) return inspectMerchantPage(item, { reason: 'source-cooldown' });
+        let allowed;
+        try {
+          allowed = await reserve({ sourceId, subject, requestId: envelope.requestId, signal });
+        } catch {
+          admission.set(sourceId, 'failed');
+          return inspectMerchantPage(item, { reason: 'fetch-failed' });
         }
-        admission = 'allowed';
+        admission.set(sourceId, allowed === true ? 'allowed' : 'limited');
+        if (allowed !== true) return inspectMerchantPage(item, { reason: 'source-cooldown' });
         signal.throwIfAborted();
         return checkMerchant(item, fetchMerchant, signal);
       },
     });
     try {
-      const result = await search(envelope.input, { subject, requestId: envelope.requestId, signal });
-      if (admission === 'failed') return reject(503);
-      if (admission === 'limited') {
-        headers.set('Retry-After', '60');
-        return reject(429, 'busy');
-      }
+      const additionalSources = request.headers.get('accept') === additionalSourcesAccept;
+      const result = await search(envelope.input, { subject, requestId: envelope.requestId, signal, additionalSources });
       if (result.kind === 'outside-catalog') return reject(422, 'outside-catalog');
-      if (result.kind === 'unavailable') return reject(502);
+      if (result.kind === 'unavailable') {
+        const statuses = [...admission.values()];
+        if (!statuses.includes('allowed')) {
+          if (statuses.includes('failed')) return reject(503);
+          if (statuses.includes('limited')) {
+            headers.set('Retry-After', '60');
+            return reject(429, 'busy');
+          }
+        }
+        return reject(502);
+      }
       const payload = JSON.stringify(serializeScanReply(result, envelope));
       if (encoder.encode(payload).byteLength > 65536) return reject(502);
       return new Response(payload, { status: 200, headers });
