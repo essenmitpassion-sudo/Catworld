@@ -8,7 +8,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 - Ausgangsstand `95fc66a`, sauber. Das physische Android meldete die bisherige USB-APK 1.2 aus `7f961e7`, keine USB-Weiterleitung und kein Teilen-Ziel für UDI. ChatGPT, Claude und Gemini sind installiert.
 - Lokaler Einstieg «Chat-Antwort prüfen» implementiert. UDI sammelt unterstützte Händler-Direktlinks aus bewusst eingefügtem Text. Chat-Preise, Bestand und Gutscheine bleiben ungeprüft. Verarbeitung ohne Angebotsdienst, Anmeldung oder Speicherung des Chats. Beim Schliessen wird der Text entfernt. 232 Tests, Typprüfung, Build und Browser-Smoke bestanden.
-- Nächste Aktion. Signierte Test-APK mit bestehendem USB-Profil als Update installieren und den lokalen Import am verbundenen Android ohne USB-Weiterleitung nachweisen. Das Konto-unabhängige Prüfen von Links und ein bestätigtes Live-Angebot bleiben eigene Abnahmen.
+- Auf dem physischen Android verifiziert. APK aus `76667c2` als Update installiert, Kaltstart und vollständige lokale Verarbeitung von 5’862 Zeichen Testtext ohne Weiterleitung oder Anbieteranfrage bestanden. Die bisherige Suchfunktion im USB-Profil bleibt separat. Nächste Aktion. Frische Antwort aus dem bevorzugten Chat kopieren, bei getrenntem USB und ausgeschaltetem PC UDI neu starten, die Antwort einfügen und einen Händlerlink über Mobilfunk öffnen. [Praxistest und APK](PILOT-ECONOMY.md#physisches-android--lokaler-chat-import).
 
 ### Chat-Rückimport · 04.12.2026
 
