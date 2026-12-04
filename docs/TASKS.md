@@ -14,6 +14,10 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 - Die Preisprüfung übergibt das Ziel CH/3000 an den Prüfer. Zwei weitere reale Kaufanfragen lieferten Artikelpreis und Bestand. Der verbindliche Endpreisbeleg fehlt. Nächste Aktion. Den korrigierten Suchdienst im Android-Emulator mit denselben Live-Daten und dem Endpreisfilter prüfen. [UDI-09-Nachweis](evidence/2026-12-03-udi-09-multi-merchant.md#verifizierter-übergang-von-plz-3000-zur-händlerschnittstelle--03122026).
 
+### iOS · isoliertes Testprofil
+
+- Der Prüflauf am 03.12. erreichte Start, Testanmeldung, Preiszustände, Fehler und die freie Anfrage ausserhalb des Katalogs. Beim nächsten Fall landete neuer Text vor dem alten Entwurf. Der Test prüft nach dem Rückweg weiter den erhaltenen Entwurf und verwendet danach «Entwurf löschen» für den neuen Leertrefferfall. Der erneute Lauf ist ausstehend. [Ausgangslauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47169264961/job/144477796031).
+
 ### Remote-Suche als P0 · OP-01 und LI-01
 
 - Rückmeldung vom Handy nach Abstecken bestätigt. Die zuvor installierte 1.2-APK nutzt das USB-Profil. Der Dienst auf dem PC antwortete im selben Zeitfenster. Der Ausfall liegt in der Verbindung zum PC, bevor die Anfrage Angebote prüfen kann.

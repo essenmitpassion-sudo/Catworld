@@ -175,7 +175,16 @@ final class UDIFlowTests: XCTestCase {
         XCTAssertEqual(field.value as? String, outside)
         print("iOS fixture: free input outside catalogue retained the draft and used no quota")
 
-        search("UDI fixture no offers", replacing: outside)
+        // Use the app's draft action after checking that navigation preserved it.
+        // The restored text view can place the caret at the start when refocused.
+        tapVisible(web.buttons["Clear draft"].firstMatch, in: main)
+        let draftCleared = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard field.exists else { return false }
+            let value = field.value as? String
+            return value == nil || value == "" || value == field.placeholderValue
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [draftCleared], timeout: 5), .completed)
+        search("UDI fixture no offers")
         XCTAssertTrue(web.staticTexts["No matching test offers found."].firstMatch.waitForExistence(timeout: 10))
         XCTAssertTrue(offerMarker.exists, "Empty fixture search must also be marked as test data")
         XCTAssertFalse(sellerLinkDisabled.exists)
