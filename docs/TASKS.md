@@ -22,7 +22,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ### iOS · isoliertes Testprofil
 
-- Der Prüflauf am 03.12. erreichte Start, Testanmeldung, Preiszustände, Fehler und die freie Anfrage ausserhalb des Katalogs. Beim nächsten Fall landete neuer Text vor dem alten Entwurf. Der Test prüft nach dem Rückweg weiter den erhaltenen Entwurf und verwendet danach «Entwurf löschen» für den neuen Leertrefferfall. Der erneute Lauf ist ausstehend. [Ausgangslauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47169264961/job/144477796031).
+- Der Prüflauf am 03.12. erreichte Start, Testanmeldung, Preiszustände, Fehler und die freie Anfrage ausserhalb des Katalogs. Beim nächsten Fall landete neuer Text vor dem alten Entwurf. Der Test prüft nach dem Rückweg weiter den erhaltenen Entwurf und verwendet danach «Entwurf löschen» für den neuen Leertrefferfall. Der erneute iOS-Lauf stoppte vorher am Öffnen des Anmeldeformulars, ohne Anfrage an den Testdienst. Beide Android-Profile der Wiederholung bestanden. [Wiederholung auf iOS](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47411170021/job/145314758082) · [Ausgangslauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47169264961/job/144477796031).
 
 ### Remote-Suche als P0 · OP-01 und LI-01
 
