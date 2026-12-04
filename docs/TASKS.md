@@ -12,10 +12,10 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Aktuelle Wiederaufnahme · 04.12.2026
 
-- **Nächste ausführbare Aktion** · OP-02. Im [zuletzt notierten iOS-Testlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47411170021/job/145314758082) den ersten fehlgeschlagenen XCTest-Schritt und zugehörige Diagnose auslesen. Mit dem aktuellen Start- und Anmeldetest unter `ios/` abgleichen. Erst bei belegter Ursache am Prüfschritt ändern.
-- **Letzter gesicherter Stand** · `development/udi`, `7ef802e`, Push auf `origin/development/udi` durch Rücklesen bestätigt. Vor diesem Dokumentationsschritt war der Arbeitsbaum sauber.
-- **Aktuelle Arbeit** · OP-02 im iOS-Testprofil. Händlervergleich und Endpreisfilter des Cloudflare-Workers sind abgeschlossen. Aktuell nur die Übergaberegeln in dieser Datei geändert, keine ungesicherten Codeänderungen.
-- **Letzter Nachweis** · 244 Tests, Typprüfung und Build bestanden. Im lokalen Worker liefern DQ und MIXEL dieselbe SSD-Variante mit Artikelpreis und Bestand. Der Endpreisfilter für CH/3000 zeigt zwei ausgeschlossene Treffer. [Messung und Nachweis](evidence/2026-12-04-cloudflare-merchant-probe.md#zwei-händler-für-dieselbe-variante--udi-09).
+- **Nächste ausführbare Aktion** · OP-02. Den durch diesen Quellstand gestarteten GitHub-Actions-Lauf «UDI native builds» prüfen. Beim iOS-Standardprofil zuerst die Dauer von `build-for-testing` und `test-without-building` lesen. Parallel das aktuelle Betreiberpaket mit `npm run pilot:package` prüfen.
+- **Letzter gesicherter Stand** · `development/udi`, `d0b7a45`, Push auf `origin/development/udi` durch Rücklesen bestätigt. Der Cloudflare-Zwei-Händler-Stand ist in `7ef802e` gesichert.
+- **Aktuelle Arbeit** · OP-02 im iOS-Standardprofil. Der ältere Anmeldefehler im Testprofil ist im aktuellen Lauf nicht wieder aufgetreten. `scripts/native-start.mjs` und `scripts/native-xcode-ios.mjs` trennen Vorbereitung und Ausführung. Die unveränderten XCTest-Abnahmen behalten acht Minuten Laufzeit. 246 lokale Tests und Typprüfung bestanden. Die erneute praktische Simulatorabnahme folgt im gestarteten CI-Lauf.
+- **Letzter Nachweis** · Auf `7ef802e` bestanden beide Android-Profile und die vollständige [iOS-Suche mit Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47426854663/job/145369510066). Im [iOS-Standardlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47426854663/job/145369511781) liefen DE und EN bis zum Speichern. Xcode wurde im Wiedereinstieg nach 480 Sekunden beendet und schrieb keinen vollständigen Ergebnisbericht.
 - **Blocker** · OP-01/LI-01 benötigen eine separat freigegebene Cloudflare-Worker-Umgebung mit Schreibrecht und ein bestätigtes UDI-Auth-Testkonto. UDI-09 benötigt einen echten Gesamtpreisbeleg für CH/3000. OP-02 läuft unabhängig über iOS-CI und vorhandene Diagnose.
 
 ## Nachweise und frühere Übergaben
@@ -163,7 +163,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 
 ## Pareto
 
-1. **Aktiv · OP-02 · iOS-Startdiagnose und Suchzustände.** Der Kontrollpunkt vor der Anmeldung war im neuen Simulatorlauf rot. Diagnosebild auswerten und fehlende Quellenabdeckung sowie leeren Testabschluss abnehmen, sobald der Start vollständig durchläuft. LI-04 bei erreichbarem Handy mit der signierten APK nachziehen.
+1. **Aktiv · OP-02 · iOS-Startdiagnose und Suchzustände.** Das iOS-Testprofil auf `7ef802e` bestand vollständig. Im Standardprofil erreichte XCTest beide Sprachen und die gespeicherten Suchen, wurde nach dem Neustart jedoch durch den gemeinsamen Xcode-Zeitwächter beendet. Getrennte Zeitbudgets im neuen Lauf auswerten. LI-04 bei erreichbarem Handy mit der signierten APK nachziehen.
 2. **Danach · UDI-09 / SU-04 · Erster echter Kaufentscheid.** Die Live-Zwei-Händler-Suche und der Endpreis-Ausschluss sind belegt. Die positive Abnahme benötigt einen freigegebenen Händlerbeleg mit Gesamtpreis und Pflichtkosten für Artikel und Schweizer Liefer-PLZ.
 3. **Danach · LI-01 / SU-03 / OP-01 · Geschützter breiter Suchweg.** Sobald UDI-HTTPS-Testdienst, Pilotkonto und genehmigter Suchadapter bereitstehen, eine freie Anfrage ausserhalb des Katalogs mit echten Ergebnissen und ohne Entwicklungs-PC aus beiden Apps prüfen. Die digitale Kaufprobe USP-02 bleibt daran anschliessend offen.
 

@@ -11,6 +11,7 @@ import {androidFlow} from './native-flow-android.mjs';
 import {androidFixtureFlow} from './native-flow-fixture-android.mjs';
 import {writeScreen,resultScreenshotName} from './native-screens.mjs';
 import {bootIosSimulator} from './native-boot-ios.mjs';
+import {runIosTestPhases} from './native-xcode-ios.mjs';
 
 const platform = process.argv[2];
 const profile = process.argv[3] ?? 'unconnected';
@@ -229,14 +230,25 @@ if (platform === 'android') {
       assert(run('xcrun',['simctl','get_app_container',device.udid,appId]).trim(),'Fixture app must be installed');
       console.log('iOS fixture: app installed on the disposable simulator');
     }
-    // The App scheme launches its UI-test target against the installed app.
-    const testMethod=fixture?'testProtectedFixtureSearchAndRestoration':'testUnconnectedSearchAndPersistenceInBothLanguages';
-    const settings=fixture?['UDI_INFOPLIST_FILE=App/Info.fixture.plist']:[];
-    const log=join(temp,'udi-native-flow.log'),fd=openSync(log,'w');let result;
-    try {result=spawnSync('xcodebuild',['test','-project',resolve('ios/App/App.xcodeproj'),'-scheme','App','-destination',`platform=iOS Simulator,id=${device.udid}`,
-      '-derivedDataPath',derivedData,'-resultBundlePath',join(temp,'udi-flow.xcresult'),'-parallel-testing-enabled','NO','CODE_SIGNING_ALLOWED=NO',
-      '-only-testing:UDIFlowTests/UDIFlowTests/'+testMethod,...settings],
-      {stdio:['ignore',fd,fd],timeout:480000,killSignal:'SIGKILL'});}finally{closeSync(fd);}
+    const log=join(temp,'udi-native-flow.log');
+    const result=runIosTestPhases({
+      project:resolve('ios/App/App.xcodeproj'),udid:device.udid,derivedData,fixture,
+      resultBundle:join(temp,'udi-flow.xcresult'),
+    },(phase,args,timeout)=>{
+      const preparing=phase==='build-for-testing';
+      const phaseLog=preparing?join(temp,'udi-native-test-preparation.log'):log;
+      console.log('iOS Xcode phase started: '+phase);
+      const started=Date.now(),fd=openSync(phaseLog,'w');
+      let execution;
+      try {
+        execution=spawnSync('xcodebuild',[phase,...args],{stdio:['ignore',fd,fd],timeout,killSignal:'SIGKILL'});
+      } finally {closeSync(fd);}
+      console.log('iOS Xcode phase finished: '+JSON.stringify({
+        phase,elapsedMs:Date.now()-started,status:execution.status,signal:execution.signal,error:execution.error?.code,
+      }));
+      if(preparing&&(execution.error||execution.status!==0))console.log(readFileSync(phaseLog,'utf8').slice(-5000));
+      return execution;
+    });
     const flowLog=readFileSync(log,'utf8');
     const milestones=fixture?/^iOS fixture:/:/\biOS(?::| (?:English:|Deutsch:))/;
     console.log('iOS flow milestones:\n'+flowLog.split(/\r?\n/).filter(line=>milestones.test(line)).slice(-15).map(line=>line.slice(0,400)).join('\n'));
