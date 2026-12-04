@@ -7,6 +7,7 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 ### Chat-Rückimport · 04.12.2026
 
 - Die installierte Android-APK 1.2 startet im Emulator. Android löst «Teilen» für diese App nicht auf. Der Gast-Chat liefert Text mit Händlerlinks per Kopieren. Der aktuelle Digitalprüfer kann keinen der vier Kandidaten abrufen. GamersGate belegt eine konkrete Schweizer Steam-Aktivierung, Endpreis und Gutschein bleiben offen. Cloudflare-Login und das physische Android fehlen in der aktuellen Umgebung. [Vergleich und Entscheidung](PILOT-ECONOMY.md#chat-antwort-in-udi-übernehmen--04122026).
+- Kleinster Cloudflare-Versuch lokal verifiziert. Dieselbe UDI-Preislogik unterscheidet vier Testpreiszustände im Worker. Nächster technischer Live-Schritt ist ein erlaubter Händlerbeleg. Cloudflare-Konto, CPU-Grenze im Betrieb und HTTPS-Abnahme bleiben getrennt.
 - Nächste Aktion. Auf dem erreichbaren Android das Ausgabeformat des bevorzugten Chats messen. Gezielte Händlerprüfung mit einem freigegebenen Beleg erproben, bevor Portalwechsel, neuer Build oder gehosteter Dienst für den Pilot gewählt werden.
 
 ### Günstigster echter Pilot · P0–P4
