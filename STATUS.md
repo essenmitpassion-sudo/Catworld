@@ -1,12 +1,16 @@
 # Status · 03.12.2026
 
+## Cloudflare-Zugang · 04.12.2026
+
+Codex hat das vorgesehene Konto mit lesender Anmeldung bestätigt. Der geschützte UDI-Worker ist noch ausstehend. Als Nächstes wird ein zugelassener Händlerbeleg lokal im Worker geprüft. [Nachweis und Wiederaufnahme](docs/TASKS.md#cloudflare-zugang--op-01--04122026).
+
 ## Physisches Android · lokaler Chat-Import · 04.12.2026
 
 Die signierte APK aus `76667c2` ist als Update auf dem Handy installiert. Kaltstart und lokaler Chat-Import sind ohne USB-Angebotsverbindung mit Testtext belegt. Zwei Händler-Direktlinks, offene Kosten und der erhaltene Entwurf sind auf dem Gerät nachgewiesen. Als nächster Schritt folgt eine echte Chat-Antwort auf dem Handy über Mobilfunk bei ausgeschaltetem PC. Automatisierte Live-Händlerprüfung und iOS-Import bleiben getrennte Abnahmen. [Gerätenachweis und APK-Prüfsumme](docs/PILOT-ECONOMY.md#physisches-android--lokaler-chat-import).
 
 ## Chat-Rückimport und Cloudflare · 04.12.2026
 
-Ausgangspunkt `b454fd2`. Die installierte Android-Test-APK startete, registriert aber kein Teilen-Ziel für Chat-Text. Ein kopierter Gast-Chat mit vier Link-Domains ergab keinen freigegebenen digitalen UDI-Händlerabruf. Der separat geprüfte GamersGate-Artikel bestätigt die Schweizer Steam-Aktivierung. Gesamtpreis und Gutschein sind offen. Cloudflare verlangt Anmeldung. Erste ausführbare Aktion. Tatsächlich geteilten Text am erreichbaren Android prüfen und die kleinste lokale Variante am digitalen Kaufauftrag messen. [Vier Pilotwege und Nachweis](docs/PILOT-ECONOMY.md#chat-antwort-in-udi-übernehmen--04122026).
+Ausgangspunkt `b454fd2`. Die installierte Android-Test-APK startete, registriert aber kein Teilen-Ziel für Chat-Text. Ein kopierter Gast-Chat mit vier Link-Domains ergab keinen freigegebenen digitalen UDI-Händlerabruf. Der separat geprüfte GamersGate-Artikel bestätigt die Schweizer Steam-Aktivierung. Gesamtpreis und Gutschein sind offen. Bei dieser früheren Probe verlangte Cloudflare eine Anmeldung. Erste ausführbare Aktion. Tatsächlich geteilten Text am erreichbaren Android prüfen und die kleinste lokale Variante am digitalen Kaufauftrag messen. [Vier Pilotwege und Nachweis](docs/PILOT-ECONOMY.md#chat-antwort-in-udi-übernehmen--04122026).
 
 ## UDI-09 · Liefer-PLZ im Händlerprüfer · 03.12.2026
 
