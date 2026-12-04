@@ -1,0 +1,10 @@
+{
+  "name": "udi-local-merchant-probe",
+  "main": "./local-probe.mjs",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "dev": { "ip": "127.0.0.1", "port": 44077 }
+}

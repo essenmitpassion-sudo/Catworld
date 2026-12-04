@@ -1,0 +1,23 @@
+# Cloudflare-Worker · Schweizer Händlerprüfung · 04.12.2026
+
+Ausgangspunkt `0db81dc` auf `development/udi`. Cloudflare Workers lief lokal mit Wrangler 4.171.0 und `nodejs_compat`. Der vorhandene App-Client prüfte den normalen Suchvertrag über einen lokalen Testtransport. Die Produktseite lieferte echte Händlerdaten. Testauthentifizierung und Laufzeit blieben lokal.
+
+| Prüfung | Beobachtung |
+|---|---|
+| «Samsung T7 Shield 1 TB», CH/3000, 21:52:25 Uhr Schweizer Zeit | HTTP 200. DQ Solutions, MU-PE1T0S/EU, verfügbar, CHF 239.00. Versand und Gesamtbetrag offen. Der App-Client akzeptierte die Antwort. Lokale Antwortzeit inklusive Händlerabruf 722 ms. |
+| Gleiche Anfrage mit Endpreisfilter, 21:52:47 | HTTP 200, null Treffer, ein passender Artikel mit offenen Pflichtkosten, PLZ 3000 erhalten. Die Antwort akzeptierte den iOS-App-Origin. |
+| Kontrollfälle | Fehlende Anmeldung → 401. Anfrage ausserhalb des Katalogs → 422. Anfrage innerhalb der Händlerpause → 429. |
+| Herkunft und Produktlink | [DQ-Produktseite](https://www.dq-solutions.ch/de/samsung-1-tb-t7-shield-portable-ssd-schwarz-hs1114). Die öffentliche Produktseite bestätigte den Händlerartikel. Bestätigter Versand oder Gesamtbetrag für CH/3000 fehlen. |
+
+Der Worker verwendet dieselbe Katalogsuche, Händleridentität, Angebotsprüfung, Schweizer Preislogik und App-Antwort wie der bestehende Dienst. Der lokale Versuch beschränkt den Abruf auf registrierte DQ-Detailseiten, bricht bei Weiterleitungen ab und übergibt weder Suchtext, Liefer-PLZ noch Anmeldedaten an den Händler.
+
+## Wiederholen
+
+1. Im Projekt unter `scripts/cloudflare/.dev.vars` lokal `UDI_LOCAL_PROBE_TOKEN` mit 64 zufälligen Hex-Zeichen setzen. Diese Datei gehört in den ignorierten Entwicklungsbereich.
+2. `npx.cmd --yes wrangler@4.171.0 dev --local --config scripts/cloudflare/wrangler.local.jsonc` ausführen. Der Worker lauscht auf `127.0.0.1:44077`. Im Windows-Sandboxbetrieb lässt sich `XDG_CONFIG_HOME` für den Prozess auf einen eigenen beschreibbaren lokalen Ordner setzen.
+3. `POST /api/v1/search` mit lokalem Bearer-Token, `Content-Type: application/json` und dem normalen App-Vertrag senden. Beispieltext ist «Samsung T7 Shield 1 TB», Liefer-PLZ 3000. Den Test mit `completeCostsOnly: true` nach der Quellenpause wiederholen. Die lokale Prüfinstanz erlaubt maximal vier Detailabrufe pro Prozess.
+4. `node --test tests/cloudflare-pilot.test.mjs` prüft denselben Antwortvertrag mit gekennzeichneten Testdaten, beide App-Origins und abgelehnte Anfragen an den Händler.
+
+## Offene Abnahmen
+
+Für Free-Betrieb wird die tatsächliche CPU-Zeit im Cloudflare-Konto benötigt. Die gemessene lokale Antwortzeit ist keine CPU-Messung. Für den geschützten Pilot folgen die echte Kontoprüfung und die dauerhafte Abrufgrenze. Bereitstellung, Android-/iOS-Geräteablauf über Mobilfunk und freier Suchzugang ausserhalb des Katalogs haben eigene offene Nachweise. Für einen bestätigten Endpreis braucht UDI einen belegten Gesamtbetrag für das konkrete Lieferziel. [Cloudflare-Laufzeit und lokale Entwicklung](https://developers.cloudflare.com/workers/local-development/) · [Workers-Limits](https://developers.cloudflare.com/workers/platform/limits/).

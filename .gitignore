@@ -10,3 +10,4 @@
 *.keystore
 *.p12
 *.mobileprovision
+/scripts/cloudflare/.dev.vars*

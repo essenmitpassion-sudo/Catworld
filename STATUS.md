@@ -2,7 +2,7 @@
 
 ## Cloudflare-Zugang · 04.12.2026
 
-Codex hat das vorgesehene Konto mit lesender Anmeldung bestätigt. Der geschützte UDI-Worker ist noch ausstehend. Als Nächstes wird ein zugelassener Händlerbeleg lokal im Worker geprüft. [Nachweis und Wiederaufnahme](docs/TASKS.md#cloudflare-zugang--op-01--04122026).
+Codex hat das vorgesehene Konto mit lesender Anmeldung bestätigt. Der lokale Worker hat einen echten DQ-Treffer mit CHF 239.00 Artikelpreis für die Samsung T7 Shield 1 TB an den App-Client geliefert. Versand und Gesamtbetrag für PLZ 3000 bleiben offen. Als Nächstes folgen lokal die Kontoprüfung und eine beständige Händlergrenze. [Nachweis und Wiederaufnahme](docs/TASKS.md#cloudflare-zugang--op-01--04122026).
 
 ## Physisches Android · lokaler Chat-Import · 04.12.2026
 

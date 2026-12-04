@@ -7,7 +7,8 @@ Abgleich vom 03.12.2026. Diese Liste führt die operative Reihenfolge und den St
 ### Cloudflare-Zugang · OP-01 · 04.12.2026
 
 - Kontozugriff verifiziert auf `1b8caf0`. Wrangler 4.171.0 meldete über die lokal verschlüsselte Windows-Anmeldung exakt ein Cloudflare-Konto. Dessen Konto-ID stimmt mit dem Dashboard überein. Die Sitzung hat `account:read` und `user:read` und keine Schreibrechte. Der Nachweis enthält keine Konto-ID oder Zugangsdaten.
-- OP-01 bleibt blockiert. Für die erste geschützte HTTPS-Bereitstellung braucht UDI eine separat freigegebene Worker-Umgebung und gezielte Schreibberechtigung. Erste lokale Aktion. Einen bestehenden zugelassenen Händlerbeleg im Worker mit derselben Preislogik prüfen. Bereitstellung und Gerätesuche über Mobilfunk sind eigene Abnahmen.
+- Der lokale Worker hat den echten DQ-Treffer für die T7 Shield 1 TB an denselben App-Client geliefert. CHF 239.00 Artikelpreis, Versand für PLZ 3000 offen. Der Endpreisfilter meldete eine Kostenlücke. [Live-Abruf und Gegenproben](evidence/2026-12-04-cloudflare-merchant-probe.md).
+- OP-01 bleibt blockiert. Lokal folgen echte Kontoprüfung und eine beständige Händlergrenze. Die geschützte HTTPS-Bereitstellung braucht eine separat freigegebene Worker-Umgebung und Schreibberechtigung. Mobilfunk und bestätigter Endpreis bleiben offen.
 
 ### Chat-Rückimport auf dem Android-Handy · 04.12.2026
 
