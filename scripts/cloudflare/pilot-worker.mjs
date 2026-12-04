@@ -2,7 +2,7 @@ import { catalog } from '../../src/catalog.mjs';
 import { createOfferSearch } from '../offer-search.mjs';
 import { readServiceRequest, serializeScanReply } from '../service-contract.mjs';
 import { sources } from '../sources.mjs';
-import { inspectPage } from '../verification.mjs';
+import { inspectMerchantPage } from './merchant-html.mjs';
 
 const sourceId = 'dq-solutions.ch';
 const productUrls = new Set(catalog.flatMap(product => product.sources)
@@ -39,12 +39,12 @@ async function checkMerchant(item, fetchMerchant, signal) {
     });
     if (response.status !== 200 || response.redirected || !/^text\/html(?:\s*;|$)/i.test(response.headers.get('content-type') ?? '')) {
       void response.body?.cancel().catch(() => {});
-      return inspectPage(item, { status: response.status, reason: 'unsupported-response' });
+      return inspectMerchantPage(item, { status: response.status, reason: 'unsupported-response' });
     }
     const html = await readText(response, 1_048_576);
-    return inspectPage(item, { status: 200, html });
+    return inspectMerchantPage(item, { status: 200, html });
   } catch {
-    return inspectPage(item, { reason: 'fetch-failed' });
+    return inspectMerchantPage(item, { reason: 'fetch-failed' });
   }
 }
 
@@ -95,13 +95,13 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     const search = createOfferSearch({
       excludedSources,
       verify: async (item) => {
-        if (!productUrls.has(item.url)) return inspectPage(item, { reason: 'missing-evidence' });
+        if (!productUrls.has(item.url)) return inspectMerchantPage(item, { reason: 'missing-evidence' });
         // At most one source request per search, even for broader input.
-        if (admission !== undefined) return inspectPage(item, { reason: 'source-cooldown' });
+        if (admission !== undefined) return inspectMerchantPage(item, { reason: 'source-cooldown' });
         admission = 'failed';
         if (await reserve({ subject, requestId: envelope.requestId, signal }) !== true) {
           admission = 'limited';
-          return inspectPage(item, { reason: 'source-cooldown' });
+          return inspectMerchantPage(item, { reason: 'source-cooldown' });
         }
         admission = 'allowed';
         signal.throwIfAborted();

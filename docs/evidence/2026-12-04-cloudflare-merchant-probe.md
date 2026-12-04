@@ -31,3 +31,18 @@ In der lokalen Cloudflare-Laufzeit antwortete die Produktionskonfiguration ohne 
 237 automatisierte Tests, Typprüfung, Build und Vorbereitung der 36 identischen UI-Assets je Plattform bestanden. Der Browser-Smoke für den Händler-Meilenstein bestand in Deutsch und Englisch. ADB und Windows meldeten bei der aktuellen Geräteprüfung keine Android-Schnittstelle. Physischer Android-Test sowie iOS-Geräteprüfung im geschützten Worker-Profil bleiben offen.
 
 Die Sitzung bestätigte Cloudflare per OAuth mit Leserechten. Eine getrennte Worker-Umgebung mit Schreibfreigabe und ein freigegebenes UDI-Auth-Testprojekt mit bestätigtem Konto fehlen. Es gibt noch keinen HTTPS-Suchdienst für den Betrieb ohne PC. Nächste Aktion nach Bereitstellung des getrennten Ziels ist die HTTPS-Vorprüfung und die Messung des ersten echten Händlerabrufs unter dem Gratislimit. [Betrieb und Konfiguration](../SERVICE.md#cloudflare-worker-für-die-geschützte-katalogsuche--04122026).
+
+## Rechenaufwand der Händlerprüfung
+
+Ausgangsstand `e54eceb`. Der bisherige Parser baute für die DQ-Detailseite den vollständigen DOM. Ein einzelner lesender Abruf um 22:03:48 Uhr Schweizer Zeit lieferte 574’508 Bytes HTML. Der unveränderte alte Parser benötigte lokal 54,59 ms für den ersten Aufruf und 18,05 ms im Median der folgenden 30 Aufrufe. Der Worker verwendet jetzt einen ereignisbasierten Parser und dieselben gemeinsamen Regeln für Artikel-ID, Preis, Bestand und Ausschlüsse.
+
+41 Paarmessungen auf exakt diesen Seitendaten verglichen die beiden aktuellen Parser in wechselnder Reihenfolge. Die Beobachtungen waren jedes Mal identisch. Der DOM-Parser benötigte zuerst 54,53 ms, danach im Median 11,89 ms und am 90. Perzentil 15,47 ms. Der Worker-Parser benötigte zuerst 14,77 ms, danach 2,76 ms und 3,19 ms. Der Wrangler-Trockenlauf baute 254,77 KiB (gzip 83,97 KiB) gegenüber 729,18 KiB (gzip 180,79 KiB). Das sind lokale Node-Messungen der HTML-Prüfung. Die Rechenzeit der ersten echten Anfrage im Cloudflare-Konto bleibt offen. Das kostenlose Kontingent setzt dort 10 ms CPU je Aufruf voraus. [Cloudflare-Limits](https://developers.cloudflare.com/workers/platform/limits/).
+
+Der lokale Worker lieferte anschliessend zwei echte DQ-Angebote durch denselben App-Suchclient. Die Authentifizierung war die isolierte lokale Probe. Android- und iOS-App-Origin bezeichnen den geprüften HTTP-Vertrag.
+
+| Lokaler Abruf · Schweizer Zeit | Produkt | Händlerpreis | Preisstatus CH/3000 |
+|---|---|---|---|
+| 22:08:19, Android-Origin | Samsung T7 Shield 1 TB · MU-PE1T0S/EU | CHF 239.00, verfügbar | Versand und Gesamtpreis offen |
+| 22:08:33, iOS-Origin | [Kingston 16 GB DDR4 ECC RDIMM](https://www.dq-solutions.ch/de/kingston-ddr4-ecc-r-dimm-16gb-ddr4-ecc-memory-r01648) · KSM29RD8/16MEI | CHF 169.00, verfügbar | Versand und Gesamtpreis offen |
+
+239 Tests, Typprüfung, Build, Offline-Lockfile-Trockenlauf und Chromium-Smoke DE/EN sind grün. Die Gegenproben enthalten verschachtelte Verkaufshinweise, HTML-Entities, fehlerhafte und mehrdeutige Produktdaten. Die Geräte- und die Cloudflare-CPU-Abnahme bleiben getrennt. Für die nächste Geräteprobe bleibt ein freigegebenes UDI-HTTPS-Ziel mit Auth-Testprojekt erforderlich. Die Kataloggrenze für freie Produktsuche und der fehlende Gesamtpreisbeleg bleiben offen.
