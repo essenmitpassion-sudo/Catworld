@@ -1,5 +1,9 @@
 # Status · 03.12.2026
 
+## Chat-Rückimport und Cloudflare · 04.12.2026
+
+Ausgangspunkt `b454fd2`. Die installierte Android-Test-APK startete, registriert aber kein Teilen-Ziel für Chat-Text. Ein kopierter Gast-Chat mit vier Link-Domains ergab keinen freigegebenen digitalen UDI-Händlerabruf. Der separat geprüfte GamersGate-Artikel bestätigt die Schweizer Steam-Aktivierung. Gesamtpreis und Gutschein sind offen. Cloudflare verlangt Anmeldung. Erste ausführbare Aktion. Tatsächlich geteilten Text am erreichbaren Android prüfen und die kleinste lokale Variante am digitalen Kaufauftrag messen. [Vier Pilotwege und Nachweis](docs/PILOT-ECONOMY.md#chat-antwort-in-udi-übernehmen--04122026).
+
 ## UDI-09 · Liefer-PLZ im Händlerprüfer · 03.12.2026
 
 Ausgangsstand `a4f4487`, Branch `development/udi`, sauber. Schweizer PLZ jetzt im gemeinsamen Prüferaufruf verfügbar und gegen abweichende Lieferbelege getestet. Zwei zugelassene DQ-Detailseiten lieferten live CHF 239.00 für die Samsung T7 Shield 1 TB und CHF 169.00 für das Kingston-DDR4-Modul. Für die Pflichtkosten fehlt der Händlerbeleg für CH/3000. Nächste Aktion. Standard- und Endpreisfilter in der installierten Android-App gegentesten. Aus dem iOS-Testprofil liegt zusätzlich ein belegtes Problem beim Ersetzen der Suche im Prüftreiber vor. [UDI-09-Nachweis](docs/evidence/2026-12-03-udi-09-multi-merchant.md#verifizierter-übergang-von-plz-3000-zur-händlerschnittstelle--03122026).
