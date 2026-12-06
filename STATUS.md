@@ -2,6 +2,8 @@
 
 ## Aktuelle Meilensteine und Preisbelege · 06.12.2026
 
+Android aus `ea257e9` verarbeitet einen frischen öffentlichen ChatGPT-Ausschnitt. Das Standardprofil öffnet den DQ-Produktlink. Das lokale Händlerprofil prüft auf einen Tipp DQ und zusätzlich MIXEL für dieselbe Variante. CHF 439.00 und CHF 450.90 sind live belegte Artikelpreise. Versand und Gesamtpreis für CH/3000 bleiben offen. Die Android-APK, die offenen Cloudflare-Zugänge und die iOS-Abnahme sind in der Aufgabenliste verknüpft. [Android-Ablauf und APK](docs/evidence/2026-12-03-android-without-usb.md#frischer-chat-zu-zwei-händlern--06122026) · [Wiederaufnahme](docs/TASKS.md#aktuelle-wiederaufnahme--06122026).
+
 Der native Folgejob auf `2f4a4a2` bestand in Android und iOS mit und ohne Testdienst. Beide Testdienste erhielten die zuvor verfehlten Suchanfragen. [Vier Plattformnachweise](docs/evidence/2026-12-03-android-without-usb.md#vier-native-folgeläufe--06122026).
 
 Der APK-Quellstand `685b158` bestand ebenfalls alle vier Plattformläufe. Die neue iOS-Gegenprobe zur manuellen Händlerwahl läuft auf `5076b5f`. [Abgeschlossener Produktlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47645189990) · [Aktueller Prüflauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47645909670).
