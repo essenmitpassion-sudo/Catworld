@@ -63,6 +63,12 @@ Der SQLite-basierte Durable Object begrenzt DQ und MIXEL gemeinsam auf 24 Händl
 
 Das Paket lässt sich ohne Zugang mit `npx.cmd --yes wrangler@4.171.0 deploy --dry-run --config scripts/cloudflare/wrangler.pilot.jsonc` prüfen. Die Konfiguration enthält keine Route, `workers.dev` und Vorschau-URLs sind abgeschaltet. Für den nächsten Schritt braucht der Betreiber eine getrennt freigegebene Cloudflare-Umgebung mit Schreibrecht und ein UDI-Auth-Testprojekt. Nach Einrichtung zuerst `npm run pilot:remote-check` ausführen, dann die authentifizierte Händlerprobe und CPU-Zeit unter Workers Free messen. Erst danach folgt ein App-Build mit dem bestätigten HTTPS-Ursprung. [Nachweis](evidence/2026-12-04-cloudflare-merchant-probe.md#geschützter-worker-und-persistenz).
 
+#### Kleinster Betreiberzugriff · 06.12.2026
+
+Der Betreiber kann einen existierenden, separat für UDI bestimmten HTTPS-Dienst angeben. Ist ein Worker erforderlich, legt der Betreiber `udi-protected-pilot` im freigegebenen Bereich an und ordnet ihm den bestätigten UDI-Hostnamen zu. Für spätere Deployments genügt laut Cloudflare die Rolle `Editor` auf genau diesem vorhandenen Worker, solange der Hostname oder die Route gleich bleibt. Die erstmalige Domainbindung benötigt zusätzlich `Workers Routes Write` für die betroffene Zone. Der Betreiber führt diese Domainbindung aus und hält den Freigabeumfang für Deployments auf dem einzelnen UDI-Worker. [Cloudflare Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/) · [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+
+Die A-Abfrage für `udi.soundweave.stream` lieferte beim Abgleich erneut NXDOMAIN sowohl bei Cloudflare als auch Google. `UDI_PILOT_SEARCH_ORIGIN`, `UDI_AUTH_ORIGIN`, `UDI_AUTH_PUBLISHABLE_KEY` und `UDI_PILOT_ACCOUNTS` waren in der Laufumgebung nicht gesetzt. Der Zugriff auf den konkreten Worker und ein bestätigtes UDI-Testkonto bleiben die Voraussetzungen für die erste authentifizierte Händlerprobe. Die spätere Entdeckung neuer Händler braucht einen separat autorisierten Such- oder Feed-Zugang.
+
 ## Kontogeschützter lokaler Pilot · 25.11.2026
 
 `npm run pilot:service` startet den gemeinsamen Such- und Einstellungsdienst auf `127.0.0.1:4174`. Der Dienst verlangt folgende Betreiberkonfiguration:
