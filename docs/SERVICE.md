@@ -69,6 +69,8 @@ Der begrenzte Worker bedient `/api/v1/search` für beide nativen App-Origins. Er
 
 Ohne das neue Secret bleibt die freie Suche deaktiviert. Der Worker reserviert höchstens vier Tavily-Versuche je UTC-Tag im bestehenden Durable Object. Fehlversuche zählen, und ein Neustart setzt den Zähler nicht zurück. Die Händlerbegrenzung bleibt unabhängig. Die Katalogsuche nutzt keine Anbieterabfrage. Tavily erhält die Produktphrase ohne strukturierte Liefer- oder Kontodaten, Antwort oder Rohseiten sind ausgeschaltet. DQ-Produktseiten müssen die bestehende Pfadfreigabe erfüllen. UDI prüft die gefundenen Produktmerkmale, den Artikelpreis und Bestand beim Händler. Die Preislogik schliesst offene Pflichtkosten im strikten Modus aus. [Search-Basic-Schnittstelle](https://docs.tavily.com/documentation/api-reference/endpoint/search).
 
+Bei genau einer erkennbaren Herstellerartikelnummer erhält ein eindeutiger Treffer im Suchergebnis-Titel Vorrang vor einem Treffer im Auszug. Abweichende Teilenummern im Titel scheiden aus. Die Reihenfolge begrenzt den einzigen DQ-Detailabruf auf den voraussichtlich besten Treffer. Ein Treffer gilt erst nach unabhängiger Prüfung am Händler als belegt. Die Wiederaktivierung nach einem Rückfallbetrieb erfolgt durch erneutes Setzen des freigegebenen Secrets wie oben beschrieben.
+
 Für die technische Abnahme steht eine getrennte Betreiberprobe bereit. Wenn eine gültige, freigegebene Pilotsitzung im aktuellen lokalen Prozess als `UDI_PILOT_ACCESS_TOKEN` bereitgestellt ist, führt jeder Aufruf genau eine Suche aus. Das Programm akzeptiert den Token ausschliesslich für `https://udi.soundweave.stream`. Token gehören weder in Argumente und Protokolle noch in Chat oder Git.
 
 ```powershell

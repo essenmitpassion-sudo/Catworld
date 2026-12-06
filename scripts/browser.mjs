@@ -1174,8 +1174,17 @@ try {
           if(options.method==='DELETE')saved=[];
           return Response.json({schemaVersion:1,items:saved});
         }
-        if(JSON.parse(options.body).query==='Kingston NV3 2 TB')return Response.json({kind:'outside-catalog'},{status:422});
-        if(JSON.parse(options.body).query==='UDI fixture timeout')return new Promise(resolve=>{window.qaSlowResult=()=>resolve(new Response(null,{status:504}));});
+        const search=JSON.parse(options.body);
+        const status=window.qaPilotSearchStatus;
+        if(status===200) {
+          const {criteriaFor}=await import(new URL('/criteria.mjs',location.origin));
+          const {requestId,marketId,deliveryCountry,currency}=search;
+          return Response.json({kind:'results',schemaVersion:1,dataMode:'live',requestId,marketId,deliveryCountry,currency,
+            criteria:criteriaFor(search),sourceMode:'web',completedAt:new Date().toISOString(),items:[]});
+        }
+        if(status)return new Response(null,{status});
+        if(search.query==='Kingston NV3 2 TB')return Response.json({kind:'outside-catalog'},{status:422});
+        if(search.query==='UDI fixture timeout')return new Promise(resolve=>{window.qaSlowResult=()=>resolve(new Response(null,{status:504}));});
         return new Response(null,{status:429,headers:{'X-UDI-Limit':'monthly'}});
       };
     })()`});
@@ -1206,6 +1215,28 @@ try {
       assert.deepEqual(await evaluate('window.qaPilotCalls'),['/auth/v1/otp','/auth/v1/token'],'the search-only Worker never receives a saved-search request');
       await pointerClick('nav a[href="#suche"]');
       await until(()=>evaluate("!document.querySelector('#suche').hidden"),'return to the pilot search');
+      const wish='Samsung T7 Shield 4 TB';
+      await pointerClick('#search-query');
+      await type(wish);
+      const states=[
+        [200,'Keine passenden aktuellen Angebote gefunden','No matching current offers found','Suche anpassen','Refine search'],
+        [429,'Die Websuche ist gerade ausgelastet','Web search is busy','Erneut versuchen','Try again'],
+        [503,'Die Websuche ist vorübergehend nicht erreichbar','Web search is temporarily unavailable','Erneut versuchen','Try again'],
+        [401,'Deine Anmeldung am Angebotsdienst ist abgelaufen','Your sign-in to the offer service has expired','Erneut anmelden','Sign in again'],
+      ];
+      for(const [status,descriptionDE,descriptionEN,actionDE,actionEN] of states) {
+        await evaluate('window.qaPilotSearchStatus='+status);
+        await pointerClick('.primary-search');
+        const description=JSON.stringify(language==='de'?descriptionDE:descriptionEN);
+        const action=JSON.stringify(language==='de'?actionDE:actionEN);
+        await until(()=>evaluate(`document.querySelector('#web-results').textContent.includes(${description}) &&
+          [...document.querySelectorAll('#web-results button')].some(button=>button.textContent===${action})`),
+          'protected pilot result '+status);
+        assert.equal(await evaluate("document.querySelector('#search-query').value"),wish);
+        if(status!==401)await pointerClick('#outcome-edit');
+      }
+      await pointerClick('#web-results button');
+      await until(()=>evaluate("document.querySelector('#pilot-sign-in').open"),'a rejected session offers sign-in again');
       await send('Page.reload');
       await until(()=>evaluate("typeof window.qaLinkOpen==='function' && !document.querySelector('#pilot-entry').hidden"),'pilot session expires across reload');
       await evaluate(`window.qaLinkOpen({url:${JSON.stringify(resume)}})`);

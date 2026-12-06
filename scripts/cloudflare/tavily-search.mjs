@@ -1,4 +1,5 @@
 import { withoutRefinements } from '../../src/criteria.mjs';
+import { partNumbers } from '../../src/deals.mjs';
 import { sourceFor } from '../sources.mjs';
 import { readText } from './read-body.mjs';
 
@@ -43,14 +44,28 @@ export function createTavilySearch({ apiKey, reserve, fetchSearch }) {
       const payload = JSON.parse(await readText(response, 65_536));
       deadline.throwIfAborted();
       if (!Array.isArray(payload?.results)) throw new TavilySearchFailure(503);
+      const requestedParts = new Set(partNumbers(product));
+      const requestedPart = requestedParts.size === 1 ? requestedParts.values().next().value : null;
       const candidates = [];
       for (const result of payload.results.slice(0, maxResults)) {
         if (typeof result?.url !== 'string' || result.url.length > 1000) continue;
         let url;
         try { url = new URL(result.url); } catch { continue; }
-        if (sourceFor(url)?.id === tavilyMerchant) candidates.push({ url: url.href });
+        if (sourceFor(url)?.id !== tavilyMerchant) continue;
+        let priority = 0;
+        if (requestedPart) {
+          const titleParts = new Set(partNumbers(typeof result.title === 'string' ? result.title.slice(0, 200) : ''));
+          if (titleParts.size && !titleParts.has(requestedPart)) continue;
+          if (titleParts.size === 1) priority = 2;
+          else if (!titleParts.size && typeof result.content === 'string') {
+            const excerptParts = new Set(partNumbers(result.content.slice(0, 2000)));
+            if (excerptParts.size === 1 && excerptParts.has(requestedPart)) priority = 1;
+          }
+        }
+        // Discovery metadata ranks URLs only. The merchant must still confirm the part.
+        candidates.push({ url: url.href, priority });
       }
-      return candidates;
+      return candidates.sort((left, right) => right.priority - left.priority).map(({ url }) => ({ url }));
     } catch (error) {
       if (error instanceof TavilySearchFailure) throw error;
       throw new TavilySearchFailure(deadline.aborted || error?.name === 'TimeoutError' ? 504 : 503);
