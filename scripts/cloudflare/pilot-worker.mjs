@@ -2,33 +2,16 @@ import { catalog } from '../../src/catalog.mjs';
 import { additionalSourcesAccept } from '../../src/deal-contract.mjs';
 import { createOfferSearch } from '../offer-search.mjs';
 import { readServiceRequest, serializeScanReply } from '../service-contract.mjs';
-import { pilotSourceDomains, sources } from '../sources.mjs';
+import { pilotSourceDomains, sourceFor, sources } from '../sources.mjs';
 import { inspectMerchantPage } from './merchant-html.mjs';
+import { readText } from './read-body.mjs';
+import { tavilyMerchant, TavilySearchFailure } from './tavily-search.mjs';
 
 const productSources = new Map(catalog.flatMap(product => product.sources)
   .filter(source => pilotSourceDomains.includes(source.sourceId)).map(source => [source.url, source.sourceId]));
 const excludedSources = sources.filter(source => !pilotSourceDomains.includes(source.id)).map(source => source.id);
 const appOrigins = new Set(['https://localhost', 'capacitor://localhost']);
 const encoder = new TextEncoder();
-
-async function readText(message, limit) {
-  if (!message.body) throw new Error('Missing body');
-  const reader = message.body.getReader();
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  let size = 0, text = '';
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) return text + decoder.decode();
-      size += value.byteLength;
-      if (size > limit) throw new RangeError('Body exceeds limit');
-      text += decoder.decode(value, { stream: true });
-    }
-  } finally {
-    void reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
-}
 
 async function checkMerchant(item, fetchMerchant, signal) {
   try {
@@ -50,7 +33,7 @@ async function checkMerchant(item, fetchMerchant, signal) {
 
 // The operator supplies authentication and a global source admission check.
 // This module has no listener, credentials or default live deployment.
-export function createPilotWorker({ authenticate, reserve, fetchMerchant = globalThis.fetch } = {}) {
+export function createPilotWorker({ authenticate, reserve, fetchMerchant = globalThis.fetch, webSearch = null } = {}) {
   if (typeof authenticate !== 'function' || typeof reserve !== 'function' || typeof fetchMerchant !== 'function') {
     throw new Error('Pilot authentication, source budget and transport are required');
   }
@@ -93,9 +76,10 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
 
     const admission = new Map();
     const search = createOfferSearch({
-      excludedSources,
+      excludedSources, webSearch,
       verify: async (item) => {
-        const sourceId = productSources.get(item.url);
+        const sourceId = productSources.get(item.url) ??
+          (webSearch && sourceFor(new URL(item.url))?.id === tavilyMerchant ? tavilyMerchant : null);
         if (!sourceId || sourceId !== item.sourceId) return inspectMerchantPage(item, { reason: 'missing-evidence' });
         // At most one detail request per allowed merchant in a search.
         if (admission.has(sourceId)) return inspectMerchantPage(item, { reason: 'source-cooldown' });
@@ -130,7 +114,12 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
       const payload = JSON.stringify(serializeScanReply(result, envelope));
       if (encoder.encode(payload).byteLength > 65536) return reject(502);
       return new Response(payload, { status: 200, headers });
-    } catch {
+    } catch (error) {
+      if (error instanceof TavilySearchFailure) {
+        if (error.status === 422) return reject(422, 'outside-catalog');
+        if (error.status === 429) return reject(429, 'busy');
+        return reject(error.status);
+      }
       return reject(signal.aborted ? 504 : 502);
     }
   };

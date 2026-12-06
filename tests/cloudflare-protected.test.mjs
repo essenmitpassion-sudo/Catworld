@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProtectedPilot, OfferBudget } from '../scripts/cloudflare/protected-worker.mjs';
+import { additionalSourcesAccept } from '../src/deal-contract.mjs';
 
 function budgetState() {
   const records = new Map();
@@ -116,4 +117,165 @@ test('the protected wrapper fails closed without config or a permitted verified 
   assert.equal((await send(worker)).status, 502);
   assert.equal((await send(createProtectedPilot(env, options))).status, 429);
   assert.equal(retailerCalls, 1);
+});
+
+const tavilyAccount = '12345678-90ab-cdef-1234-567890abcdef';
+const tavilyKey = 'tvly-dev-fixture-value-only';
+const newProductUrl = 'https://www.dq-solutions.ch/de/samsung-4-tb-t7-shield-portable-ssd-schwarz-hs4010';
+const newProductQuery = 'Samsung T7 Shield 4 TB schwarz';
+const knownQuery = 'Samsung 990 PRO 2 TB';
+
+function pilotWithTavily({ key = tavilyKey, provider, merchant, authenticated = true }) {
+  const state = budgetState();
+  const events = [];
+  let now = midnight;
+  const budget = new OfferBudget(state, {}, () => now);
+  const env = {
+    UDI_AUTH_ORIGIN: 'https://abcdefghijklmnopqrst.supabase.co',
+    UDI_AUTH_PUBLISHABLE_KEY: 'sb_publishable_localfixture123',
+    UDI_PILOT_ACCOUNTS: tavilyAccount,
+    UDI_TAVILY_RESEARCHER_KEY: key,
+    OFFER_BUDGET: { getByName: () => ({ fetch(request) {
+      events.push(new URL(request.url).pathname === '/reserve/search' ? 'reserve search' : 'reserve merchant');
+      return budget.fetch(request);
+    } }) },
+  };
+  const worker = createProtectedPilot(env, {
+    fetchUser: async () => authenticated ? Response.json({
+      id: tavilyAccount, role: 'authenticated', is_anonymous: false,
+      email_confirmed_at: '2026-12-04T00:00:00Z',
+    }) : new Response(null, { status: 403 }),
+    fetchSearch: (url, options) => { events.push('search'); return provider(url, options); },
+    fetchMerchant: (url, options) => { events.push('merchant'); return merchant(url, options); },
+  });
+  return { events, advance: ms => { now += ms; }, call: (query, criteria = {}) => worker(new Request('https://udi.example.com/api/v1/search', {
+    method: 'POST',
+    headers: { Origin: 'https://localhost', Authorization: 'Bearer test.jwt.claim', 'Content-Type': 'application/json', Accept: additionalSourcesAccept },
+    body: JSON.stringify({
+      schemaVersion: 1, requestId: '4'.repeat(32), query, ...criteria,
+      deliveryLocation: '3000', marketId: 'CH', deliveryCountry: 'CH', currency: 'CHF',
+    }),
+  })) };
+}
+
+function dqPage(url, name, mpn) {
+  return new Response('<script type="application/ld+json">' + JSON.stringify({
+    '@type': 'Product', url, name, mpn,
+    offers: { '@type': 'Offer', url, price: '699.00', priceCurrency: 'CHF',
+      seller: { name: 'DQ Solutions' }, availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition' },
+  }) + '</script>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+test('an admitted Basic lookup sends only product information and verifies the discovered offer at DQ', async () => {
+  const pilot = pilotWithTavily({
+    provider(url, options) {
+      assert.equal(String(url), 'https://api.tavily.com/search');
+      assert.equal(options.redirect, 'error');
+      assert.equal(options.credentials, 'omit');
+      assert.equal(new Headers(options.headers).get('Authorization'), 'Bearer ' + tavilyKey);
+      const body = JSON.parse(options.body);
+      assert.equal(body.query, newProductQuery);
+      assert.equal(body.search_depth, 'basic');
+      assert.equal(body.auto_parameters, false);
+      assert.equal(body.include_answer, false);
+      assert.equal(body.include_raw_content, false);
+      assert.deepEqual(body.include_domains, ['dq-solutions.ch']);
+      assert.equal(body.include_domains_mode, 'restrict');
+      return Response.json({ results: [
+        { url: 'https://not-approved.example/product' },
+        { url: 'https://www.dq-solutions.ch/de/apple-magic-trackpad-trackpad-eatp07' },
+        { url: newProductUrl + '?tracking=probe', price: 1 },
+      ] });
+    },
+    merchant(url, options) {
+      assert.equal(url, newProductUrl);
+      assert.equal(new Headers(options.headers).has('Authorization'), false);
+      return dqPage(url, 'Samsung T7 Shield 4 TB Schwarz', 'MU-PE4T0S/EU');
+    },
+  });
+  const response = await pilot.call(newProductQuery, { maxPrice: '750', preferences: 'Nur leise Modelle' });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.sourceMode, 'web');
+  assert.equal(result.items.length, 1);
+  assert.equal(result.items[0].mpn, 'MU-PE4T0S/EU');
+  assert.equal(result.items[0].check.price, 69900);
+  assert.equal(result.items[0].check.availability, 'active');
+  assert.equal(result.items[0].check.total, null);
+  assert.deepEqual(pilot.events, ['reserve search', 'search', 'reserve merchant', 'merchant']);
+  pilot.advance(20_000);
+  const strict = await pilot.call(newProductQuery, { completeCostsOnly: true });
+  assert.equal(strict.status, 200);
+  const filtered = await strict.json();
+  assert.equal(filtered.items.length, 0);
+  assert.equal(filtered.missingCompleteCosts, 1);
+});
+
+test('the pilot distinguishes empty, timed-out and exhausted discovery while the catalogue retains its merchant budget', async () => {
+  let calls = 0;
+  const pilot = pilotWithTavily({
+    provider() {
+      if (++calls === 2) throw new DOMException('probe only', 'TimeoutError');
+      return Response.json({ results: [] });
+    },
+    merchant: url => url.includes('dq-solutions.ch')
+      ? dqPage(url, 'Samsung 990 PRO 2 TB', 'MZ-V9P2T0BW')
+      : new Response(null, { status: 503 }),
+  });
+  const empty = await pilot.call(newProductQuery);
+  assert.equal(empty.status, 200);
+  assert.deepEqual((await empty.json()).items, []);
+  assert.equal((await pilot.call(newProductQuery)).status, 504);
+  assert.equal((await pilot.call(newProductQuery)).status, 200);
+  assert.equal((await pilot.call(newProductQuery)).status, 200);
+  const exhausted = await pilot.call(newProductQuery);
+  assert.equal(exhausted.status, 429);
+  assert.equal(calls, 4);
+  assert(!pilot.events.includes('reserve merchant'));
+  const catalogue = await pilot.call(knownQuery);
+  assert.equal(catalogue.status, 200);
+  const verified = await catalogue.json();
+  assert.equal(verified.sourceMode, 'catalog');
+  assert.equal(verified.items[0].mpn, 'MZ-V9P2T0BW');
+  assert.equal(pilot.events.filter(event => event === 'merchant').length, 2);
+  assert.equal(calls, 4);
+  pilot.advance(86_400_000);
+  assert.equal((await pilot.call(newProductQuery)).status, 200);
+  assert.equal(calls, 5);
+});
+
+test('the provider limit serializes concurrent claims and survives a Durable Object restart', async () => {
+  const state = budgetState();
+  const budget = new OfferBudget(state, {}, () => midnight);
+  const search = target => target.fetch(new Request('https://budget.invalid/reserve/search', { method: 'POST' }));
+  const attempts = await Promise.all(Array.from({ length: 6 }, () => search(budget)));
+  assert.deepEqual(attempts.map(response => response.status), [204, 204, 204, 204, 429, 429]);
+  const restarted = new OfferBudget(state, {}, () => midnight);
+  assert.equal((await search(restarted)).status, 429);
+  assert.equal((await reserve(restarted)).status, 204);
+});
+
+test('a provider denial or malformed response does not look like zero offers or consume merchant budget', async () => {
+  for (const provider of [
+    () => Response.json({ detail: 'fixture refused' }, { status: 401 }),
+    () => Response.json({ results: null }),
+  ]) {
+    const pilot = pilotWithTavily({ provider, merchant: () => assert.fail('No merchant lookup permitted') });
+    assert.equal((await pilot.call(newProductQuery)).status, 503);
+    assert.deepEqual(pilot.events, ['reserve search', 'search']);
+  }
+});
+
+test('a missing provider key, rejected session or contact details cannot initiate provider or merchant requests', async () => {
+  const provider = () => assert.fail('No network lookup permitted');
+  const disabled = pilotWithTavily({ key: '', provider, merchant: provider });
+  assert.equal((await disabled.call(newProductQuery)).status, 422);
+  assert.deepEqual(disabled.events, []);
+  const loggedOut = pilotWithTavily({ authenticated: false, provider, merchant: provider });
+  assert.equal((await loggedOut.call(newProductQuery)).status, 401);
+  assert.deepEqual(loggedOut.events, []);
+  const guarded = pilotWithTavily({ provider, merchant: provider });
+  assert.equal((await guarded.call(newProductQuery + ' buyer@example.test')).status, 422);
+  assert.deepEqual(guarded.events, []);
 });

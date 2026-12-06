@@ -1,0 +1,59 @@
+import { withoutRefinements } from '../../src/criteria.mjs';
+import { sourceFor } from '../sources.mjs';
+import { readText } from './read-body.mjs';
+
+export const tavilyMerchant = 'dq-solutions.ch';
+const maxResults = 6;
+const contactDetails = /@|\b(?:adresse|address|e-mail|email|telefon(?:nummer)?|phone|mobile number|natel|strasse|straße)\b|(?:^|\s)\+?\d(?:[\s().-]*\d){8,}(?!\d)/iu;
+
+export class TavilySearchFailure extends Error {
+  constructor(status) {
+    super('Tavily search did not complete');
+    this.status = status;
+  }
+}
+
+export function createTavilySearch({ apiKey, reserve, fetchSearch }) {
+  if (typeof apiKey !== 'string' || !/^tvly-[A-Za-z0-9_-]{12,160}$/.test(apiKey)) return null;
+  return async ({ query, domains }, { signal }) => {
+    // Delivery, budget and free-form preferences are kept in UDI. Retain the product phrase.
+    const product = withoutRefinements(query).split(/[,;\r\n]/u, 1)[0].trim();
+    if (!domains.includes(tavilyMerchant) || !product || product.length > 160 || contactDetails.test(product)) {
+      throw new TavilySearchFailure(422);
+    }
+    const deadline = AbortSignal.any([signal, AbortSignal.timeout(2500)]);
+    try {
+      deadline.throwIfAborted();
+      if (!await reserve(deadline)) throw new TavilySearchFailure(429);
+      deadline.throwIfAborted();
+      const response = await fetchSearch('https://api.tavily.com/search', {
+        method: 'POST', signal: deadline, redirect: 'error', credentials: 'omit', cache: 'no-store',
+        headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          query: product, search_depth: 'basic', topic: 'general', auto_parameters: false,
+          max_results: maxResults, include_domains: [tavilyMerchant], include_domains_mode: 'restrict',
+          include_answer: false, include_raw_content: false, include_images: false,
+        }),
+      });
+      if (!response.ok || response.redirected || !/^application\/json(?:\s*;|$)/i.test(response.headers.get('Content-Type') ?? '')) {
+        void response.body?.cancel().catch(() => {});
+        const status = response.status;
+        throw new TavilySearchFailure(status === 429 ? 429 : status === 408 || status === 504 ? 504 : 503);
+      }
+      const payload = JSON.parse(await readText(response, 65_536));
+      deadline.throwIfAborted();
+      if (!Array.isArray(payload?.results)) throw new TavilySearchFailure(503);
+      const candidates = [];
+      for (const result of payload.results.slice(0, maxResults)) {
+        if (typeof result?.url !== 'string' || result.url.length > 1000) continue;
+        let url;
+        try { url = new URL(result.url); } catch { continue; }
+        if (sourceFor(url)?.id === tavilyMerchant) candidates.push({ url: url.href });
+      }
+      return candidates;
+    } catch (error) {
+      if (error instanceof TavilySearchFailure) throw error;
+      throw new TavilySearchFailure(deadline.aborted || error?.name === 'TimeoutError' ? 504 : 503);
+    }
+  };
+}
