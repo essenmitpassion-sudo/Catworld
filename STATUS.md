@@ -2,6 +2,8 @@
 
 ## Aktuelle Meilensteine und Preisbelege · 06.12.2026
 
+Auf `ea257e9` bestanden beide Android-Profile und der iOS-Simulatorlauf mit Testdienst. Der iOS-Standardlauf stoppte beim Start der Test-App an einem Simulator-Timeout und wurde gezielt erneut gestartet. Die vorgesehene UDI-Subdomain liefert weiterhin NXDOMAIN. Die einzelnen Klicks für den geschützten Betrieb am vorhandenen Cloudflare-Worker und der anschliessende Pilotbuild stehen im Diensthandbuch. [Plattformjobs](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47655758296) · [Klickpfad ohne PC](docs/SERVICE.md#cloudflare-klickpfad-für-suche-ohne-pc).
+
 Android aus `ea257e9` verarbeitet einen frischen öffentlichen ChatGPT-Ausschnitt. Das Standardprofil öffnet den DQ-Produktlink. Das lokale Händlerprofil prüft auf einen Tipp DQ und zusätzlich MIXEL für dieselbe Variante. CHF 439.00 und CHF 450.90 sind live belegte Artikelpreise. Versand und Gesamtpreis für CH/3000 bleiben offen. Die Android-APK, die offenen Cloudflare-Zugänge und die iOS-Abnahme sind in der Aufgabenliste verknüpft. [Android-Ablauf und APK](docs/evidence/2026-12-03-android-without-usb.md#frischer-chat-zu-zwei-händlern--06122026) · [Wiederaufnahme](docs/TASKS.md#aktuelle-wiederaufnahme--06122026).
 
 Der native Folgejob auf `2f4a4a2` bestand in Android und iOS mit und ohne Testdienst. Beide Testdienste erhielten die zuvor verfehlten Suchanfragen. [Vier Plattformnachweise](docs/evidence/2026-12-03-android-without-usb.md#vier-native-folgeläufe--06122026).
