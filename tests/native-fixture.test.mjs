@@ -124,3 +124,14 @@ test('der Fixture-Transport verwirft fremde Ziele, Weiterleitungen und als live 
   response={...response,status:302};
   await assert.rejects(fetchImpl(search,options),/Invalid fixture response/);
 });
+
+test('der iOS-Timeout der Fixture-Bridge lässt eine verzögerte HTTP-504-Antwort durch',async()=>{
+  const {fixtureFetch,fixturePilotConfig}=await import('../scripts/native-fixture-transport.mjs');
+  const forward=fixtureFetch({Plugins:{CapacitorHttp:{async request({url,connectTimeout,readTimeout}){
+    // Capacitor iOS applies connectTimeout ?? readTimeout to the whole request.
+    if((connectTimeout??readTimeout)<3000)throw new Error('simulated native transport timed out before HTTP response');
+    return {url,status:504,headers:{'Content-Type':'application/json'},data:{test:true}};
+  }}}});
+  const response=await forward(fixturePilotConfig.approvedOrigin+'/api/v1/search',{method:'POST',headers:{}});
+  assert.equal(response.status,504);
+});

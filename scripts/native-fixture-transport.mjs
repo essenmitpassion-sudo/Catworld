@@ -39,7 +39,9 @@ export function fixtureFetch(bridge) {
     const url=loopback+path;
     const response=await http.request({url,method,headers,
       ...(body===undefined?{}:{data:JSON.parse(body)}),
-      responseType:'json',connectTimeout:2000,readTimeout:3000,disableRedirects:true});
+      // iOS uses connectTimeout as the entire request timeout. Give the delayed
+      // HTTP 504 fixture room to respond before the native transport aborts.
+      responseType:'json',connectTimeout:5000,readTimeout:5000,disableRedirects:true});
     if(response.url!==url || !Number.isInteger(response.status) || response.status<200 || response.status>599
       || (response.status>=300&&response.status<400))throw new Error('Invalid fixture response');
     const content=JSON.stringify(response.data);
