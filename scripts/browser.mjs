@@ -66,8 +66,19 @@ async function captureBoundary(platform,language,send) {
   await writeFile(new URL(target+'.json',import.meta.url),JSON.stringify({scope:'desktop browser boundary simulation, not a native device screenshot',...layout.result.value},null,2)+'\n');
 }
 const profile = await mkdtemp(join(tmpdir(), 'udi-browser-'));
+const liveVerify=live?pageVerifier(liveSecondSource?pilotSourceDomains:['dq-solutions.ch']):null;
+const liveDestinations=[];
+const livePostalCode='3000';
+function assertLiveDeliveryDestination() {
+  assert(liveDestinations.length>=pilotSourceDomains.length,'expected both retailer verification calls');
+  for(const destination of liveDestinations)assert.deepEqual(destination,{country:'CH',postalCode:livePostalCode});
+}
 const appOptions = live ? {
-  verify: pageVerifier(liveSecondSource?pilotSourceDomains:['dq-solutions.ch']), journalPath: join(profile, 'checks.json'),
+  verify(item,options) {
+    if(liveCompleteCosts||liveFromChat)liveDestinations.push(options.deliveryDestination);
+    return liveVerify(item,options);
+  },
+  journalPath: join(profile, 'checks.json'),
 } : { webSearch: async ({ query, scope }) => {
   if (scope === 'both' || scope === 'secondhand') return [
     { title: 'Gebrauchter PC · Browser-Testdaten', url: 'https://www.ricardo.ch/de/a/test-pc-1234567890/' },
@@ -497,10 +508,8 @@ try {
       }
       if(liveCompleteCosts||liveFromChat) {
         await pointerClick('.search-options summary');
-        if(liveFromChat) {
-          await pointerClick('#delivery-location');
-          await type('3000');
-        }
+        await pointerClick('#delivery-location');
+        await type(livePostalCode);
         if(liveCompleteCosts)await pointerClick('[name=completeCostsOnly]');
         await pointerClick('#refine-apply');
         await until(()=>evaluate("!document.querySelector('#search-options').open"),'search criteria applied');
@@ -525,9 +534,10 @@ try {
         const receipt=JSON.parse(await readFile(join(profile,'checks.json'),'utf8')).at(-1);
         const actual=receipt.checks.filter(check=>check.availability==='active').map(check=>check.sourceId);
         assert.deepEqual(actual,pilotSourceDomains);
+        assertLiveDeliveryDestination();
         await pointerClick('#web-results button');
         assert(await evaluate("document.activeElement.name==='completeCostsOnly'&&document.activeElement.checked"),'cost filter stays enabled and editable');
-        console.log(JSON.stringify({language:liveEnglish?'en':'de', outcome:empty, sources:actual, checkedAt:receipt.completedAt}));
+        console.log(JSON.stringify({language:liveEnglish?'en':'de', outcome:empty, sources:actual, postalCode:livePostalCode, checkedAt:receipt.completedAt}));
         continue;
       }
       await until(() => evaluate('Boolean(document.querySelector('+JSON.stringify(liveOfferSelector)+'))'), 'live merchant offer');
@@ -535,7 +545,8 @@ try {
         assert.equal(await evaluate("document.querySelectorAll('#web-results article').length"),2);
         assert(await evaluate("!document.querySelector('#web-results .offer .value-proof')"));
         if(liveFromChat) {
-          assert.equal(await evaluate("document.querySelector('#delivery-location').value"),'3000');
+          assert.equal(await evaluate("document.querySelector('#delivery-location').value"),livePostalCode);
+          assertLiveDeliveryDestination();
           assert(await evaluate("!document.querySelector('#chat-answer').value && !document.querySelector('#web-results').textContent.includes('5.00')"),'merchant results ignore the pasted example price and clear the raw chat text');
         }
       }

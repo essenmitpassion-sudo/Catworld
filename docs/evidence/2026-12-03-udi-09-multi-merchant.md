@@ -91,3 +91,14 @@ Für MZ-V9P2T0BW bleibt die automatische Endpreisabnahme offen. Die [manuelle Ge
 - **DQ Solutions und MIXEL.** DQ bestätigt allgemein kostenlosen Standardversand innerhalb der Schweiz ab CHF 49 Warenwert. Die API erfasst weiterhin den Artikelpreis und keine lieferzielbezogene Bestätigung. MIXEL weist den exakten Tarif abhängig vom aktiven Lager und Lieferweg aus. Die Produktseite leitet für genaue Versandkosten zum Checkout. Die AGB nennen auch eine ausdrücklich unverbindliche individuelle CHF-Offerte. Eine solche wäre nur auf ausdrückliche Nutzeraktion einzuholen. [DQ-Versandinformationen](https://www.dq-solutions.ch/de/wissenswert/versandinformationen) · [MIXEL-Produkt](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209) · [MIXEL-AGB](https://shop.mixel.ch/agb).
 
 Für den positiven Test ist ein freigegebener Beleg für Variante, Verkäufer, Markt, Lieferziel und Gesamtbetrag der nächste Eingang. Der Dienst prüft ihn anschliessend über die bereits getestete gemeinsame Preislogik. Kein Checkout, keine Offertenanfrage und keine Registrierung wurden für diese Recherche ausgelöst.
+## Live aus freier Eingabe und Chat · 06.12.2026
+
+Quellbasis `7c02559`. Die neue Assertion im Chromium-Prüflauf kontrolliert den Lieferort an der tatsächlichen Händlerschnittstelle. Der direkte Endpreis-Test scheiterte damit zuerst, weil er die PLZ bisher nur im Chat-Pfad eintrug. Jetzt setzen beide Abläufe CH/3000 und prüfen den weitergegebenen Lieferort.
+
+| Lauf, Schweizer Zeit | Beobachtung |
+|---|---|
+| `npm run live -- --from-chat`, 13:36:56 | Synthetische importierte Antwort mit öffentlichem MIXEL-Link. Öffentlicher Live-Händlerabruf HTTP 200. `MZ-V9P2T0BW`, verfügbar, CHF 450.90 Artikelpreis. Keine gesamtkostenbezogene Lieferbestätigung. Der erfundene Chat-Preis blieb ohne Wirkung. |
+| `npm run live -- --endprice`, 13:39:09 | Direkte freie Texteingabe für die katalogisierte Samsung-Variante. Beide Prüfer erhielten CH/3000. DQ Solutions und MIXEL waren erreichbar. UDI meldete «Kein Gesamtpreis bestätigt» und zeigte keine Angebote im Endpreisfilter. |
+| `npm run live -- --from-chat --endprice --english`, 13:39:13 | Derselbe Mehrhändler-Check über Chat-Import in Englisch. Beide Prüfer erhielten CH/3000. «No total price confirmed», keine Angebotskarte im Endpreisfilter. |
+
+Der Live-Abruf erfolgte im lokalen Desktop-Browser über die bestehenden autorisierten Detailseiten. Für eine präzise Anfrage ausserhalb des Katalogs fehlt weiterhin die freigegebene automatisierte Kandidatensuche. Die Tests verwendeten weder einen Checkout noch den Cloudflare-Pilot. [DQ Solutions](https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-pro-nvme-m-2-ssd-m-2-hs2011) · [MIXEL](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209).
