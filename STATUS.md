@@ -2,7 +2,7 @@
 
 ## Aktuelle Meilensteine und Preisbelege · 06.12.2026
 
-Der Cloudflare-Worker antwortet über `udi.soundweave.stream`. Das signierte Android-Update von 1.2 auf 1.3 erhielt eine auf dem Emulator gespeicherte Suche und erreichte den echten HTTPS-Worker. Die Anmeldung für diese Probe war synthetisch. Für den privaten Pixel-Download fehlen noch die öffentlichen Supabase-Projektwerte der Auslieferungsdatei. [Update und Auslieferung](docs/evidence/2026-12-06-android-https-update.md).
+Die signierte Android-APK 1.3 (Code 4) aus `da5d0bd` mit dem echten HTTPS-Pilotprofil liegt privat in Google Drive. Ihre dort authentifiziert heruntergeladenen Bytes stimmen per SHA-256 mit der APK überein, die auf Android 36 als Update von 1.2 installiert wurde. Die gespeicherte Suche blieb erhalten. Der echte Worker wies die Anfrage ohne gültige Sitzung ab. Der Magic-Link-Rücksprung der Update-Prüfung verwendete synthetische Auth-Antworten. Echte Anmeldung und Suche auf dem Pixel über Mobilfunk stehen aus. [Auslieferungsnachweis](docs/evidence/2026-12-06-android-https-update.md#signierte-auslieferungsdatei-mit-öffentlichem-pilotprofil).
 
 Der geschützte Pilotbuild verwendet Supabases Standard-Magic-Link. Android 36 hat nativen Rücksprung, synthetische Anmeldung, geschützte Testsuche und die Übergabe eines frischen öffentlichen ChatGPT-Ausschnitts ausgeführt. Der echte DQ-Abruf bestätigte die T7 Shield 1 TB für CHF 239.00. UDI zeigt die offiziellen Versandbedingungen beim importierten Angebot. Live-Anmeldung, bestätigter Endpreis und Mobilfunksuche sind separate offene Abnahmen. [Plattform- und Händlerbelege](docs/evidence/2026-12-06-protected-native-pilot.md).
 

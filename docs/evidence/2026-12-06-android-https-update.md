@@ -27,3 +27,19 @@ Die verbundene Google Drive-Ablage gehört dem verifizierten Betreiberkonto und 
 Nach Übernahme der öffentlichen Projektwerte folgt der echte signierte Build mit Versionscode 4. Dieselbe Datei auf Signatur, Buildprofil und Emulator-Update prüfen. Anschliessend in die private Ablage hochladen, deren Berechtigungen zurücklesen und die Originalbytes vom veröffentlichten privaten Dateilink authentifiziert herunterladen. Erst bei gleichem SHA-256 gilt der Download als geprüft.
 
 Auf dem Pixel bei ausgeschaltetem Heim-PC WLAN deaktivieren, den privaten Link im verbundenen Google-Konto öffnen, die APK herunterladen und «Aktualisieren» wählen. UDI öffnen, Anmeldelink anfordern, denselben Link in der Mail-App dieses Pixels öffnen und nach «Samsung 990 PRO 2 TB» suchen. Einen sichtbaren Händlerlink öffnen und die alte gespeicherte Suche prüfen. Das ist eine separate Geräteabnahme. Eine Anfrage ausserhalb des Katalogs braucht weiterhin einen freigegebenen Suchanbieter.
+
+## Signierte Auslieferungsdatei mit öffentlichem Pilotprofil
+
+Am 06.12.2026 aus dem sauberen Quellstand `da5d0bd199d95dfd4a41444d18e898ed04872843` isoliert gebaut. Das lokale Profil verwendet den UDI-HTTPS-Worker und die vom Betreiber gelieferten öffentlichen Supabase-Werte. `pilot:remote-check` bestätigte den Auth-Projektcheck, Auth- und Such-CORS sowie die Zugriffssperre für beide App-Origins. `native:prepare` und `native:check` bestanden. Die APK enthält das angegebene HTTPS- und Magic-Link-Profil.
+
+| Merkmal | Auslieferungsdatei |
+|---|---|
+| Datei | `UDI Android 1.3 - HTTPS-Pilot.apk` |
+| Paket und Version | `stream.soundweave.udi`, 1.3 / Code 4 |
+| Grösse | 4’209’526 Bytes |
+| Datei SHA-256 | `b8255e9c2a3f709ea8eb130e76ee5de9c6710d9e6b3ff088ebb1b54b60383dce` |
+| Zertifikat SHA-256 | `85fbadf4d12878099728da6914241977259a8c07f4c0416bf16a09d22d55e256` |
+
+Die exakte APK aktualisierte die bisherige Handy-Basis `76667c2` (1.2 / Code 3) im isolierten Android-36-Emulator. Das ursprüngliche Installationsdatum und eine über die App gespeicherte Suche blieben erhalten. Der echte Worker lieferte aus der installierten WebView HTTP 401 (`authentication-required`). Der native Magic-Link-Rücksprung und die Merkliste wurden mit synthetischen Auth-Antworten geprüft. Es wurde keine E-Mail gesendet und keine authentifizierte Händlerabfrage ausgeführt.
+
+Die Datei liegt in «Meine Ablage». Drive meldete `shared: false` und ausschliesslich die Eigentümerberechtigung. Der authentifizierte Raw-Download lieferte 4’209’526 Bytes. Sein lokal berechneter SHA-256 stimmt mit der Update-Datei und dem Drive-Metadatenwert überein. Der private Dateilink gehört in die direkte Übergabe an den Betreiber. Der praktische Pixel-Lauf bleibt offen.
