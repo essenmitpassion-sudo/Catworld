@@ -937,8 +937,11 @@ try {
     if(platform==='android') {
       assert.equal(await evaluate('typeof window.qaDeliverChat'),'function','Android registers a text-share listener');
       const offer='https://www.loaded.com/warhammer-40000-dawn-of-war-iv-commander-edition-pc-steam';
-      await evaluate(`window.qaDeliverChat({text:${JSON.stringify('Test excerpt CHF 44.99: '+offer)}})`);
+      const catalogOffer=catalog.find(product=>product.mpn==='MZ-V9P2T0BW').sources.find(source=>source.sourceId==='dq-solutions.ch').url;
+      await evaluate(`window.qaDeliverChat({text:${JSON.stringify('Test excerpt CHF 44.99: '+offer+' '+catalogOffer)}})`);
       assert.equal(await evaluate("document.querySelector('#chat-review ul a')?.href"),offer+'?__currency=chf');
+      assert.equal(await evaluate("document.querySelector('#chat-review ul li:nth-child(2) a')?.href"),catalogOffer);
+      assert.equal(await evaluate("document.querySelectorAll('#chat-review [data-chat-check]').length"),0,'a build without the offer service offers direct links without a dead in-app verification action');
       assert(await evaluate("document.querySelector('#chat-review').open && document.querySelector('#chat-review form').hidden && !document.querySelector('#chat-review textarea').value && !document.querySelector('#chat-review').textContent.includes('44.99')"),'a shared answer opens the compact review without retaining the chat or accepting its price');
       assert(await evaluate("!document.querySelector('#chat-review ul a').href.includes('44.99') && location.hash==='#suche' && document.querySelector('#search-outcome').hidden"),'no automatic offer search');
       await evaluate("document.querySelector('#chat-review').open=false");

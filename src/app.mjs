@@ -1323,7 +1323,8 @@ get('search-query').addEventListener('keydown', event => {
 voice = setupVoice(composer, refreshIntent,{allowBrowser:!localTestMode});
 if (!localTestMode) sharer = setupSharing(document, draftInput);
 researchBrief=setupResearchBrief(get('research-brief'),draftInput);
-const showSharedChat=setupChatReview(get('chat-review'),link,mpn=>void submit(mpn));
+const verifyChatProduct=platform==='web'||pilotSession||usbCatalog?mpn=>void submit(mpn):undefined;
+const showSharedChat=setupChatReview(get('chat-review'),link,verifyChatProduct);
 let lastImportedSearch;
 function importSharedSearch() {
   try {

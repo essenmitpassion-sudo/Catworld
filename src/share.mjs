@@ -154,7 +154,7 @@ export function setupChatReview(panel, link, checkProduct) {
       row.append(link(seller,url,'',true));
       return row;
     });
-    for(const product of chatCatalogProducts(links)) {
+    for(const product of checkProduct?chatCatalogProducts(links):[]) {
       const row=document.createElement('li');
       const action=document.createElement('button');
       action.type='button';
