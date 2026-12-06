@@ -106,7 +106,30 @@ final class UDIFlowTests: XCTestCase {
             let changedBeforeTap = changed.exists
             let keyboard = app.keyboards.firstMatch
             let keyboardBeforeTap = keyboard.exists
+            let buttonBeforeTap = submit.frame
             tapVisible(submit, in: main)
+            if previous == nil {
+                let outcome = web.staticTexts["Search result"].firstMatch
+                if !outcome.waitForExistence(timeout: 5) {
+                    let keyboardAfterTap = keyboard.exists
+                    print("iOS fixture: primary search did not open the result. "
+                          + "Keyboard before: \(keyboardBeforeTap), after: \(keyboardAfterTap). "
+                          + "Button before: \(buttonBeforeTap), after: \(submit.frame).")
+                    if keyboardAfterTap {
+                        let keyboardSearch = keyboard.buttons["Search"].firstMatch
+                        if keyboardSearch.isHittable {
+                            keyboardSearch.tap()
+                            print("iOS fixture: keyboard Search opened the result: \(outcome.waitForExistence(timeout: 5))")
+                        } else {
+                            print("iOS fixture: keyboard Search was not reachable to XCTest")
+                        }
+                    } else if submit.isHittable {
+                        submit.tap()
+                        print("iOS fixture: Search with the keyboard closed opened the result: \(outcome.waitForExistence(timeout: 5))")
+                    }
+                    XCTFail("The first deliberate Search tap must open the result")
+                }
+            }
             if changedBeforeTap {
                 let submitted = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
                     !changed.exists
