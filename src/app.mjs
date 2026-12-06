@@ -94,10 +94,12 @@ async function refreshFixtureAccount(signedIn) {
   }
 }
 const pilotConfigured=localTestMode || (['android','ios'].includes(platform)&&Boolean(document.querySelector('meta[name="udi-native-pilot"]')));
+const pilotDeviceSearches=pilotConfigured && Boolean(document.querySelector('meta[name="udi-native-pilot"][data-device-searches]'));
+const accountSearches=Boolean(pilotSession) && !pilotDeviceSearches;
 const pilotSystemMessage='Aktualisiere dein Betriebssystem, um dich im Pilot anzumelden. Du kannst deinen Wunsch weiterhin eingeben.';
 document.documentElement.toggleAttribute('data-native-ui',compactLayout);
 let searchPersistence;
-if(!pilotConfigured) {
+if(!pilotConfigured||pilotDeviceSearches) {
   try {
     const preferences=['android','ios'].includes(platform)?nativeSearchPreferences(globalThis.Capacitor):undefined;
     let timer;
@@ -398,7 +400,7 @@ function saveSearchButton(input) {
     errorNote?.remove();
     button.disabled = true;
     try {
-      if(pilotSession)await pilotSession.saveSearch(input);
+      if(accountSearches)await pilotSession.saveSearch(input);
       else await updateSearches(storage => storeSearch(storage, input));
       if(!button.isConnected)return;
       setText(button,m('Suche gespeichert'));
@@ -1061,10 +1063,10 @@ function savedSearchCard(request) {
     remove.disabled = true;
     try {
       let updated;
-      if(pilotSession)updated=await pilotSession.removeSearch(request);
+      if(accountSearches)updated=await pilotSession.removeSearch(request);
       else await updateSearches(storage => removeSearch(storage, request));
       if(!remove.isConnected)return;
-      if(pilotSession)showAccountSearches(updated);
+      if(accountSearches)showAccountSearches(updated);
       else renderWatchlist();
       setText(get('notice'),m('Gespeicherte Suche entfernt.'));
       get('saved').querySelector('button, a')?.focus();
@@ -1132,7 +1134,7 @@ function renderWatchlist() {
     get('saved').replaceChildren(message(m(pilotSystemMessage)));
     return;
   }
-  if(pilotSession) {
+  if(pilotSession && (accountSearches || !pilotSession.isSignedIn())) {
     void renderAccountWatchlist();
     return;
   }

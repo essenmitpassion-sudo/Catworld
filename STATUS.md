@@ -2,6 +2,8 @@
 
 ## Aktuelle Meilensteine und Preisbelege · 06.12.2026
 
+Der Cloudflare-Worker antwortet über `udi.soundweave.stream`. Das signierte Android-Update von 1.2 auf 1.3 erhielt eine auf dem Emulator gespeicherte Suche und erreichte den echten HTTPS-Worker. Die Anmeldung für diese Probe war synthetisch. Für den privaten Pixel-Download fehlen noch die öffentlichen Supabase-Projektwerte der Auslieferungsdatei. [Update und Auslieferung](docs/evidence/2026-12-06-android-https-update.md).
+
 Der geschützte Pilotbuild verwendet Supabases Standard-Magic-Link. Android 36 hat nativen Rücksprung, synthetische Anmeldung, geschützte Testsuche und die Übergabe eines frischen öffentlichen ChatGPT-Ausschnitts ausgeführt. Der echte DQ-Abruf bestätigte die T7 Shield 1 TB für CHF 239.00. UDI zeigt die offiziellen Versandbedingungen beim importierten Angebot. Live-Anmeldung, bestätigter Endpreis und Mobilfunksuche sind separate offene Abnahmen. [Plattform- und Händlerbelege](docs/evidence/2026-12-06-protected-native-pilot.md).
 
 Auf `ea257e9` bestanden beide Android-Profile und der iOS-Simulatorlauf mit Testdienst. Der iOS-Standardlauf stoppte beim Start der Test-App an einem Simulator-Timeout und wurde gezielt erneut gestartet. Die vorgesehene UDI-Subdomain liefert weiterhin NXDOMAIN. Die einzelnen Klicks für den geschützten Betrieb am vorhandenen Cloudflare-Worker und der anschliessende Pilotbuild stehen im Diensthandbuch. [Plattformjobs](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47655758296) · [Klickpfad ohne PC](docs/SERVICE.md#cloudflare-klickpfad-für-suche-ohne-pc).

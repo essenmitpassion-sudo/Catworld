@@ -1133,7 +1133,9 @@ try {
           window.qaCancelledForAccount++;
           window.qaStopConfirmed=resolve;
         }),
-      },App:{addListener:(name,listener)=>{if(name==='appUrlOpen')window.qaLinkOpen=listener;return 'qa-callback-id';},
+      },Preferences:{get:async({key})=>({value:localStorage.getItem('udi.qa.pref:'+key)}),
+        set:async({key,value})=>{localStorage.setItem('udi.qa.pref:'+key,value)}},
+        App:{addListener:(name,listener)=>{if(name==='appUrlOpen')window.qaLinkOpen=listener;return 'qa-callback-id';},
         getLaunchUrl:async()=>undefined}}};
       localStorage.setItem('udi.language.v1',${JSON.stringify(language)});
       localStorage.setItem('udi.searches.v1',JSON.stringify([{query:'Previous local wish',maxPrice:'',condition:'any',completeCostsOnly:false}]));
@@ -1144,7 +1146,10 @@ try {
         const meta=document.createElement('meta');
         meta.name='udi-native-pilot';
         Object.assign(meta.dataset,{authOrigin,approvedOrigin,publishableKey:'sb_publishable_synthetic_qa'});
-        if(${magicLink})meta.dataset.signIn='magic-link';
+        if(${magicLink}) {
+          meta.dataset.signIn='magic-link';
+          meta.dataset.deviceSearches='';
+        }
         document.head.append(meta);
         attach.disconnect();
       });
@@ -1195,6 +1200,12 @@ try {
       await evaluate(`window.qaLinkOpen({url:${JSON.stringify(resume)}})`);
       await until(()=>evaluate("!document.querySelector('#pilot-sign-in').open && !document.querySelector('.search-desk').hidden"),'callback opens authenticated search');
       assert.deepEqual(await evaluate('window.qaPilotCalls'),['/auth/v1/otp','/auth/v1/token'],'code exchange never starts a search');
+      await pointerClick('nav a[href="#watchlist"]');
+      await until(()=>evaluate("!document.querySelector('#watchlist').hidden && document.querySelector('#saved').textContent.includes('Previous local wish')"),
+        'the search-only pilot opens device searches saved by the previous APK');
+      assert.deepEqual(await evaluate('window.qaPilotCalls'),['/auth/v1/otp','/auth/v1/token'],'the search-only Worker never receives a saved-search request');
+      await pointerClick('nav a[href="#suche"]');
+      await until(()=>evaluate("!document.querySelector('#suche').hidden"),'return to the pilot search');
       await send('Page.reload');
       await until(()=>evaluate("typeof window.qaLinkOpen==='function' && !document.querySelector('#pilot-entry').hidden"),'pilot session expires across reload');
       await evaluate(`window.qaLinkOpen({url:${JSON.stringify(resume)}})`);

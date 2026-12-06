@@ -16,7 +16,8 @@ export function nativePilotProfile(env) {
     approvedOrigin:env.UDI_PILOT_SEARCH_ORIGIN,
   });
   const connectSrc=authOrigin+' '+approvedOrigin;
+  const deviceSearches=approvedOrigin==='https://udi.soundweave.stream'?' data-device-searches=""':'';
   // The validator accepts canonical HTTPS origins and a public key alphabet.
-  const meta=`<meta name="udi-native-pilot" data-sign-in="magic-link" data-auth-origin="${authOrigin}" data-publishable-key="${publishableKey}" data-approved-origin="${approvedOrigin}">`;
+  const meta=`<meta name="udi-native-pilot" data-sign-in="magic-link" data-auth-origin="${authOrigin}" data-publishable-key="${publishableKey}" data-approved-origin="${approvedOrigin}"${deviceSearches}>`;
   return {connectSrc,meta};
 }

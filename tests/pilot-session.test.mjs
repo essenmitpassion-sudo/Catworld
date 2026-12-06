@@ -67,6 +67,9 @@ test('nur der ausdrücklich konfigurierte native Testbuild erhält genau zwei er
   const profile=nativePilotProfile({...env,UDI_NATIVE_PILOT:'1'});
   assert.equal(profile.connectSrc,authOrigin+' '+approvedOrigin);
   assert(profile.meta.includes('name="udi-native-pilot"'));
+  assert(!profile.meta.includes('data-device-searches'));
+  const searchOnlyWorker=nativePilotProfile({...env,UDI_NATIVE_PILOT:'1',UDI_PILOT_SEARCH_ORIGIN:'https://udi.soundweave.stream'});
+  assert(searchOnlyWorker.meta.includes('data-device-searches'));
   assert.throws(()=>nativePilotProfile({...env,UDI_NATIVE_PILOT:'1',UDI_AUTH_PUBLISHABLE_KEY:'sb_secret_never_embed'}));
 });
 
