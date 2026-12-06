@@ -20,6 +20,8 @@ Der Worker stellt die Suchroute bereit. Das Buildprofil für diesen Host verwend
 
 ## Private Auslieferung und Pixel
 
+Für `906daea` bestanden beide Android-CI-Profile. Die zusätzliche Build-Vorprüfung liest die öffentlichen Auth-Einstellungen genau einmal mit dem Publishable Key. Die Gegenproben belegen falschen Schlüssel und deaktivierte E-Mail-Anmeldung bei ansonsten korrekten CORS-Antworten. Der echte Projektcheck steht mangels lokaler Werte aus. [Plattformlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47677046607).
+
 Die verbundene Google Drive-Ablage gehört dem verifizierten Betreiberkonto und meldet ausschliesslich den Eigentümer als Zugriffsberechtigten. Ein Upload und dessen Downloadprüfung stehen aus. Die Emulator-Prüfdatei bleibt wegen der synthetischen Auth-Konfiguration lokal. Für den tatsächlichen Build fehlen `UDI_AUTH_ORIGIN` und `UDI_AUTH_PUBLISHABLE_KEY` des Projekts `udi-pilot`.
 
 Nach Übernahme der öffentlichen Projektwerte folgt der echte signierte Build mit Versionscode 4. Dieselbe Datei auf Signatur, Buildprofil und Emulator-Update prüfen. Anschliessend in die private Ablage hochladen, deren Berechtigungen zurücklesen und die Originalbytes vom veröffentlichten privaten Dateilink authentifiziert herunterladen. Erst bei gleichem SHA-256 gilt der Download als geprüft.

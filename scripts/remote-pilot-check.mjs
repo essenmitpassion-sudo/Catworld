@@ -21,6 +21,19 @@ export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
   const searchUrl=new URL('/api/v1/search',approvedOrigin);
   const signal=AbortSignal.timeout(7000);
   const send=(url,options)=>fetchImpl(url,{...options,signal,redirect:'error',credentials:'omit',cache:'no-store'});
+  async function checkAuthProject() {
+    try {
+      const response=await send(new URL('/auth/v1/settings',authOrigin),{
+        method:'GET',headers:{apikey:env.UDI_AUTH_PUBLISHABLE_KEY,Accept:'application/json'},
+      });
+      if(!response.ok||response.redirected||!/^application\/json(?:\s*;|$)/i.test(response.headers.get('Content-Type')??'')){
+        void response.body?.cancel().catch(()=>{});
+        return false;
+      }
+      return (await response.json())?.external?.email===true;
+    } catch {return false;}
+  }
+  const authProject=authUrl?checkAuthProject():null;
   const preflight=async(url,origin,required,{allowWildcard=false,request=send}={})=>{
     try {
       const response=await request(url,{method:'OPTIONS',headers:{Origin:origin,
@@ -59,12 +72,13 @@ export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
         throw error;
       }
     };
-    const [authCors,searchCors,protectedSearch]=await Promise.all([
+    const [authProjectReady,authCors,searchCors,protectedSearch]=await Promise.all([
+      authProject,
       authUrl?preflight(authUrl,origin,['apikey','content-type'],{allowWildcard:true}):null,
       preflight(searchUrl,origin,['authorization','content-type','accept'],{request:sendWorker}),
       rejectsInvalidSession(origin,sendWorker),
     ]);
-    return {platform,authCors,searchCors,protectedSearch,
+    return {platform,authProjectReady,authCors,searchCors,protectedSearch,
       ...(workerNetworkErrors.size?{workerNetworkErrors:[...workerNetworkErrors].sort()}: {})};
   }));
 }
@@ -75,7 +89,8 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
     console.log(JSON.stringify({checks,scope:'HTTPS preflight only; no account or offer calls'}));
     const missing=authVariables.filter(name=>!process.env[name]);
     if(missing.length)console.error('Für den Supabase-Check fehlen '+missing.join(' und ')+'.');
-    if(checks.some(check=>!check.authCors||!check.searchCors||!check.protectedSearch))process.exitCode=1;
+    else if(checks.some(check=>!check.authProjectReady))console.error('Supabase hat den öffentlichen Schlüssel und die E-Mail-Anmeldung für dieses Projekt nicht bestätigt.');
+    if(checks.some(check=>!check.authProjectReady||!check.authCors||!check.searchCors||!check.protectedSearch))process.exitCode=1;
   } catch {
     console.error('Die freigegebenen HTTPS- und Auth-Einstellungen für den UDI-Pilot fehlen oder sind ungültig.');
     process.exitCode=1;
