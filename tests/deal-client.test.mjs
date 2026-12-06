@@ -93,6 +93,24 @@ test('USB waits for a small host clock lead without changing evidence or accepti
   assert.equal((await pending).kind,'cancelled');
 });
 
+test('USB tolerates a timer waking one millisecond before the wall-clock deadline',async t=>{
+  let wallTime=Date.now();
+  const completedAt=new Date(wallTime+400).toISOString();
+  const data=payload();
+  data.dataMode='live';
+  data.completedAt=completedAt;
+  data.items[0].check.checkedAt=completedAt;
+  data.items[0].expiresAt=new Date(wallTime+300400).toISOString();
+  t.mock.method(Date,'now',()=>wallTime);
+  t.mock.method(globalThis,'setTimeout',(callback,delay)=>{
+    wallTime+=delay-1;
+    queueMicrotask(callback);
+  });
+  const result=await parseUsbDealReply(data,input,requestId);
+  assert.equal(result.kind,'results');
+  assert.equal(result.items[0].check.checkedAt,completedAt);
+});
+
 test('Zeitlimit gilt auch für hängende Tokenlieferanten; verspätete Tokens lösen keinen Abruf aus',async()=>{
   let finish,calls=0;const pending=new Promise(resolve=>{finish=resolve;});
   const result=await client(async()=>{calls++;return response(payload());},{getAccessToken:()=>pending,timeoutMs:20}).search(input);

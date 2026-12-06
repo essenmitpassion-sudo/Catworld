@@ -50,7 +50,8 @@ export async function parseUsbDealReply(raw,input,requestId,signal) {
   const data=record(raw);
   const ahead=typeof data.completedAt==='string' ? Date.parse(data.completedAt)-Date.now() : NaN;
   if(data.requestId===requestId && data.schemaVersion===1 && data.dataMode==='live' && ahead>0 && ahead<=1000) {
-    await new Promise(resolve=>setTimeout(resolve,ahead));
+    // The timer can wake before Date.now() advances to the last whole millisecond.
+    await new Promise(resolve=>setTimeout(resolve,ahead+1));
   }
   if(signal?.aborted)return {kind:'cancelled'};
   return parseDealReply(raw,input,Date.now(),false,requestId);
