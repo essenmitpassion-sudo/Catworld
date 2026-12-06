@@ -1,11 +1,14 @@
 import {m,setText} from './i18n.mjs';
-import {createPilotSession} from './pilot-session.mjs';
+import {createPilotSession,isPilotCallback} from './pilot-session.mjs';
 
 const messages={
   'invalid-email':'Prüfe deine E-Mail-Adresse.',
   'invalid-code':'Gib den sechsstelligen Code ein.',
   'code-rejected':'Der Code ist falsch oder abgelaufen. Versuche es erneut oder fordere einen neuen Code an.',
   'request-rejected':'Die Codeanfrage wurde abgelehnt. Prüfe deine Einladung und versuche es erneut.',
+  'link-required':'Fordere einen neuen Link in dieser App an.',
+  'invalid-link':'Dieser Anmeldelink ist ungültig. Fordere einen neuen Link an.',
+  'link-rejected':'Der Anmeldelink ist abgelaufen oder wurde bereits verwendet. Fordere einen neuen Link an.',
   busy:'Warte kurz, bevor du es erneut versuchst.',
   timeout:'Die Anmeldung hat zu lange gedauert. Versuche es erneut.',
   unavailable:'Die Anmeldung ist gerade nicht erreichbar. Versuche es erneut.',
@@ -27,7 +30,9 @@ export function configuredPilotSession(document,platform) {
   if(!['android','ios'].includes(platform))return null;
   const profile=document.querySelector('meta[name="udi-native-pilot"]');
   if(!profile)return null;
-  return createPilotSession(profile.dataset);
+  const magicLink=profile.dataset.signIn==='magic-link';
+  if(magicLink&&typeof globalThis.Capacitor?.Plugins?.App?.addListener!=='function')return null;
+  return createPilotSession({...profile.dataset,magicLink});
 }
 
 export function bindPilotSignIn({dialog,openButton,searchButton,session,testAccess,onSignOut,onSessionChange,beforeOpen,onOpen,onClose}) {
@@ -38,8 +43,18 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
   const resend=dialog.querySelector('[data-pilot-resend]');
   const status=dialog.querySelector('[role="status"]');
   const introduction=dialog.querySelector('[data-pilot-intro]');
-  const actions=[resend,emailForm.querySelector('[type="submit"]'),codeForm.querySelector('[type="submit"]')];
+  const requestButton=emailForm.querySelector('[type="submit"]');
+  const confirmButton=codeForm.querySelector('[type="submit"]');
+  const actions=[resend,requestButton,confirmButton];
   const controls=[email,code,...actions];
+  if(session.magicLink) {
+    setText(requestButton,m('Anmeldelink anfordern'));
+    setText(resend,m('Neuen Link anfordern'));
+    codeForm.querySelector('label').hidden=true;
+    code.hidden=true;
+    code.required=false;
+    confirmButton.hidden=true;
+  }
   for(const action of actions) {
     action.addEventListener('pointerdown',event=>{
       // Keep the keyboard viewport steady until the complete tap delivers the click.
@@ -91,14 +106,16 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
     anchor?.focus();
     onClose?.(anchor);
   }
-  async function run(action) {
+  async function run(action,callback) {
     if(operation)return;
     const request=new AbortController();
     operation=request;
     const address=email.value;
     const token=code.value;
     for(const control of controls)control.disabled=true;
-    setText(status,m(action==='test'?'Testkonto wird geöffnet …':action==='verify'?'Code wird geprüft …':'Code wird angefordert …'));
+    const progress=action==='test'?'Testkonto wird geöffnet …':action==='verify'?'Code wird geprüft …'
+      :action==='link'?'Anmeldelink wird geprüft …':session.magicLink?'Anmeldelink wird angefordert …':'Code wird angefordert …';
+    setText(status,m(progress));
     let answer;
     try {
       const options={signal:request.signal};
@@ -106,9 +123,10 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
         const {email,code}=session.fixtureCredentials;
         answer=await session.requestCode(email,options);
         if(answer.kind==='code-requested')answer=await session.verifyCode(code,options);
-      } else {
-        answer=action==='verify'?await session.verifyCode(token,options):await session.requestCode(address,options);
-      }
+      } else if(action==='verify')answer=await session.verifyCode(token,options);
+      else if(action==='link')answer=await session.confirmMagicLink(callback,options);
+      else if(session.magicLink)answer=await session.requestMagicLink(address,options);
+      else answer=await session.requestCode(address,options);
     } catch {
       answer={kind:'unavailable'};
     }
@@ -118,6 +136,12 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
     if(answer.kind==='signed-in') {
       updateButton();
       close(searchButton);
+    } else if(answer.kind==='link-requested') {
+      emailForm.hidden=true;
+      codeForm.hidden=false;
+      introduction.hidden=true;
+      resend.focus();
+      setText(status,m('Öffne den Link aus der E-Mail auf diesem Gerät.'));
     } else if(answer.kind==='code-requested') {
       emailForm.hidden=true;
       codeForm.hidden=false;
@@ -126,8 +150,11 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
       code.focus();
       setText(status,testAccess?m('Testcode {code}',session.fixtureCredentials):m('Gib den Code aus deiner E-Mail ein.'));
     } else {
-      setText(status,m(action==='test'?'Testdienst nicht erreichbar. Schliessen und erneut versuchen.':messages[answer.kind]??messages.unavailable));
-      if(action!=='test')(codeForm.hidden?email:code).focus();
+      const message=action==='test'?'Testdienst nicht erreichbar. Schliessen und erneut versuchen.'
+        :session.magicLink&&answer.kind==='request-rejected'?'Die Linkanfrage wurde abgelehnt. Prüfe deine Einladung.'
+        :messages[answer.kind]??messages.unavailable;
+      setText(status,m(message));
+      if(action!=='test')(codeForm.hidden?email:session.magicLink?resend:code).focus();
     }
   }
   openButton.hidden=false;
@@ -143,5 +170,15 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
   emailForm.addEventListener('submit',event=>{event.preventDefault();void run('request');});
   codeForm.addEventListener('submit',event=>{event.preventDefault();void run('verify');});
   resend.addEventListener('click',()=>void run('request'));
+  if(session.magicLink) {
+    const nativeApp=globalThis.Capacitor.Plugins.App;
+    const receive=async ({url}={})=>{
+      if(!isPilotCallback(url)||session.isSignedIn())return;
+      if(!dialog.open)await open();
+      if(dialog.open)await run('link',url);
+    };
+    void nativeApp.addListener('appUrlOpen',value=>void receive(value).catch(()=>{}))
+      .then(()=>nativeApp.getLaunchUrl()).then(receive).catch(()=>{});
+  }
   return {open,close,updateButton};
 }

@@ -17,6 +17,50 @@ test('ältere WebView ohne modalen Dialog aktiviert die Anmeldung nicht',()=>{
   assert.equal(configuredPilotSession(mockDocument,'ios'),null);
 });
 
+test('Magic Link binds the email and callback to an app-generated verifier before opening search',async()=>{
+  const callback='stream.soundweave.udi://auth/callback';
+  const code='34e770dd-9ff9-416c-87fa-43b31d7ef225';
+  const calls=[];
+  let now=1000;
+  const app=createPilotSession({...config,magicLink:true,now:()=>now,fetchImpl:async(url,options)=>{
+    const body=JSON.parse(options.body);
+    calls.push({url,body,headers:options.headers});
+    return url.pathname==='/auth/v1/token'?Response.json(issued):Response.json({});
+  }});
+  assert.equal((await app.confirmMagicLink(callback+'?code='+code)).kind,'link-required');
+  assert.equal(calls.length,0);
+  assert.equal((await app.requestMagicLink(email)).kind,'link-requested');
+  const [request]=calls;
+  assert.equal(request.url.origin,authOrigin);
+  assert.equal(request.url.pathname,'/auth/v1/otp');
+  assert.equal(request.url.searchParams.get('redirect_to'),callback);
+  assert.equal(request.body.create_user,false);
+  assert.equal(request.body.code_challenge_method,'s256');
+  assert.match(request.body.code_challenge,/^[\w-]{43}$/);
+  assert.equal(Object.hasOwn(request.body,'code_verifier'),false);
+  for(const url of [
+    'https://example.com/callback?code='+code,callback+'?code='+code+'&code='+code,
+    callback+'?code='+code+'#access_token=ignored',callback+'?access_token=fixture.token.value',
+    'stream.soundweave.udi://name@auth/callback?code='+code,
+  ])assert.equal((await app.confirmMagicLink(url)).kind,'invalid-link');
+  assert.equal(calls.length,1);
+  assert.equal((await app.confirmMagicLink(callback+'?code='+code)).kind,'signed-in');
+  const session=calls[1];
+  assert.equal(session.url.href,authOrigin+'/auth/v1/token?grant_type=pkce');
+  assert.equal(session.body.auth_code,code);
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(session.body.code_verifier));
+  assert.equal(Buffer.from(digest).toString('base64url'),request.body.code_challenge);
+  assert.equal(app.isSignedIn(),true);
+  assert.match(app.draftScope(),/^[a-f\d]{64}$/);
+  assert.equal((await app.confirmMagicLink(callback+'?code='+code)).kind,'link-required');
+  app.signOut();
+  assert.equal((await app.requestMagicLink(email)).kind,'link-requested');
+  now+=61*60*1000;
+  assert.equal((await app.confirmMagicLink(callback+'?code='+code)).kind,'link-required');
+  assert.equal(calls.length,3);
+  assert.equal(app.isSignedIn(),false);
+});
+
 test('nur der ausdrücklich konfigurierte native Testbuild erhält genau zwei erlaubte HTTPS-Ziele',()=>{
   const env={UDI_AUTH_ORIGIN:authOrigin,UDI_PILOT_SEARCH_ORIGIN:approvedOrigin,UDI_AUTH_PUBLISHABLE_KEY:config.publishableKey};
   assert.deepEqual(nativePilotProfile(env),{connectSrc:"'none'",meta:''});

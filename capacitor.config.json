@@ -4,8 +4,14 @@
   "webDir": "native-dist",
   "loggingBehavior": "none",
   "includePlugins": [
+    "@capacitor/app",
     "@capacitor/preferences"
   ],
+  "plugins": {
+    "App": {
+      "disableBackButtonHandler": true
+    }
+  },
   "server": {
     "cleartext": false
   }

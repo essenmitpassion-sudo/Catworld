@@ -7,9 +7,13 @@ import {nativePilotProfile} from './native-pilot-config.mjs';
 const config=JSON.parse(await readFile(new URL('../capacitor.config.json',import.meta.url),'utf8'));
 assert.equal(config.webDir,'native-dist');assert.equal(config.server.cleartext,false);
 assert(!config.server.url&&!config.server.allowNavigation);assert.equal(config.loggingBehavior,'none');
-assert.deepEqual(config.includePlugins,['@capacitor/preferences']);
-assert.deepEqual(JSON.parse(await readFile(new URL('../android/app/src/main/assets/capacitor.plugins.json',import.meta.url),'utf8')),[{pkg:'@capacitor/preferences',classpath:'com.capacitorjs.plugins.preferences.PreferencesPlugin'}]);
-assert.deepEqual(JSON.parse(await readFile(new URL('../ios/App/App/capacitor.config.json',import.meta.url),'utf8')).packageClassList,['PreferencesPlugin']);
+assert.deepEqual(config.includePlugins,['@capacitor/app','@capacitor/preferences']);
+assert.equal(config.plugins.App.disableBackButtonHandler,true);
+assert.deepEqual(JSON.parse(await readFile(new URL('../android/app/src/main/assets/capacitor.plugins.json',import.meta.url),'utf8')),[
+  {pkg:'@capacitor/app',classpath:'com.capacitorjs.plugins.app.AppPlugin'},
+  {pkg:'@capacitor/preferences',classpath:'com.capacitorjs.plugins.preferences.PreferencesPlugin'}
+]);
+assert.deepEqual(JSON.parse(await readFile(new URL('../ios/App/App/capacitor.config.json',import.meta.url),'utf8')).packageClassList,['AppPlugin','PreferencesPlugin']);
 const destinations=['android/app/src/main/assets/public/','ios/App/App/public/'];
 const files=appFiles.map(([file])=>file).filter(file=>file!=='observations.json');
 const profile=nativePilotProfile(process.env);
@@ -40,8 +44,10 @@ const manifest=await readFile(new URL('../android/app/src/main/AndroidManifest.x
 for(const file of ['android/capacitor-cordova-android-plugins/build.gradle','android/capacitor-cordova-android-plugins/cordova.variables.gradle'])assert((await readFile(new URL('../'+file,import.meta.url),'utf8')).length>0,'Missing generated Android build input: '+file);
 assert(manifest.includes('android:allowBackup="false"'));assert(manifest.includes('android:usesCleartextTraffic="false"'));
 assert(manifest.includes('android.permission.RECORD_AUDIO')&&manifest.includes('android.speech.RecognitionService'));
+assert(manifest.includes('android:scheme="stream.soundweave.udi" android:host="auth" android:path="/callback"'));
 const speechInfo=await readFile(new URL('../ios/App/App/Info.plist',import.meta.url),'utf8');
 assert(speechInfo.includes('NSMicrophoneUsageDescription')&&speechInfo.includes('NSSpeechRecognitionUsageDescription'));
+assert(/<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>stream\.soundweave\.udi<\/string>/.test(speechInfo));
 assert(!speechInfo.includes('NSAppTransportSecurity'));
 const fixturePlist=new URL('../ios/App/App/Info.fixture.plist',import.meta.url);
 if(profile.fixture||profile.usbCatalog) {
@@ -57,7 +63,7 @@ for(const lang of ['de','en']) {
 const packageFile=await readFile(new URL('../ios/App/CapApp-SPM/Package.swift',import.meta.url),'utf8');
 const deps=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).dependencies;
 assert(packageFile.includes('exact: "'+deps['@capacitor/ios']+'"'));
-assert(packageFile.includes('CapacitorPreferences'));
+assert(packageFile.includes('CapacitorApp')&&packageFile.includes('CapacitorPreferences'));
 const privacy=await readFile(new URL('../ios/App/App/PrivacyInfo.xcprivacy',import.meta.url),'utf8');
 assert(privacy.includes('NSPrivacyAccessedAPICategoryUserDefaults')&&privacy.includes('CA92.1'));
 assert((await readFile(new URL('../ios/App/App.xcodeproj/project.pbxproj',import.meta.url),'utf8')).includes('PrivacyInfo.xcprivacy in Resources'));

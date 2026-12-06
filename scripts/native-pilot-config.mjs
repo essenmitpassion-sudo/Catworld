@@ -17,6 +17,6 @@ export function nativePilotProfile(env) {
   });
   const connectSrc=authOrigin+' '+approvedOrigin;
   // The validator accepts canonical HTTPS origins and a public key alphabet.
-  const meta=`<meta name="udi-native-pilot" data-auth-origin="${authOrigin}" data-publishable-key="${publishableKey}" data-approved-origin="${approvedOrigin}">`;
+  const meta=`<meta name="udi-native-pilot" data-sign-in="magic-link" data-auth-origin="${authOrigin}" data-publishable-key="${publishableKey}" data-approved-origin="${approvedOrigin}">`;
   return {connectSrc,meta};
 }

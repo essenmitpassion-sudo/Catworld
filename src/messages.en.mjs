@@ -1,5 +1,14 @@
 // Gettext-style controlled UI messages. Never use for raw merchant/user text.
 const base = {
+  "Anmeldelink anfordern":"Request sign-in link",
+  "Neuen Link anfordern":"Request a new link",
+  "Anmeldelink wird angefordert …":"Requesting the sign-in link …",
+  "Anmeldelink wird geprüft …":"Checking the sign-in link …",
+  "Öffne den Link aus der E-Mail auf diesem Gerät.":"Open the link in your email on this device.",
+  "Fordere einen neuen Link in dieser App an.":"Request a new link in this app.",
+  "Dieser Anmeldelink ist ungültig. Fordere einen neuen Link an.":"This sign-in link is invalid. Request a new link.",
+  "Der Anmeldelink ist abgelaufen oder wurde bereits verwendet. Fordere einen neuen Link an.":"This sign-in link has expired or was already used. Request a new link.",
+  "Die Linkanfrage wurde abgelehnt. Prüfe deine Einladung.":"The link request was rejected. Check your invitation.",
   "Chat-Antwort prüfen":"Review chat answer",
   "Antwort mit Händlerlinks einfügen":"Paste an answer with merchant links",
   "Händlerlinks anzeigen":"Show merchant links",

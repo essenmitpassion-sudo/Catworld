@@ -1100,7 +1100,9 @@ try {
     await noOverflow();await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:adapter.identifier});
     console.log('Native boundary simulation passed for '+platform+' (browser test; no native emulator/device claim)');
   }
-  if(!live&&!layoutOnly)for(const [platform,language] of [['android','de'],['ios','en']]) {
+  if(!live&&!layoutOnly)for(const [platform,language,magicLink=false] of [
+    ['android','de'],['ios','en'],['android','de',true],['ios','en',true]
+  ]) {
     await closeTestServer();
     app=server(appOptions);
     app.listen(0,'127.0.0.1');
@@ -1117,7 +1119,8 @@ try {
           window.qaCancelledForAccount++;
           window.qaStopConfirmed=resolve;
         }),
-      }}};
+      },App:{addListener:async(name,listener)=>{if(name==='appUrlOpen')window.qaLinkOpen=listener;},
+        getLaunchUrl:async()=>undefined}}};
       localStorage.setItem('udi.language.v1',${JSON.stringify(language)});
       localStorage.setItem('udi.searches.v1',JSON.stringify([{query:'Previous local wish',maxPrice:'',condition:'any',completeCostsOnly:false}]));
       const authOrigin='https://abcdefghijklmnopqrst.supabase.co';
@@ -1127,6 +1130,7 @@ try {
         const meta=document.createElement('meta');
         meta.name='udi-native-pilot';
         Object.assign(meta.dataset,{authOrigin,approvedOrigin,publishableKey:'sb_publishable_synthetic_qa'});
+        if(${magicLink})meta.dataset.signIn='magic-link';
         document.head.append(meta);
         attach.disconnect();
       });
@@ -1138,6 +1142,10 @@ try {
         const address=new URL(url,location.href);
         if(![authOrigin,approvedOrigin].includes(address.origin))return original(url,options);
         window.qaPilotCalls.push(address.pathname);
+        if(address.pathname.endsWith('/token')) {
+          if(address.searchParams.get('grant_type')!=='pkce'||!JSON.parse(options.body).code_verifier)throw Error('Expected a bound code exchange');
+          return Response.json({access_token:'synthetic.account.session',token_type:'bearer',expires_in:120});
+        }
         if(address.pathname.endsWith('/otp'))return Response.json({});
         if(address.pathname.endsWith('/verify'))return JSON.parse(options.body).token==='123456'
           ?Response.json({access_token:'synthetic.account.session',token_type:'bearer',expires_in:120})
@@ -1160,6 +1168,28 @@ try {
     assert(await evaluate("document.querySelector('#suche .suggestions').hidden && document.querySelector('#hilfe [data-example]').hidden"),'the protected user flow starts from a personal query, without fixed examples');
     await pointerClick('#pilot-enter');
     await until(()=>evaluate("document.querySelector('#pilot-sign-in').open"),'first action opens sign-in');
+    if(magicLink) {
+      const waitForEmail=language==='de'?'Öffne den Link aus der E-Mail auf diesem Gerät.':'Open the link in your email on this device.';
+      const resume='stream.soundweave.udi://auth/callback?code=34e770dd-9ff9-416c-87fa-43b31d7ef225';
+      await until(()=>evaluate("typeof window.qaLinkOpen==='function' && document.activeElement.id==='pilot-email'"),'magic link is routed to the installed-app boundary');
+      await type('pilot@example.test');
+      await pointerClick('[data-pilot-email] button');
+      await until(()=>evaluate(`document.querySelector('#pilot-sign-in [role=status]').textContent===${JSON.stringify(waitForEmail)}`),'magic link instructions visible');
+      assert(await evaluate("document.querySelector('#pilot-code').hidden"),'Magic Link profile has no six-digit input');
+      await evaluate("window.qaLinkOpen({url:'https://other.example/callback?code=abcdefgh'})");
+      assert.deepEqual(await evaluate('window.qaPilotCalls'),['/auth/v1/otp']);
+      await evaluate(`window.qaLinkOpen({url:${JSON.stringify(resume)}})`);
+      await until(()=>evaluate("!document.querySelector('#pilot-sign-in').open && !document.querySelector('.search-desk').hidden"),'callback opens authenticated search');
+      assert.deepEqual(await evaluate('window.qaPilotCalls'),['/auth/v1/otp','/auth/v1/token'],'code exchange never starts a search');
+      await send('Page.reload');
+      await until(()=>evaluate("typeof window.qaLinkOpen==='function' && !document.querySelector('#pilot-entry').hidden"),'pilot session expires across reload');
+      await evaluate(`window.qaLinkOpen({url:${JSON.stringify(resume)}})`);
+      await until(()=>evaluate("document.querySelector('#pilot-sign-in').open && !!document.querySelector('#pilot-sign-in [role=status]').textContent"),'old link on a restarted app offers a fresh link');
+      assert.deepEqual(await evaluate('window.qaPilotCalls'),[]);
+      await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
+      console.log('Magic-link UI passed for '+platform+' / '+language+' (synthetic provider and native callback)');
+      continue;
+    }
     await pointerClick('[data-pilot-close]');
     await pointerClick('#pilot-prepare');
     assert.equal(await evaluate("document.querySelector('.primary-search').textContent.trim()"),language==='de'?'Zur Suche anmelden':'Sign in to search');
