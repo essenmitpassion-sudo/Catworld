@@ -197,8 +197,19 @@ try {
     })()`);
     await until(()=>evaluate("document.querySelector('#web-results').textContent.includes("+JSON.stringify(expected)+")"),
       'digital search explains the missing source');
-    assert(await evaluate("!document.querySelector('#web-results article, #web-results a')"),
-      'no digital deal or checkout link is shown without an approved source');
+    assert(await evaluate("!document.querySelector('#web-results article')"),
+      'the unmatched digital search must not show a checked offer');
+    const merchantLinks='#web-results [data-manual-key-merchants]';
+    assert(await evaluate(`document.querySelector('${merchantLinks}')?.open===false`),
+      'known merchant pages are available behind a closed manual disclosure');
+    await click(merchantLinks+' summary');
+    assert(await evaluate(`(()=>{const disclosure=document.querySelector('${merchantLinks}');return disclosure.textContent.includes(document.documentElement.lang==='de-CH'?'Gesamtpreis, Verfügbarkeit und Gutschein sind ungeprüft.':'Total price, availability and coupon are unverified.')})()`));
+    assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('${merchantLinks} a'), a=>[a.textContent,a.href,a.target])`),[
+      ['Loaded','https://www.loaded.com/warhammer-40000-dawn-of-war-iv-commander-edition-pc-steam?__currency=chf','_blank'],
+      ['Gamesplanet','https://de.gamesplanet.com/game/warhammer-40-000-dawn-of-war-iv-commander-edition-steam-key--7858-2','_blank']
+    ]);
+    assert(await evaluate(`performance.getEntriesByType('resource').every(entry=>!['www.loaded.com','de.gamesplanet.com'].includes(new URL(entry.name).hostname))`),
+      'opening the manual disclosure never starts a merchant request');
     await click('#web-results button');
     await until(()=>evaluate(`location.hash==='#suche' && document.querySelector('#search-query').value===${JSON.stringify(query)}`),
       'return to unchanged digital search');
@@ -985,7 +996,7 @@ try {
     await evaluate("document.querySelector('#results button').scrollIntoView({block:'center',behavior:'instant'})");
     assert(await evaluate("(()=>{const button=document.querySelector('#results button'),r=button.getBoundingClientRect(),main=document.querySelector('main').getBoundingClientRect();return r.top>=main.top && r.bottom<=main.bottom && button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()"),'save action is visible and unobscured after showing the submitted outcome');
     await captureBoundary(platform,'en-error',send);
-    assert(await evaluate("!document.querySelector('.share-search').offsetHeight && !document.querySelector('#web-results article a')"),'no fake live or sharing actions');
+    assert(await evaluate("!document.querySelector('.share-search').offsetHeight && !document.querySelector('#web-results article a, [data-manual-key-merchants]')"),'a hardware request without a service has no fake live or digital merchant actions');
     assert(await evaluate("performance.getEntriesByType('resource').every(entry=>!entry.name.includes('/api/discovery')&&!entry.name.includes('observations.json'))"),'native path never falls back to device API or bundled observations');
     assert(await evaluate("document.querySelector('#native-runtime-status').getBoundingClientRect().height>0"),'service warning survives submitted search');
     if(['android','ios'].includes(platform)) {
@@ -1039,6 +1050,21 @@ try {
     assert(await evaluate("(()=>{const r=document.querySelector('.native-settings-panel').getBoundingClientRect();return r.left>=0 && r.right<=innerWidth})()"),'settings remain within the screen with enlarged text');
     await pointerClick('.native-settings summary');
     await evaluate("document.documentElement.style.fontSize=''");
+    if(platform!=='unsupported') {
+      await pointerClick('nav a[href="#suche"]');
+      await checkDigitalKeyGap('not connected');
+      if(platform==='android') {
+        for(const strictCosts of [true,false]) {
+          await evaluate(`(()=>{const field=document.querySelector('#search-query');
+            if(!${strictCosts})field.value='Dawn of War IV Standard Edition – Steam-Key, Schweiz';
+            field.form.elements.completeCostsOnly.checked=${strictCosts};
+            field.dispatchEvent(new Event('input',{bubbles:true}));field.form.requestSubmit()})()`);
+          await until(()=>evaluate("document.querySelector('#web-results').textContent.includes('not connected')"),'unconnected error for the narrower request');
+          assert(await evaluate("!document.querySelector('#web-results a')"),'verified-cost filter and unsupported editions must hide the manual path');
+          await click('#web-results button');
+        }
+      }
+    }
     await noOverflow();await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:adapter.identifier});
     console.log('Native boundary simulation passed for '+platform+' (browser test; no native emulator/device claim)');
   }

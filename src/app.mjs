@@ -1,7 +1,7 @@
 import { catalog, search, compare, costFields, directLink, isAmount, maxObservationAge } from './deals.mjs';
 import { criteriaFor, knownRamModuleCount, unverifiedCriteriaFor } from './criteria.mjs';
 import {catalogueCategories} from './catalog.mjs';
-import {digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
+import {digitalKeyMerchantPages,digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
 import { readSearches, storeSearch, removeSearch, searchStorageKey } from './saved-searches.mjs';
 import {createSearchPersistence,nativeSearchPreferences} from './search-persistence.mjs';
 import {bindDailyUpdate} from './daily-update.mjs';
@@ -555,11 +555,25 @@ function appendUnverifiedCriteria(target,result) {
   target.append(list);
 }
 
+function appendManualKeyMerchants(note, request) {
+  const pages=digitalKeyMerchantPages(request);
+  if(fixtureMode || activeCriteria?.completeCostsOnly || !pages.length)return;
+  const disclosure=element('details',null,'offer-details');
+  disclosure.dataset.manualKeyMerchants='';
+  disclosure.append(element('summary',m('Händlerseiten selbst prüfen')),
+    element('p',m('Gesamtpreis, Verfügbarkeit und Gutschein sind ungeprüft.'),'muted'));
+  const actions=element('div',null,'actions');
+  for(const {seller,url} of pages)actions.append(link(seller,url,'button',true));
+  disclosure.append(actions);
+  note.append(disclosure);
+}
+
 function renderWebResults(result, query) {
   clearTimeout(resultsExpiry);
   const target = get('web-results');
   offerDetails.clear();
   try{searchContext(result);}catch(error){target.replaceChildren(message(m('Bitte prüfe deine Kaufkriterien'),uiError(error)));return;}
+  const digitalKey=digitalKeyRequest(query);
   if(!result.testData)observations = applyChecks(observations, catalog, result);
   refreshAtExpiry();
   if (!get('passport').hidden || !get('vergleich').hidden) renderRoute();
@@ -577,7 +591,6 @@ function renderWebResults(result, query) {
     return;
   }
   if(result.kind==='outside-catalog') {
-    const digitalKey=digitalKeyRequest(query);
     let note;
     if (digitalKey) {
       note=message(m('Steam-Key für die Schweiz noch nicht verifiziert'),
@@ -593,6 +606,7 @@ function renderWebResults(result, query) {
     edit.type='button';
     edit.addEventListener('click',backToSearch);
     note.append(edit);
+    if(!result.testData)appendManualKeyMerchants(note,digitalKey);
     if(usbCatalogMode && digitalKey===undefined) {
       const disclosure=element('details',null,'offer-details');
       disclosure.append(element('summary',m('Prüfbare Produkte ansehen')));
@@ -684,10 +698,10 @@ function renderWebResults(result, query) {
     next.type='button';
     next.addEventListener('click',()=>retry?void submit(query,outcomeDraft.scope):backToSearch());
     note.append(next);
+    if(result.kind==='native-unavailable')appendManualKeyMerchants(note,digitalKey);
     target.replaceChildren(note);
     return;
   }
-  const digitalKey=digitalKeyRequest(query);
   const now=Date.now();
   const current = digitalKey ? result.items.filter(item=>item.check.availability==='active'
     && Date.parse(item.expiresAt)>now && matchesDigitalKey(item.check.digitalKey,digitalKey)) : result.items;

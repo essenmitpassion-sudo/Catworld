@@ -347,6 +347,8 @@ const extra = {
   "Steam-Key · Aktivierung in der Schweiz bestätigt":"Steam key · activation in Switzerland confirmed",
   "Steam-Key für die Schweiz noch nicht verifiziert":"Steam key for Switzerland not verified yet",
   "Für diese Edition fehlt ein prüfbares Angebot mit belegter Schweizer Aktivierung.":"An offer for this edition with verified activation in Switzerland is still missing.",
+  "Händlerseiten selbst prüfen":"Check merchant pages yourself",
+  "Gesamtpreis, Verfügbarkeit und Gutschein sind ungeprüft.":"Total price, availability and coupon are unverified.",
   "Diese digitale Suche wird im Pilot noch nicht unterstützt":"This digital search is not yet supported in the pilot",
   "Günstigster bestätigter Endpreis der geprüften Treffer":"Lowest confirmed total among checked offers",
   "Kein kaufbereiter Treffer belegt":"No purchase-ready offer verified",

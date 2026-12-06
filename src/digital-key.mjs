@@ -2,6 +2,10 @@
 const commanderKey = Object.freeze({
   productId:'steam:2272360', edition:'commander', platform:'steam', delivery:'key', activationCountry:'CH',
 });
+const commanderMerchantPages = Object.freeze([
+  Object.freeze({seller:'Loaded',url:'https://www.loaded.com/warhammer-40000-dawn-of-war-iv-commander-edition-pc-steam?__currency=chf'}),
+  Object.freeze({seller:'Gamesplanet',url:'https://de.gamesplanet.com/game/warhammer-40-000-dawn-of-war-iv-commander-edition-steam-key--7858-2'}),
+]);
 const game=/\bdawn of war (?:iv|4)\b/u;
 const key=/\bsteam (?:key|schlüssel|schluessel)\b/u;
 const edition=/\bcommander edition\b/u;
@@ -14,6 +18,11 @@ export function digitalKeyRequest(query) {
     || /\bstandard edition\b/u.test(words)
     || /\b(?:ohne|kein(?:e|en)?|without|no|not) (?:the |die |den |einen )?(?:commander edition|steam (?:key|schlüssel|schluessel))\b/u.test(words)) return null;
   return commanderKey;
+}
+
+/** @param {ReturnType<typeof digitalKeyRequest>} request */
+export function digitalKeyMerchantPages(request) {
+  return request===commanderKey ? commanderMerchantPages : [];
 }
 
 /** @param {unknown} proof @param {ReturnType<typeof digitalKeyRequest>} required */
