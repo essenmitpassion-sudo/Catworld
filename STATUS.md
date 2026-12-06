@@ -8,7 +8,9 @@ Android und iOS bestanden je einen Emulator-/Simulatorlauf ohne Dienst und einen
 
 Auf `1173470` bestanden erneut beide Android-Profile. Beide iOS-Simulatorläufe stoppten nach erfolgreicher Kompilierung an einer Abweichung im eingetippten Suchtext. [Aktueller Plattformbefund](docs/evidence/2026-12-03-android-without-usb.md#ios-eingabeabweichung-auf-1173470--06122026).
 
-Der XCTest-Prüftreiber wartet auf den vollständigen Suchtext. Screenshots und späterer Accessibility-Baum belegten die korrekte Eingabe im fehlgeschlagenen Lauf. Der neue Mac-Lauf auf `51eaad0` prüft den Übergang erneut. Gamesplanet-Steam-Produktlinks sind im lokalen Chat-Import manuell nutzbar. Der Commander-Edition-Vergleich hat für Loaded CHF 59.79 Artikelpreis, Bestand und CH-Aktivierung belegt. Schweizer Steuerbetrag und verbindlicher Gesamtpreis bleiben offen. [Kaufentscheidungsfall](docs/PILOT-ECONOMY.md#digitaler-kaufentscheidungsfall--06122026).
+Der iOS-Standardlauf auf `51eaad0` bestand nach der Korrektur des XCTest-Eingabewerts. Im iOS-Testdienstlauf wurde der bestätigte Testpreis angezeigt. Ein späterer Tipp erreichte den Dienst nicht und wird mit der Tastaturbereichsprüfung erneut geprüft. Auf Android traf ein Tipp im Testdienstprofil die Navigation. Der Prüftreiber zeichnet dafür im Fehlerfall den genauen Sichtbereich auf. [Plattformbefunde](docs/evidence/2026-12-03-android-without-usb.md#nach-dem-warten-auf-den-ios-eingabewert--06122026).
+
+Die separat signierte Android-APK `3da21d9` startete im lokalen Emulator und zeigte den Gamesplanet-Direktlink im Chat-Import. Der Commander-Edition-Vergleich hat für Loaded CHF 59.79 Artikelpreis, Bestand und CH-Aktivierung belegt. Schweizer Steuerbetrag und verbindlicher Gesamtpreis bleiben offen. [APK-Nachweis](docs/evidence/2026-12-03-android-without-usb.md#gamesplanet-test-apk--06122026) · [Kaufentscheidungsfall](docs/PILOT-ECONOMY.md#digitaler-kaufentscheidungsfall--06122026).
 
 ## Cloudflare-Zugang · 04.12.2026
 

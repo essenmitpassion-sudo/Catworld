@@ -23,7 +23,12 @@ export function androidControls({send,evaluate},diagnose) {
     assert(Date.now()-stableSince>=500,'Native layout did not settle: '+selector);
     assert(point,'Missing native UI action: '+selector);
     assert(await evaluate(`(()=>{const n=document.querySelector(${JSON.stringify(selector)}),hit=document.elementFromPoint(${point.x},${point.y});return n===hit||n?.contains(hit);})()`),'Native UI action obscured');
-    await evaluate(`window.udiQATap=null;document.addEventListener('click',e=>{const n=document.querySelector(${JSON.stringify(selector)});window.udiQATap={hit:n===e.target||n?.contains(e.target),target:e.target.id||e.target.tagName,point:[e.clientX,e.clientY]};},{capture:true,once:true})`);
+    await evaluate(`window.udiQATap=null;document.addEventListener('click',e=>{
+      const n=document.querySelector(${JSON.stringify(selector)}), viewport=visualViewport;
+      window.udiQATap={hit:n===e.target||n?.contains(e.target),target:e.target.id||e.target.tagName,point:[e.clientX,e.clientY],
+        viewport:[innerWidth,innerHeight,viewport?.height,viewport?.offsetTop,viewport?.offsetLeft],
+        navigationTop:document.querySelector('nav')?.getBoundingClientRect().top};
+    },{capture:true,once:true})`);
     if(touch) {
       await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
       await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -33,7 +38,7 @@ export function androidControls({send,evaluate},diagnose) {
     }
     await wait('window.udiQATap!==null');
     const actual=await evaluate('window.udiQATap');
-    assert.equal(actual.hit,true,'Native click must reach '+selector+' · '+JSON.stringify(actual));
+    assert.equal(actual.hit,true,'Native click must reach '+selector+' · '+JSON.stringify({before:JSON.parse(previous),actual}));
   };
   return {tap,wait};
 }

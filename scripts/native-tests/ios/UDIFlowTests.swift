@@ -1,6 +1,9 @@
 import XCTest
 
 final class UDIFlowTests: XCTestCase {
+    // The iOS accessory toolbar can sit above XCTest's keyboard frame.
+    private let keyboardAccessoryClearance: CGFloat = 60
+
     private func assertSearchText(_ expected: String, in field: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         // WebKit can finish displaying typed text before XCTest reads the new accessibility value.
         let typed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
@@ -55,7 +58,8 @@ final class UDIFlowTests: XCTestCase {
                 var visible = surface.frame
                 let keyboard = app.keyboards.firstMatch
                 if keyboard.exists {
-                    visible.size.height = max(0, min(visible.maxY, keyboard.frame.minY) - visible.minY)
+                    let accessoryTop = keyboard.frame.minY - keyboardAccessoryClearance
+                    visible.size.height = max(0, min(visible.maxY, accessoryTop) - visible.minY)
                 }
                 if control.isHittable && visible.insetBy(dx: 0, dy: 6).contains(control.frame) {
                     control.tap()
@@ -291,8 +295,7 @@ final class UDIFlowTests: XCTestCase {
             func submitReachable() -> Bool {
                 var viewport = content.frame
                 if keyboard.exists {
-                    // The iOS accessory toolbar can sit above XCTest's keyboard frame.
-                    let accessoryTop = keyboard.frame.minY - 60
+                    let accessoryTop = keyboard.frame.minY - keyboardAccessoryClearance
                     viewport.size.height = max(0, min(viewport.maxY, accessoryTop) - viewport.minY)
                 }
                 return submit.isHittable && viewport.insetBy(dx: 0, dy: 10).contains(submit.frame)
