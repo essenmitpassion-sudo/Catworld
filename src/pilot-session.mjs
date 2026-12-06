@@ -49,14 +49,20 @@ async function readConfirmation(response) {
   return {token,expires};
 }
 
+export function validatePilotSearchOrigin(approvedOrigin) {
+  const service=new URL(approvedOrigin);
+  if(service.protocol!=='https:' || service.origin!==approvedOrigin || service.port
+    || !service.hostname.includes('.') || /^[\d.]+$/.test(service.hostname)
+    || /(?:^|\.)(?:localhost|local|internal)$/.test(service.hostname))throw new TypeError('Invalid pilot configuration');
+  return approvedOrigin;
+}
+
 // A pilot session lives only as long as this app instance. The protected API
 // independently verifies the token before any account-scoped operation.
 export function validatePilotConfig({authOrigin,publishableKey,approvedOrigin}={}) {
-  const service=new URL(approvedOrigin);
-  if(typeof authOrigin!=='string' || !projectOrigin.test(authOrigin) || typeof publishableKey!=='string' || !publishable.test(publishableKey)
-    || service.protocol!=='https:' || service.origin!==approvedOrigin || service.port || approvedOrigin===authOrigin
-    || !service.hostname.includes('.') || /^[\d.]+$/.test(service.hostname)
-    || /(?:^|\.)(?:localhost|local|internal)$/.test(service.hostname))throw new TypeError('Invalid pilot configuration');
+  validatePilotSearchOrigin(approvedOrigin);
+  if(typeof authOrigin!=='string' || !projectOrigin.test(authOrigin) || typeof publishableKey!=='string'
+    || !publishable.test(publishableKey) || approvedOrigin===authOrigin)throw new TypeError('Invalid pilot configuration');
   return {authOrigin,publishableKey,approvedOrigin};
 }
 
