@@ -14,6 +14,7 @@ const base = {
   "Händlerlinks anzeigen":"Show merchant links",
   "{product} prüfen":"Check {product}",
   "Händlerlinks aus dem Chat. Preis, Bestand und Gutschein sind ungeprüft.":"Merchant links from the chat. Price, stock and coupon are unverified.",
+  "Versandbedingungen":"Shipping terms",
   "Keine unterstützten Händlerlinks. Füge die Antwort mit direkten Produktlinks ein.":"No supported merchant links. Paste the answer with direct product links.",
   "Rechercheauftrag für einen Chat":"Research brief for a chat",
   "Prüfe den Text vor dem Einfügen in deinen Chat.":"Review the text before pasting it into your chat.",

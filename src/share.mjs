@@ -103,6 +103,7 @@ const reviewMerchants = [
   {seller:'BRACK',host:'www.brack.ch',path:/^\/[a-z0-9][a-z0-9-]*-\d{5,10}\/?$/},
   {seller:'Gamesplanet',host:'de.gamesplanet.com',path:/^\/game\/[a-z0-9-]+-steam-key--\d+-\d+\/?$/}
 ];
+const manualRetailerIds=['digitec.ch','interdiscount.ch'];
 
 export function chatMerchantLinks(text) {
   if(typeof text!=='string'||text.length>16000)return [];
@@ -115,7 +116,7 @@ export function chatMerchantLinks(text) {
       url.hostname===entry.host || (entry.host.startsWith('www.') && url.hostname===entry.host.slice(4))
     )&&entry.path.test(url.pathname));
     const source=sourceFor(url);
-    if(!manual&&source?.id!=='digitec.ch'&&!pilotSourceDomains.includes(source?.id))continue;
+    if(!manual&&!manualRetailerIds.includes(source?.id)&&!pilotSourceDomains.includes(source?.id))continue;
     url.hostname=manual?.host??source.hostname;
     url.hash='';
     url.search=manual?.currency?new URLSearchParams({__currency:manual.currency}).toString():'';
@@ -152,6 +153,8 @@ export function setupChatReview(panel, link, checkProduct) {
     const rows=links.map(({seller,url})=>{
       const row=document.createElement('li');
       row.append(link(seller,url,'',true));
+      const shippingInfo=sourceFor(new URL(url))?.shippingInfo;
+      if(shippingInfo)row.append(' · ',link(m('Versandbedingungen'),shippingInfo,'',true));
       return row;
     });
     for(const product of checkProduct?chatCatalogProducts(links):[]) {

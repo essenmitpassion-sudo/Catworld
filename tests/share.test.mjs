@@ -87,20 +87,22 @@ test('chat review identifies a catalogued variant once from either exact retaile
   assert.deepEqual(sharing.chatCatalogProducts(sharing.chatMerchantLinks(digital+' '+unrelated)),[]);
 });
 
-test('chat review shows BRACK and Digitec product links without automatic verification',()=>{
+test('chat review shows BRACK, Digitec and Interdiscount product links without automatic verification',()=>{
   const brack='https://www.brack.ch/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209';
   const digitec='https://www.digitec.ch/de/s1/product/samsung-990-pro-2000-gb-m2-2280-ssd-22097721';
+  const interdiscount='https://www.interdiscount.ch/de/product/samsung-t7-shield-usb-typ-c-1000-gb-schwarz-0006155089';
   const answer=[
     'CHF 399 – Versand gratis laut Chat',
     '[BRACK]('+brack+'/?utm_source=chat#price)',
     brack.replace('www.',''),
     digitec+'?utm_campaign=chat',
+    interdiscount+'?utm_source=chat#price',
     'https://www.brack.ch/cart/',
     'https://www.brack.ch.example/product-1425209',
     'https://www.digitec.ch/de/s1/category/ssd-2000'
   ].join('\n');
   const links=sharing.chatMerchantLinks(answer);
-  assert.deepEqual(links,[{seller:'BRACK',url:brack},{seller:'Digitec',url:digitec}]);
+  assert.deepEqual(links,[{seller:'BRACK',url:brack},{seller:'Digitec',url:digitec},{seller:'Interdiscount',url:interdiscount}]);
   assert.deepEqual(sharing.chatCatalogProducts(links),[]);
 });
 

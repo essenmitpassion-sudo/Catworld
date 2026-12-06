@@ -1,0 +1,26 @@
+# Geschützter HTTPS-Pilot · 06.12.2026
+
+## Cloudflare und Supabase
+
+- Einrichtungsstand `1875019`. Der Dashboardbeleg zeigt Worker `udi`, Version `2e94ccc2-20e5-422f-85c6-9e9a0160ce6d` aus `ea257e9`, 100 % Verkehr und `OFFER_BUDGET` (`udi_OfferBudget`). Anschliessend wurden die drei Auth-Secrets im Worker hinterlegt. Dieser Dashboardbeleg stammt vor dem neuen App-Build.
+- Der erneute Aufruf von `npm run pilot:remote-check` endete vor dem Netzwerkzugriff wegen fehlender Konfigurationswerte. Für `udi.soundweave.stream` war weiterhin keine DNS-Adresse auflösbar. Die Ablehnung ohne Sitzung auf dem echten HTTPS-Dienst und der echte Händlerabruf mit Pilotkonto stehen separat aus.
+- Neue Supabase-Free-Projekte verwenden mit dem Standardversand die Standard-Mailvorlage. Ein eingerichteter und freigegebener UDI-SMTP-Anschluss war nicht nachweisbar. Der native Pilot nutzt den Standard-Magic-Link mit PKCE. Für den Live-Test gibt es ein bestätigtes Konto. Der Standardversand ist auf Projektteam-Adressen und zwei Mails pro Stunde begrenzt. [Mailvorlage](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier) · [Standardversand](https://supabase.com/docs/guides/auth/auth-smtp).
+- Betreiberaktion nach Freigabe. In Cloudflare **Workers & Pages → udi → Settings → Domains & Routes → Add → Custom Domain** und `udi.soundweave.stream`. In Supabase **udi-pilot → Authentication → URL Configuration → Redirect URLs → Add URL** und `stream.soundweave.udi://auth/callback`. Danach die öffentlichen Projektdaten im lokalen Pilotprofil bereitstellen. [Konfiguration und anschliessende Tests](../SERVICE.md#standard-magic-link-im-geschützten-pilot).
+
+## Native App
+
+- Magic Link `38ccf3c`, native Korrektur `a27a184`. Die erste Pilot-APK blieb vor dem App-Start hängen, weil Capacitors direkte Listenerregistrierung eine Callback-ID zurückgab und die App ein Promise erwartete. Der Fehler betraf App-Link und Android-Teilen. Die Paketierung der Testprofile auf Android und iOS scheiterte zudem an einer veralteten Einfügestelle für die isolierte Anmeldung. Die lokale native Paketprüfung besteht wieder für das Testprofil. [Korrigierter nativer Prüflauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47663021767).
+- Android 36 im isolierten Emulator, ohne USB-Handy. Pilot-APK 1.2, Versionscode 3. Native Paketprüfung und Gradle-Build bestanden. SHA-256 `dd6b80aa4a4a9d206c50f97dfa185c697110e5eb7a2099d0a7826c07a3013f62`. Das lokale Testpaket enthält synthetische Profilwerte. Die zuvor gesicherte Handy-APK bleibt separat.
+- Android öffnete den exakten Callback in UDI. Nach Kaltstart verlangte UDI einen neuen Link. Beim Rücksprung in den weiterlaufenden Prozess akzeptierte UDI den einmaligen Code und öffnete die Suche. Der App-Client übergab die eingetippte Suche mit der so erhaltenen Testsitzung an den simulierten Dienst. Das Betriebssystem löste beide App-Links aus. Texteingabe und Suchen wurden im WebView-Prüftreiber ausgelöst. Echte E-Mail-Zustellung, das echte Auth-Token, dauerhafte Anmeldung nach Prozessende und Mobilfunksuche bleiben ungeprüft.
+- 251 Tests, Typprüfung, Build und vollständiger Chromium-Smoke bestanden. Der Browser prüfte den Magic-Link-Ablauf für Android/DE und iOS/EN mit synthetischem Provider. Der Rücksprung aus einer echten Mail auf iOS und die Prüfung am physischen Gerät bleiben offen.
+
+## Frischer Chat-Import und CH/3000
+
+Ein öffentlicher ChatGPT-Gastlauf nannte für die schwarze Samsung T7 Shield 1 TB (`MU-PE1T0S/EU`) Interdiscount mit Gratislieferung und DQ Solutions mit offenem Versand. Android übergab einen gekürzten Ausschnitt über `ACTION_SEND text/plain`. In der installierten APK erschienen beide bereinigten Produktlinks und unter DQ die offiziellen Versandbedingungen. Die App behandelte Preis und Versand aus dem Chat weiterhin als ungeprüft. Die Übergabe aus einer persönlich installierten Chat-App bleibt offen.
+
+| Quelle | Separat belegtes Ergebnis |
+|---|---|
+| DQ Solutions | Der zugelassene UDI-Abruf um 15:46:39 Schweizer Zeit lieferte HTTP 200, die exakte Teilenummer, verfügbaren Bestand und CHF 239.00. Für Schweizer Standardlieferung nennt der Händler portofreien Versand und CHF 8 Mindermengenzuschlag unter CHF 49. Laut AGB sind Steuern und gesetzliche Gebühren im Artikelpreis enthalten. Ein zahlungs- und adressbezogener Abschlussbetrag für Bern 3000 wurde nicht erhoben. [Produkt](https://www.dq-solutions.ch/de/samsung-1-tb-t7-shield-portable-ssd-schwarz-hs1114) · [Versand](https://www.dq-solutions.ch/de/wissenswert/versandinformationen) · [AGB](https://www.dq-solutions.ch/de/wissenswert/agb). |
+| Interdiscount | Die öffentlich geprüfte Produktseite führte die exakte Teilenummer, CHF 219.95, einen Lieferzeitraum und Gratislieferung. UDI bietet den Direktlink zur manuellen Prüfung an. Der automatische Abruf ist im Pilot für diese Quelle nicht freigegeben. Ein Abschlussbetrag für Bern 3000 steht aus. [Produkt](https://www.interdiscount.ch/de/product/samsung-t7-shield-usb-typ-c-1000-gb-schwarz-0006155089). |
+
+UDI-09 bleibt offen. Die App verlinkt die DQ-Regeln. Die gemeinsame Preislogik rechnet mit Kostenbeträgen, die dem konkreten Angebot im vereinbarten Lieferkontext zugeordnet sind.
