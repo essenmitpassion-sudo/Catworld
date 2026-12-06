@@ -100,7 +100,8 @@ export function setupResearchBrief(panel,getDraft) {
 const reviewMerchants = [
   {seller:'GamersGate',host:'www.gamersgate.com',path:/^\/en-ch\/product\/[a-z0-9-]+\/?$/},
   {seller:'Loaded',host:'www.loaded.com',path:/^\/[a-z0-9-]+-pc-steam\/?$/,currency:'chf'},
-  {seller:'BRACK',host:'www.brack.ch',path:/^\/[a-z0-9][a-z0-9-]*-\d{5,10}\/?$/}
+  {seller:'BRACK',host:'www.brack.ch',path:/^\/[a-z0-9][a-z0-9-]*-\d{5,10}\/?$/},
+  {seller:'Gamesplanet',host:'de.gamesplanet.com',path:/^\/game\/[a-z0-9-]+-steam-key--\d+-\d+\/?$/}
 ];
 
 export function chatMerchantLinks(text) {
@@ -111,7 +112,7 @@ export function chatMerchantLinks(text) {
     try { url=new URL(raw.replace(/[.,;!?]+$/u,'')); } catch { continue; }
     if(url.username||url.password||url.port)continue;
     const manual=reviewMerchants.find(entry=>(
-      url.hostname===entry.host || url.hostname===entry.host.slice(4)
+      url.hostname===entry.host || (entry.host.startsWith('www.') && url.hostname===entry.host.slice(4))
     )&&entry.path.test(url.pathname));
     const source=sourceFor(url);
     if(!manual&&source?.id!=='digitec.ch'&&!pilotSourceDomains.includes(source?.id))continue;

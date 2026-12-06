@@ -417,18 +417,19 @@ try {
             'https://www.gamersgate.com/en-ch/product/warhammer-40000-dawn-of-war-iv-commander-edition/?utm_source=chat',
             'https://www.brack.ch/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209?utm_source=chat',
             'https://www.digitec.ch/de/s1/product/samsung-990-pro-2000-gb-m2-2280-ssd-22097721?utm_source=chat',
+            'https://de.gamesplanet.com/game/warhammer-40-000-dawn-of-war-iv-commander-edition-steam-key--7858-2?ref=chat',
             'https://chatgpt.com/share/example'
           ].join(' ');
           answer.dispatchEvent(new Event('input',{bubbles:true}));`);
         await click('#chat-review button');
         assert(await evaluate("document.querySelector('#chat-review [role=status]').textContent.includes('ungeprüft')"));
         assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#chat-review li a'), link=>[link.hostname,link.search])"),[
-          ['www.gamersgate.com',''],['www.brack.ch',''],['www.digitec.ch','']
+          ['www.gamersgate.com',''],['www.brack.ch',''],['www.digitec.ch',''],['de.gamesplanet.com','']
         ]);
         assert.equal(await evaluate("document.querySelectorAll('#chat-review [data-chat-check]').length"),0,'links without a supported verification source stay manual');
         assert(await evaluate(`document.querySelector('#search-query').value==='Samsung 990 PRO 2 TB'
           && performance.getEntriesByType('resource').every(entry=>!entry.name.includes('/api/discovery')
-            && !['www.gamersgate.com','www.brack.ch','www.digitec.ch'].includes(new URL(entry.name).hostname))`),
+            && !['www.gamersgate.com','www.brack.ch','www.digitec.ch','de.gamesplanet.com'].includes(new URL(entry.name).hostname))`),
           'reviewing text leaves the search draft intact and does not start a merchant request');
         await noOverflow();
         await click('#chat-review summary');

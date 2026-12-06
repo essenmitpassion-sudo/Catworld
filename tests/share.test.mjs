@@ -103,3 +103,18 @@ test('chat review shows BRACK and Digitec product links without automatic verifi
   assert.deepEqual(links,[{seller:'BRACK',url:brack},{seller:'Digitec',url:digitec}]);
   assert.deepEqual(sharing.chatCatalogProducts(links),[]);
 });
+
+test('chat review shows a German Gamesplanet Steam listing only as a manual link',()=>{
+  const product='/game/warhammer-40-000-dawn-of-war-iv-commander-edition-steam-key--7858-2';
+  const direct='https://de.gamesplanet.com'+product;
+  const answer=[
+    '[EUR 74.99]('+direct+'?ref=chat#price)',
+    'https://amesplanet.com'+product,
+    'https://de.gamesplanet.com.example'+product,
+    'https://de.gamesplanet.com/cart',
+    'https://de.gamesplanet.com/game/another-game-gog-key--7858-2'
+  ].join('\n');
+  const links=sharing.chatMerchantLinks(answer);
+  assert.deepEqual(links,[{seller:'Gamesplanet',url:direct}]);
+  assert.deepEqual(sharing.chatCatalogProducts(links),[]);
+});
