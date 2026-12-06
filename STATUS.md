@@ -2,6 +2,8 @@
 
 ## Aktuelle Meilensteine und Preisbelege · 06.12.2026
 
+Der native Folgejob auf `2f4a4a2` bestand in Android und iOS mit und ohne Testdienst. Beide Testdienste erhielten die zuvor verfehlten Suchanfragen. [Vier Plattformnachweise](docs/evidence/2026-12-03-android-without-usb.md#vier-native-folgeläufe--06122026).
+
 Der Chat-Import erhält jetzt auch die Produktlinks von BRACK und Digitec für die manuelle Prüfung. Die offiziellen Händlerbelege klären Schweizer Standardversand und enthaltene Pflichtkosten. Die verbindliche Lieferbestätigung für PLZ 3000 und der Mobilfunktest mit ausgeschaltetem PC bleiben getrennt offen. Der genaue Einstieg steht in der zentralen Liste. [Wiederaufnahme und Meilensteine](docs/TASKS.md#aktuelle-wiederaufnahme--06122026) · [Vergleich und Preisbelege](docs/PILOT-ECONOMY.md#händlerlinks-und-schweizer-standardkosten--06122026).
 
 Android und iOS bestanden je einen Emulator-/Simulatorlauf ohne Dienst und einen Lauf mit isoliertem Testdienst auf `f34d527`. Der iOS-Standardlauf bestätigt die Suchaktion bei geöffneter Tastatur sowie das Speichern in DE und EN. [Vier native Protokolle](docs/evidence/2026-12-03-android-without-usb.md#ios-suchbutton-bei-geöffneter-tastatur--06122026).

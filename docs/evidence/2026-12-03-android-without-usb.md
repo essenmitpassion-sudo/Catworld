@@ -166,3 +166,16 @@ Beide an den Logs angehängten XCTest-Screenshots zeigen den vollständigen jewe
 - **Android mit Testdienst auf `3da21d9`.** APK installiert. Anmeldung und Eintritt in die Suche bestanden. Der erste native Prüftipp traf bei `[167,309]` das Element `NAV`. Der Testdienst sah Anmeldung, aber noch keine Suche. Der Standardlauf auf diesem Stand und beide Android-Profile auf `51eaad0` bestanden. Der fehlgeschlagene Lauf erfasste die beabsichtigte Klickposition und den dann gültigen Sichtbereich noch nicht. [Android-Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47625187144/job/146004947918).
 
 Für die Folgeprüfung verwendet der iOS-Testdienst den gleichen Abstand über der Tastatur wie der Standardlauf. Der Android-Prüftreiber protokolliert im Fehlerfall die geplante Treffposition mit Zielgrösse und den Sichtbereich beim tatsächlichen Klick. Beide Änderungen sind auf die Prüftreiber begrenzt. Die Android-Diagnose behält die bestehende strikte Trefferprüfung. `node --check scripts/native-flow-android.mjs` und 249 lokale Tests bestanden. Der erneute Ablauf mit isolierten Testdiensten wird im nativen Workflow geprüft.
+
+## Vier native Folgeläufe · 06.12.2026
+
+Quellstand `2f4a4a2`, App-Code wie auf `3da21d9`. Alle vier Jobs von `47625940903` abgeschlossen mit `success`.
+
+| Umgebung und Profil | Beobachtetes Ergebnis | Protokoll |
+|---|---|---|
+| Android-Emulator · ohne Dienst | Suche, Meldung zum fehlenden Dienst und Speichern in DE und EN. Neustart erhält Suchen, CH-Kontext und deutsche Oberfläche. | [Android-Standard](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47625940903/job/146007283484) |
+| Android-Emulator · Testdienst | Anmeldung, Suche ausserhalb des Katalogs, beide Preiszustände, Diensteausfall und Erhalt von Kontingent, Entwurf und Sitzung. | [Android-Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47625940903/job/146007283468) |
+| iOS-Simulator · ohne Dienst | Suche, Meldung zum fehlenden Dienst und Speichern in DE und EN. Neustart erhält Suchen und deutsche Oberfläche. Der lokale Rechercheauftrag öffnet sich aus der wiederhergestellten Suche. | [iOS-Standard](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47625940903/job/146007283277) |
+| iOS-Simulator · Testdienst | Diensteausfall nach dem Such-Tipp erfolgreich angezeigt. Alte Angebote verschwinden, Entwurf und Kontingent bleiben, die Sitzung wird nach Neustart wiederhergestellt. | [iOS-Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47625940903/job/146007283476) |
+
+Beide isolierten Testdienste meldeten die vereinbarten Zähler, einschliesslich genau einer Anfrage für `outsideCatalog`, `unavailable`, `partial`, `confirmed` und `zeroResults`. Das belegt die zuvor verfehlten Such-Tipps in diesem Folgelauf. Physische Geräte, autorisierte Live-Suche und verbindlicher Händlergesamtpreis bleiben getrennte Abnahmen.
