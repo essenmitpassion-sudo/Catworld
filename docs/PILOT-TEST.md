@@ -18,6 +18,15 @@ Die [zentrale Aufgabenliste](TASKS.md) ordnet die UI- und Live-Gates den aktuell
 
 **Nachweis je Meilenstein.** Reale Anfrage → tatsächliches Ergebnis → wesentliche Evidenz → Prüfstatus → App-Version, Profil, Dienst und Git-Commit. Zur Nutzerabnahme gehören die identifizierten Pakete für Android und iOS, der reale Kernablauf und dieser Testbogen. Fehlende Nachweise sperren die betroffene Freigabe. Unabhängige Entwicklungsarbeit kann weiterlaufen.
 
+### Geräteprobe für die manuelle Händlerwahl
+
+1. Das für die Abnahme bereitgestellte Paket mit Quellstand und Prüfsumme abgleichen. Beim Update eine schon gespeicherte Suche vor und nach der Installation prüfen. [Android-APK und bisheriger Emulatornachweis](evidence/2026-12-03-android-without-usb.md#manuelle-händlerwahl-und-android-update--06122026).
+2. Ohne lokale USB-Verbindung «Dawn of War IV Commander Edition Steam-Key Schweiz» frei eingeben und suchen. Die dienstlose App meldet die fehlende Verbindung und bietet «Händlerseiten selbst prüfen» an.
+3. Die Auswahl öffnen. Loaded und Gamesplanet werden mit ungeprüften Konditionen angezeigt. Einen Produktlink bewusst über Mobilfunk öffnen und die Edition und den Key-Typ auf der Händlerseite kontrollieren. Nach der Rückkehr den Suchentwurf prüfen.
+4. «Nur Angebote mit bestätigten Gesamtkosten» einschalten und erneut suchen. Die ungeprüfte Händlerauswahl bleibt ausgeblendet. Geräteplattform, Version und beobachtete Schritte separat eintragen.
+
+Diese Geräteprobe erfasst den lokalen Such- und Linkpfad. Eine neue Live-Suche über den geschützten Dienst bei ausgeschaltetem Entwicklungs-PC und ein bestätigter Händlergesamtpreis zählen separat.
+
 ## Mobiler Suchablauf · UI-01 bis UI-05 · 29.11.2026
 
 | ID | Implementiert und automatisch geprüft | Android-Emulator | iOS-Simulator | Offener Praxisschritt |
