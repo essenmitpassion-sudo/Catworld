@@ -1,6 +1,7 @@
 import { criteriaFor, refinementFields } from './criteria.mjs';
 import {searchContext,legacySearchMarket} from './markets.mjs';
 import {pilotSourceDomains,sourceFor} from './sources.mjs';
+import {catalog} from './catalog.mjs';
 import {formatMoney,m,t,setText,uiError} from './i18n.mjs';
 
 function queryText(value) {
@@ -123,7 +124,14 @@ export function chatMerchantLinks(text) {
   return [...found.values()];
 }
 
-export function setupChatReview(panel, link) {
+const catalogByMerchantUrl = new Map(catalog.flatMap(product => product.sources
+  .filter(source => pilotSourceDomains.includes(source.sourceId)).map(source => [source.url, product])));
+
+export function chatCatalogProducts(links) {
+  return [...new Set(links.map(({url}) => catalogByMerchantUrl.get(url)).filter(Boolean))];
+}
+
+export function setupChatReview(panel, link, checkProduct) {
   const form=panel.querySelector('form'), input=form.querySelector('textarea');
   const status=panel.querySelector('[role="status"]'), list=panel.querySelector('ul');
   function clearResults() {
@@ -139,11 +147,23 @@ export function setupChatReview(panel, link) {
   form.addEventListener('submit',event=>{
     event.preventDefault();
     const links=chatMerchantLinks(input.value);
-    list.replaceChildren(...links.map(({seller,url})=>{
+    const rows=links.map(({seller,url})=>{
       const row=document.createElement('li');
       row.append(link(seller,url,'',true));
       return row;
-    }));
+    });
+    for(const product of chatCatalogProducts(links)) {
+      const row=document.createElement('li');
+      const action=document.createElement('button');
+      action.type='button';
+      action.className='text-button';
+      action.dataset.chatCheck='';
+      setText(action,m('{product} prüfen',{product:product.name+' · '+product.mpn}));
+      action.addEventListener('click',()=>checkProduct(product.mpn));
+      row.append(action);
+      rows.push(row);
+    }
+    list.replaceChildren(...rows);
     setText(status,links.length
       ?m('Händlerlinks aus dem Chat. Preis, Bestand und Gutschein sind ungeprüft.')
       :m('Keine unterstützten Händlerlinks. Füge die Antwort mit direkten Produktlinks ein.'));

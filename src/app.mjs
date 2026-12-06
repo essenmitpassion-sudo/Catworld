@@ -1309,7 +1309,7 @@ get('search-query').addEventListener('keydown', event => {
 voice = setupVoice(composer, refreshIntent,{allowBrowser:!localTestMode});
 if (!localTestMode) sharer = setupSharing(document, draftInput);
 researchBrief=setupResearchBrief(get('research-brief'),draftInput);
-setupChatReview(get('chat-review'),link);
+setupChatReview(get('chat-review'),link,mpn=>void submit(mpn));
 let lastImportedSearch;
 function importSharedSearch() {
   try {

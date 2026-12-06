@@ -3,6 +3,7 @@ const base = {
   "Chat-Antwort prüfen":"Review chat answer",
   "Antwort mit Händlerlinks einfügen":"Paste an answer with merchant links",
   "Händlerlinks anzeigen":"Show merchant links",
+  "{product} prüfen":"Check {product}",
   "Händlerlinks aus dem Chat. Preis, Bestand und Gutschein sind ungeprüft.":"Merchant links from the chat. Price, stock and coupon are unverified.",
   "Keine unterstützten Händlerlinks. Füge die Antwort mit direkten Produktlinks ein.":"No supported merchant links. Paste the answer with direct product links.",
   "Rechercheauftrag für einen Chat":"Research brief for a chat",

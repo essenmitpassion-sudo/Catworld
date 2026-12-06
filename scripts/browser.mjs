@@ -39,7 +39,8 @@ const live = process.argv.includes('--live');
 const liveEnglish=live&&process.argv.includes('--english');
 const liveByAttribute=live&&process.argv.includes('--attribute');
 const liveCompleteCosts=live&&process.argv.includes('--endprice');
-const liveSecondSource=liveCompleteCosts||(live&&process.argv.includes('--second-source'));
+const liveFromChat=live&&process.argv.includes('--from-chat');
+const liveSecondSource=liveFromChat||liveCompleteCosts||(live&&process.argv.includes('--second-source'));
 assert(!(liveByAttribute&&liveSecondSource),'Select one live scenario');
 const liveMpn=liveByAttribute?'MU-PE1T0S/EU':'MZ-V9P2T0BW';
 const liveSourceId=liveSecondSource?'shop.mixel.ch':'dq-solutions.ch';
@@ -414,6 +415,7 @@ try {
         await click('#chat-review button');
         assert(await evaluate("document.querySelector('#chat-review [role=status]').textContent.includes('ungeprüft')"));
         assert.equal(await evaluate("document.querySelectorAll('#chat-review li a').length"),1);
+        assert.equal(await evaluate("document.querySelectorAll('#chat-review [data-chat-check]').length"),0,'unverified digital links stay manual');
         assert.equal(await evaluate("document.querySelector('#chat-review li a').search"),'');
         assert(await evaluate("document.querySelector('#search-query').value==='Samsung 990 PRO 2 TB' && performance.getEntriesByType('resource').every(entry=>!entry.name.includes('/api/discovery') && !entry.name.includes('gamersgate.com'))"),'reviewing text leaves the search draft intact and does not start a merchant request');
         await noOverflow();
@@ -465,15 +467,33 @@ try {
       await evaluate("document.documentElement.style.fontSize=''");
     }
     if (live) {
-      await evaluate("document.querySelector('#search-query').focus()");
-      await type(liveQueries[liveEnglish?1:0]);
-      if(liveCompleteCosts) {
+      if(!liveFromChat) {
+        await evaluate("document.querySelector('#search-query').focus()");
+        await type(liveQueries[liveEnglish?1:0]);
+      }
+      if(liveCompleteCosts||liveFromChat) {
         await pointerClick('.search-options summary');
-        await pointerClick('[name=completeCostsOnly]');
+        if(liveFromChat) {
+          await pointerClick('#delivery-location');
+          await type('3000');
+        }
+        if(liveCompleteCosts)await pointerClick('[name=completeCostsOnly]');
         await pointerClick('#refine-apply');
         await until(()=>evaluate("!document.querySelector('#search-options').open"),'search criteria applied');
       }
-      await pointerClick('.primary-search');
+      if(liveFromChat) {
+        const chatFixture='Testtext: CHF 5.00 Versand inklusive, Gutschein angeblich bestätigt. '+liveSource.url+'?utm_source=chat';
+        await pointerClick('#chat-review > summary');
+        await pointerClick('#chat-answer');
+        await type(chatFixture);
+        await pointerClick('#chat-review form button');
+        assert.equal(await evaluate("document.querySelectorAll('[data-chat-check]').length"),1);
+        assert(await evaluate("performance.getEntriesByType('resource').every(entry=>!entry.name.includes('/api/discovery'))"),'pasting links never starts a lookup');
+        await pointerClick('[data-chat-check]');
+        assert.equal(await evaluate("document.querySelector('#search-query').value"),liveMpn);
+      } else {
+        await pointerClick('.primary-search');
+      }
       if(liveCompleteCosts) {
         const empty=liveEnglish?'No total price confirmed':'Kein Gesamtpreis bestätigt';
         await until(()=>evaluate('document.querySelector("#web-results").textContent.includes('+JSON.stringify(empty)+')'),'live incomplete-cost outcome');
@@ -490,6 +510,10 @@ try {
       if(liveSecondSource) {
         assert.equal(await evaluate("document.querySelectorAll('#web-results article').length"),2);
         assert(await evaluate("!document.querySelector('#web-results .offer .value-proof')"));
+        if(liveFromChat) {
+          assert.equal(await evaluate("document.querySelector('#delivery-location').value"),'3000');
+          assert(await evaluate("!document.querySelector('#chat-answer').value && !document.querySelector('#web-results').textContent.includes('5.00')"),'merchant results ignore the pasted example price and clear the raw chat text');
+        }
       }
       assert(await evaluate(`document.querySelector('#web-results .cost-open')?.textContent.includes(${JSON.stringify(liveEnglish?'Shipping':'Versand')})`), 'live offer names unknown costs');
       assert(await evaluate("!document.querySelector('#web-results .value-proof')"), 'partial live offer has no savings claim');

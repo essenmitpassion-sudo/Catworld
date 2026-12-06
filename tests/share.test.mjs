@@ -75,3 +75,14 @@ test('chat review keeps clean merchant links and ignores imported price and coup
   assert.deepEqual(sharing.chatMerchantLinks('https://chatgpt.com/share/example'),[]);
   assert.deepEqual(sharing.chatMerchantLinks(shop+'x'.repeat(16001)),[]);
 });
+
+test('chat review identifies a catalogued variant once from either exact retailer link',()=>{
+  const dq='https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-pro-nvme-m-2-ssd-m-2-hs2011';
+  const mixel='https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209';
+  const digital='https://www.gamersgate.com/en-ch/product/warhammer-40000-dawn-of-war-iv-commander-edition/';
+  const unrelated='https://www.dq-solutions.ch/de/another-product-hs0001';
+  const pasted='Different variant and CHF 5 with a coupon. '+[dq+'?tracking=private',mixel,digital,unrelated].join(' ');
+  const matches=sharing.chatCatalogProducts(sharing.chatMerchantLinks(pasted));
+  assert.deepEqual(matches.map(product=>product.mpn),['MZ-V9P2T0BW']);
+  assert.deepEqual(sharing.chatCatalogProducts(sharing.chatMerchantLinks(digital+' '+unrelated)),[]);
+});
