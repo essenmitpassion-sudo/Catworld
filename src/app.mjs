@@ -1361,11 +1361,11 @@ document.documentElement.dataset.platform=platform;
 
 if(platform==='android') {
   const chatShare=globalThis.Capacitor?.Plugins?.NativeChatShare;
-  void chatShare?.addListener('textShared',({text})=>{
+  void Promise.resolve().then(()=>chatShare?.addListener('textShared',({text})=>{
     if(typeof text!=='string'||!text.trim()||text.length>16000)return;
     if(get('chat-review').hidden)navigate('suche',null,false);
     showSharedChat(text);
-  }).catch(()=>{});
+  })).catch(()=>{});
 }
 
 try {

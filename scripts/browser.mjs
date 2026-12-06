@@ -916,7 +916,7 @@ try {
       ? ',NativeSpeech:{recognize:async()=>{throw new Error("Unexpected recording in touch simulation")},stop:async()=>{},cancel:async()=>{},addListener:async()=>{}}'
       : '';
     const chatShareFixture=platform==='android'
-      ? ',NativeChatShare:{addListener:async(name,callback)=>{if(name==="textShared")window.qaDeliverChat=callback}}'
+      ? ',NativeChatShare:{addListener:(name,callback)=>{if(name==="textShared")window.qaDeliverChat=callback;return "qa-callback-id"}}'
       : '';
     const legacySearches=JSON.stringify([{query:'Samsung 990 PRO 2 TB',scope:null,maxPrice:'',condition:'any',completeCostsOnly:false}]);
     const adapter=await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.Capacitor={getPlatform:()=>${JSON.stringify(platform)},Plugins:{Preferences:{get:async({key})=>{if(Capacitor.getPlatform()==='ios'&&sessionStorage.getItem('udi.qa.native-start-ready')!=='1')await new Promise(resolve=>{window.qaReleasePrefs=resolve});return {value:localStorage.getItem('udi.qa.pref:'+key)}},set:async({key,value})=>{localStorage.setItem('udi.qa.pref:'+key,value)}}${voiceFixture}${chatShareFixture}}};try{localStorage.setItem('udi.language.v1','en');if(localStorage.getItem('udi.searches.v1')===null)localStorage.setItem('udi.searches.v1',${JSON.stringify(legacySearches)})}catch{}`});
@@ -1119,7 +1119,7 @@ try {
           window.qaCancelledForAccount++;
           window.qaStopConfirmed=resolve;
         }),
-      },App:{addListener:async(name,listener)=>{if(name==='appUrlOpen')window.qaLinkOpen=listener;},
+      },App:{addListener:(name,listener)=>{if(name==='appUrlOpen')window.qaLinkOpen=listener;return 'qa-callback-id';},
         getLaunchUrl:async()=>undefined}}};
       localStorage.setItem('udi.language.v1',${JSON.stringify(language)});
       localStorage.setItem('udi.searches.v1',JSON.stringify([{query:'Previous local wish',maxPrice:'',condition:'any',completeCostsOnly:false}]));

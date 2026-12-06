@@ -177,8 +177,11 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
       if(!dialog.open)await open();
       if(dialog.open)await run('link',url);
     };
-    void nativeApp.addListener('appUrlOpen',value=>void receive(value).catch(()=>{}))
-      .then(()=>nativeApp.getLaunchUrl()).then(receive).catch(()=>{});
+    void Promise.resolve().then(async()=>{
+      // The native bridge can return a callback ID instead of a promise.
+      await nativeApp.addListener('appUrlOpen',value=>void receive(value).catch(()=>{}));
+      await receive(await nativeApp.getLaunchUrl());
+    }).catch(()=>{});
   }
   return {open,close,updateButton};
 }
