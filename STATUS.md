@@ -4,6 +4,8 @@
 
 Der native Folgejob auf `2f4a4a2` bestand in Android und iOS mit und ohne Testdienst. Beide Testdienste erhielten die zuvor verfehlten Suchanfragen. [Vier Plattformnachweise](docs/evidence/2026-12-03-android-without-usb.md#vier-native-folgeläufe--06122026).
 
+Der APK-Quellstand `685b158` bestand ebenfalls alle vier Plattformläufe. Die neue iOS-Gegenprobe zur manuellen Händlerwahl läuft auf `5076b5f`. [Abgeschlossener Produktlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47645189990) · [Aktueller Prüflauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47645909670).
+
 Die exakte Android-APK auf `685b158` wurde im Emulator über die Vorgängerversion installiert. Eine gespeicherte Suche blieb erhalten. Der geöffnete manuelle Händlerweg zeigte zwei ausdrücklich ungeprüfte Direktlinks ohne Händlerabruf. Der Prüftreiber wartet auf die messbar eingeblendete Tastatur. Die iOS-Aktionsprüfung läuft separat. [APK, Messung und Update](docs/evidence/2026-12-03-android-without-usb.md#manuelle-händlerwahl-und-android-update--06122026).
 
 Der Chat-Import erhält jetzt auch die Produktlinks von BRACK und Digitec für die manuelle Prüfung. Die offiziellen Händlerbelege klären Schweizer Standardversand und enthaltene Pflichtkosten. Die verbindliche Lieferbestätigung für PLZ 3000 und der Mobilfunktest mit ausgeschaltetem PC bleiben getrennt offen. Der genaue Einstieg steht in der zentralen Liste. [Wiederaufnahme und Meilensteine](docs/TASKS.md#aktuelle-wiederaufnahme--06122026) · [Vergleich und Preisbelege](docs/PILOT-ECONOMY.md#händlerlinks-und-schweizer-standardkosten--06122026).
