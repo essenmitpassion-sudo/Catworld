@@ -1,4 +1,8 @@
-# Status · 03.12.2026
+# Status · 06.12.2026
+
+## Aktuelle Meilensteine und Preisbelege · 06.12.2026
+
+Der Chat-Import erhält jetzt auch die Produktlinks von BRACK und Digitec für die manuelle Prüfung. Die offiziellen Händlerbelege klären Schweizer Standardversand und enthaltene Pflichtkosten. Die verbindliche Lieferbestätigung für PLZ 3000 und der Mobilfunktest mit ausgeschaltetem PC bleiben getrennt offen. Der genaue Einstieg steht in der zentralen Liste. [Wiederaufnahme und Meilensteine](docs/TASKS.md#aktuelle-wiederaufnahme--06122026) · [Vergleich und Preisbelege](docs/PILOT-ECONOMY.md#händlerlinks-und-schweizer-standardkosten--06122026).
 
 ## Cloudflare-Zugang · 04.12.2026
 

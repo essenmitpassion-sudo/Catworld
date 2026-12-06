@@ -99,7 +99,8 @@ export function setupResearchBrief(panel,getDraft) {
 
 const reviewMerchants = [
   {seller:'GamersGate',host:'www.gamersgate.com',path:/^\/en-ch\/product\/[a-z0-9-]+\/?$/},
-  {seller:'Loaded',host:'www.loaded.com',path:/^\/[a-z0-9-]+-pc-steam\/?$/,currency:'chf'}
+  {seller:'Loaded',host:'www.loaded.com',path:/^\/[a-z0-9-]+-pc-steam\/?$/,currency:'chf'},
+  {seller:'BRACK',host:'www.brack.ch',path:/^\/[a-z0-9][a-z0-9-]*-\d{5,10}\/?$/}
 ];
 
 export function chatMerchantLinks(text) {
@@ -113,7 +114,7 @@ export function chatMerchantLinks(text) {
       url.hostname===entry.host || url.hostname===entry.host.slice(4)
     )&&entry.path.test(url.pathname));
     const source=sourceFor(url);
-    if(!manual&&!pilotSourceDomains.includes(source?.id))continue;
+    if(!manual&&source?.id!=='digitec.ch'&&!pilotSourceDomains.includes(source?.id))continue;
     url.hostname=manual?.host??source.hostname;
     url.hash='';
     url.search=manual?.currency?new URLSearchParams({__currency:manual.currency}).toString():'';
