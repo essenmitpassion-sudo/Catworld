@@ -127,3 +127,14 @@ Der erneute Lauf auf `f34d527` bestand am 06.12.2026. Die vier Protokolle sind n
 | Android-Emulator, isolierter Testdienst | Anmeldung, falscher Code, Suche, beide Testpreiszustände, Fehlerfälle, Abdeckung, Nulltreffer, Kontingent und Sitzungswiederherstellung. | [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47587004152/job/145884271060) |
 
 Testdienst, Konten, Händlerpreise und bestätigter Testgesamtpreis sind synthetisch. Physische Geräte, echte Händlerdaten in diesen vier Läufen, Live-Suche über Mobilfunk und echte Spracherkennung bleiben eigene Abnahmen. `f34d527` ist der wiederherstellbare Quellstand für diesen nativen Nachweis.
+
+## Separate Chat-Link-Test-APK · 06.12.2026
+
+Quellstand `1173470`, Archiv aus Git im isolierten Ordner `work/udi-mobile-1173470`, JDK 21 und Android SDK 36. `npm run native:prepare`, `npm run native:check` und `gradlew.bat assembleDebug` bestanden. Der Offline-Gradle-Versuch brach bei der nicht im Cache enthaltenen AndroidX-Abhängigkeit `core-splashscreen:1.0.1` ab. Der Folgelauf bezog die fehlende Abhängigkeit über die konfigurierte öffentliche Quelle und baute erfolgreich. Der Repository-Arbeitsbaum blieb sauber.
+
+- **Datei** · `C:\Users\TimG\Documents\Codex\2026-11-27\sei-ceo-und-lead-developer-warte\outputs\UDI Android 1.2 - Chat-Links 1173470.apk`.
+- **SHA-256** · `7E8E1132D2715568C3F03665C8FFC0D058D66AEDCF850A0370120FAFF357CA6B`.
+- **Paket** · `stream.soundweave.udi`, Version 1.2, Versionscode 3. `apksigner` bestätigte dasselbe Zertifikat wie bei `UDI Android 1.2 - Chat-Import 76667c2.apk`. Die ältere APK wurde separat erhalten.
+- **Profil** · Standard, ohne konfigurierten Angebotsdienst. Der lokale Chat-Import zeigt Händlerlinks zur manuellen Prüfung. Die APK dient dazu, den Transfer und das Öffnen der Links über Mobilfunk zu prüfen. Ein persönliches Update oder ein Betrieb mit Cloudflare ist mit diesem Build noch nicht belegt.
+
+Der gleiche Quellstand bestand im [Android-Standardprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47588239170/job/145888246174) und im [Android-Testprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47588239170/job/145888246133). Die Runner bauten eigene APK-Dateien. Die lokale Datei wurde per Manifest, Signatur und SHA-256 geprüft. Die Installation dieser Datei auf dem persönlichen Handy und der Rücktransfer eines echten Chats sind offen.
