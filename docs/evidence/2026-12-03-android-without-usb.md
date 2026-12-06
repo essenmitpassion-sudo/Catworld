@@ -140,3 +140,14 @@ Quellstand `1173470`, Archiv aus Git im isolierten Ordner `work/udi-mobile-11734
 Der gleiche Quellstand bestand im [Android-Standardprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47588239170/job/145888246174) und im [Android-Testprofil](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47588239170/job/145888246133). Die Runner bauten eigene APK-Dateien. Die lokale Datei wurde per Manifest, Signatur und SHA-256 geprüft. Die Installation dieser Datei auf dem persönlichen Handy und der Rücktransfer eines echten Chats sind offen.
 
 Die exakt oben genannte APK wurde gegen 01:41 Uhr Schweizer Zeit zusätzlich im lokalen Android-36-Emulator `udi-private-update` installiert. `adb install -r` meldete `Success`. Die MainActivity startete kalt in 5,7 s. Der lokale Android-WebView-Prüftreiber verwendete synthetischen Chat-Text mit den zwei öffentlichen Händlerlinks. Er beobachtete zwei Direktlinks, null automatische Händlerprüfungen, null Händleranfragen und den unveränderten freien Suchentwurf. Der Test lief ohne physisches Handy und im schreibgeschützten Emulatorprofil. Er belegt den Funktionsstand der Datei. Der private Updatekanal und die Geräteabnahme bleiben separat offen.
+
+## iOS-Eingabeabweichung auf `1173470` · 06.12.2026
+
+Beide Android-Emulatorprofile bestanden auf `1173470`. Beide iOS-Profile bauten die Simulator-App erfolgreich. Der Simulatorlauf stoppte jeweils an der eingetippten Suche, vor dem zugehörigen Suchauftrag. [Vier Profil-Jobs](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47588239170).
+
+| Profil | Beobachteter Fehler | Quelle |
+|---|---|---|
+| Ohne Dienst | XCTest-Zeile 274 las `Samsung 990 ` statt `Samsung 990 PRO 2 TB`. Vorbereitung 119,1 s, Testausführung 229,8 s, Status 65. | [Standardlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47588239170/job/145888246169) |
+| Isolierter Testdienst | XCTest-Zeile 70 las nach dem Ersetzen weiterhin `Samsung 990 PRO 2 TB` statt `Samsung 990 PRO 2 TB confirmed`. Vorbereitung 145,9 s, Testausführung 314,9 s, Status 65. | [Testdienstlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47588239170/job/145888245891) |
+
+Der grüne Lauf auf `f34d527` bleibt als historischer Nachweis erhalten. Die aktuelle iOS-Abnahme wartet auf die Prüfung der beiden beobachteten Eingabeabweichungen und einen erneuten Mac-Simulatorlauf.

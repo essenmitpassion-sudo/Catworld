@@ -6,6 +6,8 @@ Der Chat-Import erhält jetzt auch die Produktlinks von BRACK und Digitec für d
 
 Android und iOS bestanden je einen Emulator-/Simulatorlauf ohne Dienst und einen Lauf mit isoliertem Testdienst auf `f34d527`. Der iOS-Standardlauf bestätigt die Suchaktion bei geöffneter Tastatur sowie das Speichern in DE und EN. [Vier native Protokolle](docs/evidence/2026-12-03-android-without-usb.md#ios-suchbutton-bei-geöffneter-tastatur--06122026).
 
+Auf `1173470` bestanden erneut beide Android-Profile. Beide iOS-Simulatorläufe stoppten nach erfolgreicher Kompilierung an einer Abweichung im eingetippten Suchtext. [Aktueller Plattformbefund](docs/evidence/2026-12-03-android-without-usb.md#ios-eingabeabweichung-auf-1173470--06122026).
+
 ## Cloudflare-Zugang · 04.12.2026
 
 Codex hat das vorgesehene Konto mit lesender Anmeldung bestätigt. Der lokale Worker hat einen echten DQ-Treffer mit CHF 239.00 Artikelpreis für die Samsung T7 Shield 1 TB an den App-Client geliefert. Versand und Gesamtbetrag für PLZ 3000 bleiben offen. Kontoprüfung und dauerhafte Händlergrenze sind integriert und lokal mit isolierten Auth- und Händlerantworten geprüft. Der schnellere Worker-Parser lieferte mit echten DQ-Seiten erneut SSD- und RAM-Artikelpreise. Für die 990 PRO 2 TB prüft derselbe Worker DQ und MIXEL. Beide Artikelpreise sind belegt, der Endpreisfilter für PLZ 3000 hat beide wegen offener Kosten ausgeschlossen. Die Cloudflare-CPU-Zeit bleibt offen. Für den nächsten Praxistest fehlen der getrennte Cloudflare-Worker mit Schreibfreigabe sowie das freigegebene Auth-Testprojekt. [Nachweis und Wiederaufnahme](docs/TASKS.md#cloudflare-zugang--op-01--04122026).
