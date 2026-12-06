@@ -179,3 +179,14 @@ Quellstand `2f4a4a2`, App-Code wie auf `3da21d9`. Alle vier Jobs von `4762594090
 | iOS-Simulator · Testdienst | Diensteausfall nach dem Such-Tipp erfolgreich angezeigt. Alte Angebote verschwinden, Entwurf und Kontingent bleiben, die Sitzung wird nach Neustart wiederhergestellt. | [iOS-Testdienst](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47625940903/job/146007283476) |
 
 Beide isolierten Testdienste meldeten die vereinbarten Zähler, einschliesslich genau einer Anfrage für `outsideCatalog`, `unavailable`, `partial`, `confirmed` und `zeroResults`. Das belegt die zuvor verfehlten Such-Tipps in diesem Folgelauf. Physische Geräte, autorisierte Live-Suche und verbindlicher Händlergesamtpreis bleiben getrennte Abnahmen.
+
+## Manuelle Händlerwahl und Android-Update · 06.12.2026
+
+Die lokale Standard-APK aus `685b158`, Version 1.2, Code 3, Paket `stream.soundweave.udi`, wurde mit JDK 21 und SDK 36 offline gebaut. `apksigner` bestätigte das gleiche Entwicklungszertifikat wie bei `3da21d9`. Die alte APK bleibt erhalten.
+
+- **Dateipfad** · `C:\Users\TimG\Documents\Codex\2026-11-27\sei-ceo-und-lead-developer-warte\outputs\UDI Android 1.2 - Haendler manuell 685b158.apk`.
+- **SHA-256** · `A4454C8D78CB9E0ACA77B70D78D53E693FAFF56DFBDE85C743E8733BDBCB7D81`.
+- **Messung vor der Korrektur des Prüftreibers** · Schon im Vorgängerpaket traf der Such-Tipp die Navigation. Die WebView meldete bei der Zielmessung 592 px Höhe, beim Klick 357 px. Der Tipp bei y≈301 traf die Navigation ab y=293. Der Prüftreiber hatte den Entwurf schon eingefügt, während die native Tastatur noch einblendete.
+- **Abnahme im lokalen Emulator** · Der Wiederholungsversuch wartete nach Fokus bis zur sichtbaren Verkleinerung des Bereichs durch die Bildschirmtastatur. Die alte APK zeigte nach dem bewusst ausgeführten Such-Tipp den fehlenden Dienst ohne Händlerauswahl. Der Test speicherte den Suchwunsch, installierte `685b158` mit `adb install -r` und startete kalt. «Gespeichert» enthielt den bisherigen Suchwunsch. Dieselbe Suche zeigte jetzt in der manuellen Auswahl genau Loaded und Gamesplanet, mit ausdrücklich ungeprüften Angaben. Keine Angebotskarte, kein Händlerabruf und keine Änderung des Suchentwurfs.
+
+Der isolierte Android-CI-Test wartet bei Touch-Eingaben jetzt auf die messbare Bildschirmtastatur, wie bereits sein Standardprofil. Die iOS-Standardprüfung übernimmt denselben Commander-Suchwunsch in XCTest und kontrolliert das Aufklappen beider Händlerlinks, ohne einen Link zu öffnen. Der neue native Lauf ist für diese beiden Prüfungen erforderlich. Chromium prüfte die manuelle Auswahl zusätzlich bei 320 px. Private Auslieferung und Update auf dem persönlichen Handy bleiben getrennte Abnahmen.

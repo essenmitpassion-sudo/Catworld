@@ -14,6 +14,26 @@ final class UDIFlowTests: XCTestCase {
                        file: file, line: line)
     }
 
+    private func submitAboveKeyboard(_ button: XCUIElement, in content: XCUIElement, keyboard: XCUIElement) {
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        XCTAssertTrue(content.exists)
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "Exercise the visible keyboard before submitting")
+        func reachable() -> Bool {
+            var viewport = content.frame
+            if keyboard.exists {
+                let accessoryTop = keyboard.frame.minY - keyboardAccessoryClearance
+                viewport.size.height = max(0, min(viewport.maxY, accessoryTop) - viewport.minY)
+            }
+            return button.isHittable && viewport.insetBy(dx: 0, dy: 10).contains(button.frame)
+        }
+        for _ in 0..<3 {
+            if reachable() { break }
+            content.swipeUp(velocity: .slow)
+        }
+        XCTAssertTrue(reachable(), "Search action must clear the keyboard and navigation before tapping")
+        button.tap()
+    }
+
     func testProtectedFixtureSearchAndRestoration() {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "stream.soundweave.udi")
@@ -287,25 +307,8 @@ final class UDIFlowTests: XCTestCase {
             field.typeText(wishes[index])
             assertSearchText(wishes[index], in: field)
             let submit = web.buttons[index == 0 ? "Search" : "Suchen"].firstMatch
-            XCTAssertTrue(submit.waitForExistence(timeout: 5))
             let content = web.otherElements["main"].firstMatch
-            XCTAssertTrue(content.exists)
-            let keyboard = app.keyboards.firstMatch
-            XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "Exercise the visible keyboard before submitting")
-            func submitReachable() -> Bool {
-                var viewport = content.frame
-                if keyboard.exists {
-                    let accessoryTop = keyboard.frame.minY - keyboardAccessoryClearance
-                    viewport.size.height = max(0, min(viewport.maxY, accessoryTop) - viewport.minY)
-                }
-                return submit.isHittable && viewport.insetBy(dx: 0, dy: 10).contains(submit.frame)
-            }
-            for _ in 0..<3 {
-                if submitReachable() { break }
-                content.swipeUp(velocity: .slow)
-            }
-            XCTAssertTrue(submitReachable(), "Search action must clear the keyboard and navigation before tapping")
-            submit.tap()
+            submitAboveKeyboard(submit, in: content, keyboard: app.keyboards.firstMatch)
             let save = web.buttons[index == 0 ? "Save search" : "Suche speichern"].firstMatch
             XCTAssertTrue(save.waitForExistence(timeout: 10), "Tapping Search must submit the draft while the keyboard is open")
             let initialStatus = index == 0
@@ -352,5 +355,25 @@ final class UDIFlowTests: XCTestCase {
         XCTAssertTrue(copy.waitForExistence(timeout: 10))
         XCTAssertTrue(copy.isEnabled)
         print("iOS: local research brief opened from the restored search with no offer service")
+
+        let keyWish = "Dawn of War IV Commander Edition Steam-Key Schweiz"
+        savedField.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        savedField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: wishes[1].count))
+        savedField.typeText(keyWish)
+        assertSearchText(keyWish, in: savedField)
+        let main = web.otherElements["main"].firstMatch
+        submitAboveKeyboard(web.buttons["Suchen"].firstMatch, in: main, keyboard: app.keyboards.firstMatch)
+
+        let merchants = web.buttons["Händlerseiten selbst prüfen"].firstMatch
+        XCTAssertTrue(merchants.waitForExistence(timeout: 10))
+        let loaded = web.links["Loaded"].firstMatch
+        XCTAssertFalse(loaded.isHittable, "Merchant choices stay closed until the user opens them")
+        if !merchants.isHittable { main.swipeUp(velocity: .slow) }
+        XCTAssertTrue(merchants.isHittable)
+        merchants.tap()
+        XCTAssertTrue(loaded.waitForExistence(timeout: 5))
+        XCTAssertTrue(web.links["Gamesplanet"].firstMatch.exists)
+        XCTAssertTrue(web.staticTexts["Gesamtpreis, Verfügbarkeit und Gutschein sind ungeprüft."].firstMatch.exists)
+        print("iOS: manual merchant choices opened with an explicit unverified status and no offer service")
     }
 }

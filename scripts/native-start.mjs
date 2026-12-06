@@ -155,7 +155,7 @@ if (platform === 'android') {
     }
     assert(booted, 'Android emulator did not finish booting within the startup limit.');
     run(adb, ['-e', 'shell', 'input', 'keyevent', '82']);
-    if(!fixture)run(adb,['-e','shell','settings','put','secure','show_ime_with_hard_keyboard','1']);
+    run(adb,['-e','shell','settings','put','secure','show_ime_with_hard_keyboard','1']);
     if(fixture) {
       reportAndroidClock(adb);
       run(adb,['-e','reverse','tcp:'+fixturePort,'tcp:'+fixturePort]);

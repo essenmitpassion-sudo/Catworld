@@ -39,7 +39,8 @@ export async function androidFixtureFlow(page,afterRestart) {
     await send('Input.insertText',{text:input});
   }
   async function search(input,{touch=false}={}) {
-    await tap(query);
+    await tap(query,{touch});
+    if(touch)await wait('visualViewport.height < '+(fullViewportHeight-80));
     await evaluate(node(query)+'.select()');
     await send('Input.insertText',{text:input});
     assert.equal(await evaluate(value(query)),input,'Installed Android composer must retain the typed wish');
@@ -77,6 +78,7 @@ export async function androidFixtureFlow(page,afterRestart) {
     await tap('[data-language-value="de"]');
   }
   await wait(visible('#pilot-entry'));
+  const fullViewportHeight=await evaluate('visualViewport.height');
   assert.equal(await evaluate(visible(query)),false,'Login is the first action');
   await wait(text('#native-fixture-notice')+'?.includes("Testumgebung · Nur simulierte Konten und Preise")');
   console.log('Android fixture: launched installed app (DE)');
