@@ -116,3 +116,14 @@ Der Prüftreiber trennt jetzt die Xcode-Vorbereitung (300 Sekunden) von der Ausf
 Auf `372f8da` bestanden beide Android-Profile und das iOS-Testprofil. Im [iOS-Standardlauf](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47437197339/job/145405284220) dauerte die Vorbereitung 202 Sekunden. Der Test endete nach 190 Sekunden am Ergebnis nach dem Suchbutton-Tipp. Der XCTest-Screenshot zeigte den unveränderten Suchentwurf und die obere iOS-Tastaturleiste über dem unteren Teil der Suchaktion. Der Xcode-Zeitwächter griff in diesem Lauf nicht ein.
 
 Beim Tippen blendet iOS den Platz beanspruchenden Einstiegstext vorübergehend aus. Aktionen im Suchformular behalten während des Antippens ihre Position. Das Öffnen der Diktatoptionen schliesst die Tastatur nach dem Tipp. Der vorhandene Simulator-Prüfschritt berücksichtigt zusätzlich die Leiste oberhalb des von XCTest gemeldeten Tastaturrahmens. Die neue Chromium-Gegenprobe war ohne die Korrektur rot. Mit der Korrektur sind der Suchbutton bei kurzer nutzbarer Höhe, die Rückkehr des Einstiegstexts und das Diktat in beiden Plattformprofilen grün. 246 Tests, Typprüfung, Build und Browser-Smoke bestanden. Der aktuelle Simulatorlauf und physisches iOS bleiben offen.
+
+Der erneute Lauf auf `f34d527` bestand am 06.12.2026. Die vier Protokolle sind nach Umgebung und Dienst getrennt.
+
+| Umgebung und Profil | Beobachteter Ablauf | Beleg |
+|---|---|---|
+| iOS-Simulator, Standard ohne Dienst | Mikrofon-Erklärung geöffnet, abgebrochen und erneut geöffnet. Suche, Meldung zum fehlenden Dienst und Speichern in EN und DE bestanden. Gespeicherte Suche und deutsche Oberfläche blieben nach Prozessende und Neustart erhalten. Xcode-Vorbereitung 104,5 s, Testausführung 256,2 s, null XCTest-Fehlschläge. | [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47587004152/job/145884271075) |
+| iOS-Simulator, isolierter Testdienst | Anmeldung, falscher Code, Suche, offener und vollständiger Testpreis, Fehlerfälle, Abdeckung, Nulltreffer, Kontingent und Sitzungswiederherstellung. | [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47587004152/job/145884270855) |
+| Android-Emulator, Standard ohne Dienst | Suche, Meldung zum fehlenden Dienst, Speichern und Watchlist in EN und DE. | [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47587004152/job/145884271150) |
+| Android-Emulator, isolierter Testdienst | Anmeldung, falscher Code, Suche, beide Testpreiszustände, Fehlerfälle, Abdeckung, Nulltreffer, Kontingent und Sitzungswiederherstellung. | [Job](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47587004152/job/145884271060) |
+
+Testdienst, Konten, Händlerpreise und bestätigter Testgesamtpreis sind synthetisch. Physische Geräte, echte Händlerdaten in diesen vier Läufen, Live-Suche über Mobilfunk und echte Spracherkennung bleiben eigene Abnahmen. `f34d527` ist der wiederherstellbare Quellstand für diesen nativen Nachweis.
