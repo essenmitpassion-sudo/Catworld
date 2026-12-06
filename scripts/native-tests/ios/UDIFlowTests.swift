@@ -173,7 +173,8 @@ final class UDIFlowTests: XCTestCase {
             XCTAssertTrue(usage.waitForExistence(timeout: 10))
         }
 
-        XCTAssertTrue(web.buttons["Start test"].firstMatch.waitForExistence(timeout: 10))
+        let startTest = web.buttons["Start test"].firstMatch
+        XCTAssertTrue(startTest.waitForExistence(timeout: 10))
         XCTAssertFalse(field.exists, "Login is the first action")
         tapVisible(web.buttons["Test code sign-in"].firstMatch, in: web)
         let email = web.textFields["Email address"].firstMatch
@@ -273,6 +274,13 @@ final class UDIFlowTests: XCTestCase {
         saved.tap()
         XCTAssertTrue(web.staticTexts[wish].firstMatch.waitForExistence(timeout: 10), "Account search must load from the protected service after relaunch")
         print("iOS fixture: sign-in, Plus usage and protected saved search restored after terminate/relaunch")
+        tapVisible(signOut, in: web)
+        XCTAssertTrue(startTest.waitForExistence(timeout: 10), "Sign-out must show the test entry")
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(startTest.waitForExistence(timeout: 15), "The cleared session must stay signed out after relaunch")
+        XCTAssertFalse(signOut.exists)
+        print("iOS fixture: cleared Keychain session stays signed out after terminate/relaunch")
     }
 
     func testUnconnectedSearchAndPersistenceInBothLanguages() throws {

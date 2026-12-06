@@ -274,7 +274,8 @@ if (platform === 'android') {
     }
     if(fixture) {
       if(!succeeded)await reportFixtureCounters();
-      assert(succeeded&&flowLog.includes('iOS fixture: sign-in, Plus usage and protected saved search restored'),
+      assert(succeeded&&flowLog.includes('iOS fixture: sign-in, Plus usage and protected saved search restored')
+        &&flowLog.includes('iOS fixture: cleared Keychain session stays signed out after terminate/relaunch'),
         'iOS fixture acceptance failed or was not executed; see bounded diagnostics above.');
     } else {
       if(!captured) {

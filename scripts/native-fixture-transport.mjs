@@ -53,7 +53,17 @@ export function fixtureFetch(bridge) {
 }
 
 export function fixturePilotOptions(bridge,now=Date.now) {
-  return restoreFixtureSession(fixtureFetch(bridge),bridge?.Plugins?.Preferences,now);
+  const fetchImpl=fixtureFetch(bridge);
+  if(bridge?.getPlatform?.()!=='ios') {
+    return restoreFixtureSession(fetchImpl,bridge?.Plugins?.Preferences,now);
+  }
+  const vault=bridge.Plugins?.PilotVault;
+  if(!['read','write','clear'].every(method=>typeof vault?.[method]==='function'))return null;
+  return restoreFixtureSession(fetchImpl,{
+    get:async()=>({value:(await vault.read({fixture:true}))?.value??null}),
+    set:({value})=>vault.write({fixture:true,value}),
+    remove:()=>vault.clear({fixture:true}),
+  },now);
 }
 
 export function browserFixtureOptions() {

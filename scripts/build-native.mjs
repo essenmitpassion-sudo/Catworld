@@ -43,7 +43,8 @@ if(profile.fixture) {
 }
 if(profile.fixture||profile.usbCatalog) {
   const plist=await readFile(new URL('../ios/App/App/Info.plist',import.meta.url),'utf8');
-  const patched=plist.replace('<dict>',`<dict>
+  const vaultMarker=profile.fixture?'\n    <key>UDIUseFixtureVault</key>\n    <true/>':'';
+  const patched=plist.replace('<dict>',`<dict>${vaultMarker}
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsLocalNetworking</key>

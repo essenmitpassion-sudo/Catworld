@@ -12,16 +12,32 @@ public final class PilotVaultPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise)
     ]
 
-    private let installMarker = "udi.pilot.vault.initialized.v1"
     private let maxBytes = 8192
-    private let item: [String: Any] = [
-        kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "stream.soundweave.udi.pilot",
-        kSecAttrAccount as String: "session.v1",
-        kSecAttrSynchronizable as String: false
-    ]
+    private let fixture = Bundle.main.object(forInfoDictionaryKey: "UDIUseFixtureVault") as? Bool == true
+
+    private var installMarker: String {
+        fixture ? "udi.fixture.vault.initialized.v1" : "udi.pilot.vault.initialized.v1"
+    }
+
+    private var item: [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: fixture ? "stream.soundweave.udi.fixture" : "stream.soundweave.udi.pilot",
+            kSecAttrAccount as String: "session.v1",
+            kSecAttrSynchronizable as String: false
+        ]
+    }
+
+    private func acceptsProfile(_ call: CAPPluginCall) -> Bool {
+        guard call.getBool("fixture", false) == fixture else {
+            call.reject("Pilot vault profile mismatch")
+            return false
+        }
+        return true
+    }
 
     @objc public func read(_ call: CAPPluginCall) {
+        guard acceptsProfile(call) else { return }
         // A fresh app installation must not inherit a Keychain item left by an uninstall.
         guard UserDefaults.standard.bool(forKey: installMarker) else {
             clear(call)
@@ -43,6 +59,7 @@ public final class PilotVaultPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc public func write(_ call: CAPPluginCall) {
+        guard acceptsProfile(call) else { return }
         guard let data = call.getString("value")?.data(using: .utf8), !data.isEmpty, data.count <= maxBytes else {
             call.reject("Invalid pilot session size")
             return
@@ -64,6 +81,7 @@ public final class PilotVaultPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc public func clear(_ call: CAPPluginCall) {
+        guard acceptsProfile(call) else { return }
         let status = SecItemDelete(item as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
             call.reject("Pilot session could not be cleared")

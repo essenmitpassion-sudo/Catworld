@@ -49,10 +49,12 @@ const speechInfo=await readFile(new URL('../ios/App/App/Info.plist',import.meta.
 assert(speechInfo.includes('NSMicrophoneUsageDescription')&&speechInfo.includes('NSSpeechRecognitionUsageDescription'));
 assert(/<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>stream\.soundweave\.udi<\/string>/.test(speechInfo));
 assert(!speechInfo.includes('NSAppTransportSecurity'));
+assert(!speechInfo.includes('UDIUseFixtureVault'));
 const fixturePlist=new URL('../ios/App/App/Info.fixture.plist',import.meta.url);
 if(profile.fixture||profile.usbCatalog) {
   const fixtureInfo=await readFile(fixturePlist,'utf8');
   assert(fixtureInfo.includes('NSAllowsLocalNetworking')&&!fixtureInfo.includes('NSAllowsArbitraryLoads'));
+  assert.equal(/<key>UDIUseFixtureVault<\/key>\s*<true\/>/.test(fixtureInfo),Boolean(profile.fixture));
   const fixtureAndroid=await readFile(new URL('../android/app/src/nativeFixture/res/xml/udi_fixture_network_security.xml',import.meta.url),'utf8');
   assert(fixtureAndroid.includes('cleartextTrafficPermitted="false"')&&fixtureAndroid.includes('includeSubdomains="false">localhost<'));
 } else await assert.rejects(lstat(fixturePlist),{code:'ENOENT'});
