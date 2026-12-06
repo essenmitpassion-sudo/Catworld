@@ -282,6 +282,8 @@ html[data-native-ui] .search-desk { margin-top:.3rem; container-type:inline-size
 .search-intro > p, html[data-native-ui] .search-intro > p {
   margin-top:.5rem; color:var(--search-mist); font-size:.84rem; line-height:1.45;
 }
+/* Keep the composer action above the iOS keyboard accessory while editing. */
+html[data-native-ui][data-platform=ios] .search-desk:has(#search-query:focus) > .search-intro { display:none; }
 .has-search .search-intro, html[data-native-ui] .has-search .search-intro { padding-block:.7rem; }
 .has-search .search-intro h1, html[data-native-ui] .has-search .search-intro h1 { font-size:1.35rem; }
 .search-desk .composer, html[data-native-ui] .search-desk .composer {

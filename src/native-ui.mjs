@@ -44,9 +44,13 @@ export function configureNativeUI(document) {
   setText(get('suche').querySelector('h1'),m('Was brauchst du?'));
   setText(get('suche').querySelector('.search-intro p'),m('Beschreibe deinen Wunsch. UDI zeigt dir belegte Angebote und offene Kosten.'));
   const input=get('search-query');
-  input.form.querySelector('.primary-search').addEventListener('pointerdown',event=>{
-    // Keep the editing viewport steady until the search click is delivered.
-    if(event.button===0&&document.activeElement?.matches('textarea,input'))event.preventDefault();
+  input.form.addEventListener('pointerdown',event=>{
+    const focused=document.activeElement;
+    const action=event.target.closest('button,summary');
+    const searchFromEditor=action?.matches('.primary-search')&&focused?.matches('textarea,input');
+    const iosEditorAction=action&&document.documentElement.dataset.platform==='ios'&&focused===input;
+    // Keep every editor control in place until the tap delivers its click.
+    if(event.button===0&&(searchFromEditor||iosEditorAction))event.preventDefault();
   });
   const inputLabel=document.querySelector('label[for="search-query"]');
   inputLabel.classList.remove('sr-only');setText(inputLabel,m('Dein Wunsch'));

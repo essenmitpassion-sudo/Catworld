@@ -276,11 +276,14 @@ final class UDIFlowTests: XCTestCase {
             XCTAssertTrue(submit.waitForExistence(timeout: 5))
             let content = web.otherElements["main"].firstMatch
             XCTAssertTrue(content.exists)
+            let keyboard = app.keyboards.firstMatch
+            XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "Exercise the visible keyboard before submitting")
             func submitReachable() -> Bool {
-                let keyboard = app.keyboards.firstMatch
                 var viewport = content.frame
                 if keyboard.exists {
-                    viewport.size.height = max(0, min(viewport.maxY, keyboard.frame.minY) - viewport.minY)
+                    // The iOS accessory toolbar can sit above XCTest's keyboard frame.
+                    let accessoryTop = keyboard.frame.minY - 60
+                    viewport.size.height = max(0, min(viewport.maxY, accessoryTop) - viewport.minY)
                 }
                 return submit.isHittable && viewport.insetBy(dx: 0, dy: 10).contains(submit.frame)
             }
@@ -291,7 +294,7 @@ final class UDIFlowTests: XCTestCase {
             XCTAssertTrue(submitReachable(), "Search action must clear the keyboard and navigation before tapping")
             submit.tap()
             let save = web.buttons[index == 0 ? "Save search" : "Suche speichern"].firstMatch
-            XCTAssertTrue(save.waitForExistence(timeout: 10))
+            XCTAssertTrue(save.waitForExistence(timeout: 10), "Tapping Search must submit the draft while the keyboard is open")
             let initialStatus = index == 0
                 ? "This app cannot show current offers yet. You can save your searches."
                 : "Diese App zeigt noch keine aktuellen Angebote. Deine Suchwünsche kannst du speichern."

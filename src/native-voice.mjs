@@ -111,6 +111,7 @@ export function setupNativeVoice(root,onInput,plugin) {
     button.setAttribute('aria-expanded','true');
     cancelButton.hidden=false;
     tell('UDI braucht das Mikrofon, um deinen Wunsch auf diesem Gerät als Text zu erfassen.');
+    input.blur();
     start.scrollIntoView({block:'nearest'});
   });
   locale.addEventListener('change',()=>{selectedLocale=true;});

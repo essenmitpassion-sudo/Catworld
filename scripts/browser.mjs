@@ -886,6 +886,21 @@ try {
     assert(await evaluate("document.querySelector('.composer-tools').hidden&&document.querySelector('[data-voice]').hidden"),'native entry offers text without inactive microphone or desktop keyboard hints');
     assert(await evaluate("document.querySelector('.primary-search').getBoundingClientRect().bottom<=document.querySelector('nav').getBoundingClientRect().top"),'native primary action fits above navigation without an initial scroll');
     assert(await evaluate("document.querySelector('.primary-search').getBoundingClientRect().bottom<=document.querySelector('.search-options summary').getBoundingClientRect().top"),'search is the next step after input; optional criteria follow the primary action');
+    if(platform==='ios') {
+      // Represent the short usable region above the iOS keyboard accessory bar.
+      await send('Emulation.setDeviceMetricsOverride',{width:nativeSmall?320:390,height:440,deviceScaleFactor:1,mobile:true});
+      await evaluate("window.qaMicHidden=document.querySelector('[data-mic]').hidden;document.querySelector('[data-mic]').hidden=false;document.querySelector('.composer-tools').hidden=false;document.querySelector('#search-query').focus({preventScroll:true})");
+      assert(await evaluate(`(()=>{
+        const intro=document.querySelector('.search-intro'), button=document.querySelector('.primary-search');
+        const previous=intro.getBoundingClientRect(), rect=button.getBoundingClientRect();
+        const target=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+        return previous.height===0 && rect.bottom<=document.querySelector('.app-content').getBoundingClientRect().bottom
+          && button.contains(target);
+      })()`),'iOS editing keeps the whole search action clear of the keyboard area');
+      await evaluate("document.querySelector('#search-query').blur();document.querySelector('[data-mic]').hidden=window.qaMicHidden;document.querySelector('.composer-tools').hidden=true;delete window.qaMicHidden");
+      assert(await evaluate("document.querySelector('.search-intro').getBoundingClientRect().height>0"),'iOS introductory copy returns after editing');
+      await send('Emulation.setDeviceMetricsOverride',{width:nativeSmall?320:390,height:nativeSmall?640:780,deviceScaleFactor:1,mobile:true});
+    }
     await pointerClick('.search-options summary');
     assert(await evaluate("document.querySelector('.search-options').open && document.querySelector('#max-price').getBoundingClientRect().height>0"),'optional criteria remain available below the primary action');
     await pointerClick('.search-options summary');
