@@ -7,13 +7,18 @@ const registeredDqPaths = catalog.filter(product => product.category !== 'ssd')
   .map(source => new URL(source.url).pathname)
   .filter(path => /^\/de\/[a-z0-9-]+$/.test(path));
 const dqPaths = new RegExp('^(?:' + ['/de/[a-z0-9-]+-hs\\d+', ...registeredDqPaths].join('|') + ')$');
+const mixelPaths = new RegExp('^(?:' + catalog.flatMap(product => product.sources)
+  .filter(source => source.sourceId === 'shop.mixel.ch')
+  .map(source => new URL(source.url).pathname)
+  .filter(path => /^\/product\/[a-z0-9-]+$/.test(path))
+  .join('|') + ')$');
 const swissSources = [
   { domain:'digitec.ch',name:'Digitec',path:/^\/de\/s1\/product\/[\w-]+-\d+$/ },
   { domain:'interdiscount.ch',name:'Interdiscount',path:/^\/de\/product\/[\w-]+-\d+$/ },
   { domain:'conrad.ch',name:'Conrad',path:/^\/de\/p\/[\w-]+-\d+\.html$/ },
   { domain:'dq-solutions.ch',name:'DQ Solutions',path:dqPaths,verifiable:true,interval:10_000,
     shippingInfo:'https://www.dq-solutions.ch/de/wissenswert/versandinformationen' },
-  { domain:'shop.mixel.ch',hostname:'shop.mixel.ch',name:'MIXEL Shop',path:/^\/product\/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209$/,
+  { domain:'shop.mixel.ch',hostname:'shop.mixel.ch',name:'MIXEL Shop',path:mixelPaths,
     verifiable:true,interval:10_000,shippingInfo:'https://shop.mixel.ch/versand' },
   { domain:'ricardo.ch',name:'Ricardo',path:/^\/de\/a\/[\w-]+-(\d{8,})\/?$/,marketplace:true,verifiable:true },
   { domain:'tutti.ch',name:'tutti.ch',path:/^\/de\/vi\/(?:[\w-]+\/)*(\d{6,})\/?$/,marketplace:true,verifiable:true },

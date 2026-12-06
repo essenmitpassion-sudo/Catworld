@@ -140,6 +140,37 @@ test('rejected origin, credentials, payload, uncovered search and denied budget 
   assert.equal(reservations, 1);
 });
 
+test('a short Swiss TV wish and a Mini LED refinement reach verified, different model pages', async () => {
+  const models=[
+    ['65 Zoll TV','65P7K','5901292525927','tcl-tv-65p7k-65-3840-x-2160-ultra-hd-4k-qled-1965139'],
+    ['65 Zoll Mini LED TV','65JP7465E','5905683276030','sharp-tv-65jp7465e-65-3840-x-2160-ultra-hd-4k-mini-led-2028988'],
+  ];
+  for(const [query,mpn,gtin13,slug] of models) {
+    const expected='https://shop.mixel.ch/product/'+slug;
+    const requests=[];
+    const worker=createPilotWorker({authenticate,reserve:async()=>true,fetchMerchant:async raw=>{
+      const url=String(raw);
+      requests.push(url);
+      assert.equal(url,expected);
+      const product={
+        '@type':'Product',url,name:mpn,gtin13,
+        offers:{'@type':'Offer',url,availability:'InStock',price:'599.00',priceCurrency:'CHF',seller:{name:'MIXEL Shop'}},
+      };
+      return new Response('<script type="application/ld+json">'+JSON.stringify(product)
+        +'</script><noscript><main><dl><dt>Hersteller-Artikel-Nr.</dt><dd>'+mpn+'</dd></dl></main></noscript>',
+      {headers:{'Content-Type':'text/html'}});
+    }});
+    const response=await call(worker,{...envelope,query,deliveryLocation:''},{additionalSources:true});
+    assert.equal(response.status,200);
+    const result=await response.json();
+    assert.deepEqual(result.items.map(item=>[item.mpn,item.url,item.check.price,item.check.total]),[[mpn,expected,59900,null]]);
+    assert.deepEqual(requests,[expected]);
+    const other=await call(worker,{...envelope,query:'55 Zoll TV'},{additionalSources:true});
+    assert.equal(other.status,422);
+    assert.deepEqual(requests,[expected]);
+  }
+});
+
 test('a retailer redirect becomes unavailable evidence and is never followed', async () => {
   let calls = 0;
   const worker = createPilotWorker({

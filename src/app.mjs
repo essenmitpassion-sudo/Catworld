@@ -748,10 +748,12 @@ function renderWebResults(result, query) {
     const product = catalog.find(product => product.mpn === check.mpn && product.sources.some(source => source.url === item.url));
     const layout = element('div', null, 'offer-layout');
     const identity = element('div');
+    const television=product?.category==='tv';
     identity.append(element('h3', product
-      ? m('{name} · {variant}',()=>({name:product.name,variant:t(product.variant)}))
+      ? television?product.name:m('{name} · {variant}',()=>({name:product.name,variant:t(product.variant)}))
       : item.title));
-    if (check.mpn) identity.append(element('p', check.mpn, 'price-caption'));
+    if (television) identity.append(element('p', m('Passt zum Wunsch · {variant}',()=>({variant:t(product.variant)})), 'price-caption'));
+    else if (check.mpn) identity.append(element('p', check.mpn, 'price-caption'));
     const amount = element('div', null, 'offer-cost');
     amount.append(element('p',m('{value}',()=>({value:money(check.total??check.price)})), 'offer-price'),
       element('p', status === 'confirmed'

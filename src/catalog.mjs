@@ -1,4 +1,4 @@
-export const catalogueCategories=Object.freeze({ssd:'SSDs',ram:'Arbeitsspeicher',peripherals:'Peripherie'});
+export const catalogueCategories=Object.freeze({ssd:'SSDs',ram:'Arbeitsspeicher',peripherals:'Peripherie',tv:'Fernseher'});
 
 export const catalog = [{
   category: 'ssd',
@@ -96,5 +96,31 @@ export const catalog = [{
   terms: 'logitech mx anywhere 3s maus mouse graphit graphite bluetooth wireless kabellos',
   sources: [
     { seller: 'DQ Solutions', marketId: 'CH', sourceId: 'dq-solutions.ch', url: 'https://www.dq-solutions.ch/de/logitech-mx-anywhere-3s-maus-elm044' },
+  ],
+}, {
+  category: 'tv',
+  name: 'TCL 65P7K',
+  model: '65P7K',
+  variant: '65 Zoll · 4K QLED',
+  mpn: '65P7K',
+  gtin13: '5901292525927',
+  manufacturer: 'https://www.tcl.com/ch/de/tvs/65p7k',
+  terms: 'tcl 65p7k 65 zoll inch fernseher tv qled 4k',
+  lookupGroups: [['65'], ['tv', 'fernseher']],
+  sources: [
+    {seller:'MIXEL Shop',marketId:'CH',sourceId:'shop.mixel.ch',url:'https://shop.mixel.ch/product/tcl-tv-65p7k-65-3840-x-2160-ultra-hd-4k-qled-1965139'},
+  ],
+}, {
+  category: 'tv',
+  name: 'Sharp 65JP7465E',
+  model: '65JP7465E',
+  variant: '65 Zoll · 4K QLED Mini LED',
+  mpn: '65JP7465E',
+  gtin13: '5905683276030',
+  manufacturer: 'https://www.sharpconsumer.com/tv/65jp7465e/',
+  terms: 'sharp 65jp7465e 65 zoll inch fernseher tv qled mini led miniled 4k',
+  lookupGroups: [['65'], ['tv', 'fernseher']],
+  sources: [
+    {seller:'MIXEL Shop',marketId:'CH',sourceId:'shop.mixel.ch',url:'https://shop.mixel.ch/product/sharp-tv-65jp7465e-65-3840-x-2160-ultra-hd-4k-mini-led-2028988'},
   ],
 }];
