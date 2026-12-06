@@ -171,6 +171,49 @@ test('a short Swiss TV wish and a Mini LED refinement reach verified, different 
   }
 });
 
+test('only the official programme supplies upcoming, classified ticket cards', async () => {
+  const date=new Date(Date.now()+259200000).toISOString().slice(0,10);
+  const page='https://www.opernhaus.ch/spielplan/kalendarium/';
+  const ticket='https://tickets.opernhaus.ch/webshop/webticket/shop?event=12345&language=de';
+  function row(title,description,slug,day,label,href,id) {
+    const event={'@type':'Event',name:title,startDate:day+'T19:00',url:page+slug+'/',
+      location:{name:'Hauptbühne Opernhaus'},offers:{price:'20.00',priceCurrency:'CHF'}};
+    return '<div class="el-eventlistitem" id="'+id+'"><script type="application/ld+json">'+JSON.stringify(event)
+      +'</script><h2>'+title+'</h2><div class="description">'+description+'</div><a class="brand" href="'+href+'">'+label+'</a></div>';
+  }
+  const html=[
+    row('Kammerkonzert','','kammerkonzert',date,'Tickets',ticket,1),
+    row('Barockkonzert','','barock',date,'Ausverkauft',ticket,2),
+    row('Liederabend','','liederabend',date,'Tickets','https://untrusted.example/tickets',3),
+    row('Eine Oper','Oper von Test','opera',date,'Tickets',ticket,4),
+    row('Altes Konzert','','old','2001-01-01','Tickets',ticket,5),
+  ].join('');
+  const checked=[];
+  let sourceStatus=200;
+  const worker=createPilotWorker({authenticate,reserve:async ({sourceId})=>{
+    assert.equal(sourceId,'opernhaus.ch');
+    return true;
+  },fetchMerchant:async (url,options)=>{
+    assert.equal(options.credentials,'omit');
+    assert.equal(options.redirect,'manual');
+    checked.push(url);
+    return new Response(html,{status:sourceStatus,headers:{'Content-Type':'text/html'}});
+  }});
+  const client=createDealClient({endpoint,approvedOrigin:new URL(endpoint).origin,getAccessToken:async()=> 'approved',
+    fetchImpl:(url,options)=>worker(new Request(url,options))});
+  const search=(query,extra)=>client.search({...wish,query,...extra});
+  const result=await search('Ticket Konzert Zürich Oper');
+  assert.equal(result.kind,'events');
+  assert.deepEqual(result.items.map(({title,state,ticket,fromPrice})=>[title,state,ticket,fromPrice]),
+    [['Kammerkonzert','available',ticket,2000],['Barockkonzert','sold-out',null,2000],['Liederabend','unknown',null,2000]]);
+  const opera=await search('Opernaufführungen Zürich Opernhaus');
+  assert.deepEqual(opera.items.map(item=>item.title),['Eine Oper']);
+  assert.deepEqual((await search('Ticket Konzert Zürich Oper',{completeCostsOnly:true})).items,[]);
+  assert.deepEqual(checked,[page,page,page]);
+  sourceStatus=503;
+  assert.equal((await search('Ticket Konzert Zürich Oper')).kind,'unavailable');
+});
+
 test('a retailer redirect becomes unavailable evidence and is never followed', async () => {
   let calls = 0;
   const worker = createPilotWorker({

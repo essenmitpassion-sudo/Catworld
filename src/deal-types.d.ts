@@ -13,7 +13,10 @@ export type FailureKind = 'native-unavailable'|'configuration-error'|'authentica
 export type Failure = {kind:FailureKind};
 export type Results = SearchContext & {kind:'results'; items:Offer[]; criteria:Criteria; completedAt:string; unconfirmed:number; excluded:number; unverifiedCriteria?:UnverifiedCriterion[]; missingCompleteCosts?:number; invalidations?:{url:string;checkedAt:string;olderOnly?:true}[]; sourceMode?:'catalog'|'web'; testData?:true};
 export type Clarification = SearchContext & {kind:'clarification'; criteria:Criteria; testData?:true};
-export type DealReply = Results|Clarification|Failure;
+export type ScheduleMode = 'concert'|'chamber'|'opera';
+export type ScheduleEvent = {title:string; start:string; venue:string; url:string; ticket:string|null; state:'available'|'sold-out'|'unknown'; fromPrice:number|null};
+export type EventResults = SearchContext & {kind:'events'; mode:ScheduleMode; items:ScheduleEvent[]; criteria:Criteria; completedAt:string; testData?:true};
+export type DealReply = Results|Clarification|EventResults|Failure;
 export type ServiceRequest = SearchInput & SearchContext & {schemaVersion:1; requestId:string};
 export type ServiceResponse = {schemaVersion:1; requestId:string; dataMode:'live'|'test'} & (Results|Clarification);
 export type ClientOptions = {endpoint?:string|null; approvedOrigin?:string|null; getAccessToken?:(signal:AbortSignal)=>Promise<string|null>; fetchImpl?:typeof fetch; timeoutMs?:number; now?:()=>number; isOnline?:()=>boolean; allowTestData?:boolean; makeRequestId?:()=>string};

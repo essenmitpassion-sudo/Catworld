@@ -6,6 +6,9 @@ import { pilotSourceDomains, sourceFor, sources } from '../sources.mjs';
 import { inspectMerchantPage } from './merchant-html.mjs';
 import { readText } from './read-body.mjs';
 import { tavilyMerchant, TavilySearchFailure } from './tavily-search.mjs';
+import { operaCalendar, scheduleAccept, scheduleMode } from '../../src/opera-schedule.mjs';
+import { criteriaFor } from '../../src/criteria.mjs';
+import { readOperaCalendar } from './opera-calendar.mjs';
 
 const productSources = new Map(catalog.flatMap(product => product.sources)
   .filter(source => pilotSourceDomains.includes(source.sourceId)).map(source => [source.url, source.sourceId]));
@@ -73,6 +76,35 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     let envelope;
     try { envelope = readServiceRequest(JSON.parse(await readText(request, 2048))); }
     catch (error) { return reject(error instanceof RangeError ? 413 : 400, 'invalid'); }
+
+    const mode = request.headers.get('accept') === scheduleAccept && scheduleMode(envelope.input.query);
+    if (mode) {
+      try {
+        const allowed = await reserve({ sourceId: 'opernhaus.ch', subject, requestId: envelope.requestId, signal });
+        if (!allowed) {
+          headers.set('Retry-After', '60');
+          return reject(429, 'busy');
+        }
+        const page = await fetchMerchant(operaCalendar, {
+          method: 'GET', redirect: 'manual', credentials: 'omit', cache: 'no-store',
+          signal: AbortSignal.any([signal, AbortSignal.timeout(3000)]),
+          headers: { 'User-Agent': 'UDI/0.1 (schedule verification)', Accept: 'text/html' },
+        });
+        if (page.status !== 200 || page.redirected || !/^text\/html(?:\s*;|$)/i.test(page.headers.get('content-type') ?? '')) {
+          void page.body?.cancel().catch(() => {});
+          return reject(503);
+        }
+        const html = await readText(page, 512_000);
+        const now = Date.now();
+        const criteria = criteriaFor(envelope.input);
+        const items = readOperaCalendar(html, mode, criteria, now);
+        const {marketId,deliveryCountry,currency} = envelope.input;
+        return new Response(JSON.stringify({schemaVersion:1,requestId:envelope.requestId,kind:'events',
+          dataMode:'live',marketId,deliveryCountry,currency,mode,criteria,items,completedAt:new Date(now).toISOString()}), { headers });
+      } catch {
+        return reject(signal.aborted ? 504 : 503);
+      }
+    }
 
     const admission = new Map();
     const search = createOfferSearch({

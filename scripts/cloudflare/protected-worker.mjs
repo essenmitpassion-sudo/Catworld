@@ -7,7 +7,7 @@ const dayLength = 86_400_000;
 const budgetName = 'dq-solutions.ch'; // Keep the existing durable namespace key.
 const providerBudget = { key: 'tavily-budget', sources: ['tavily'], limit: 4, interval: 0 };
 // Leave a full ten-second source pause even when the previous request takes 8 s.
-const merchantBudget = { key: 'budget', sources: pilotSourceDomains, limit: 24, interval: 20_000 };
+const merchantBudget = { key: 'budget', sources: [...pilotSourceDomains,'opernhaus.ch'], limit: 24, interval: 20_000 };
 
 // One private object with separate daily caps for provider and merchant attempts, including
 // interrupted requests. Merchant pauses remain independent. No account or query data is stored.

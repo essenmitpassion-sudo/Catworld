@@ -5,6 +5,7 @@ import {costs,isAmount,matchesPriceConfirmation,validDiscount} from './costs.mjs
 import {sourceFor} from './sources.mjs';
 import {digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
 import {catalog,conflictsWithCatalogRamGeneration,maxObservationAge,partNumbers} from './deals.mjs';
+import {scheduleMode,validateEvents} from './opera-schedule.mjs';
 
 export const additionalSourcesAccept = 'application/vnd.udi.deals.v1+json; profile=additional-sources';
 /** @typedef {import('./deal-types.d.ts').SearchInput} SearchInput */
@@ -69,8 +70,18 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     || refinementFields.some(field=>c[field]!==criteria[field]))throw new Error('Wrong criteria');
   const base={.../** @type {import('./deal-types.d.ts').SearchContext} */(context),criteria,...(data.dataMode==='test'?{testData:/** @type {const} */(true)}:{})};
   if(data.kind==='clarification')return {kind:'clarification',...base};
-  if(data.kind!=='results'||!Array.isArray(data.items)||data.items.length>3)throw new Error('Invalid results');
   const completedAt=stamp(data.completedAt);if(Date.parse(completedAt)>now)throw new Error('Future response');
+  if(data.kind==='events') {
+    const mode=scheduleMode(input.query);
+    if(!mode||data.mode!==mode)throw new Error('Invalid schedule mode');
+    if(now-Date.parse(completedAt)>=maxObservationAge)return {kind:'expired'};
+    const items=validateEvents(data.items,now);
+    if(items.some(item=>criteria.completeCostsOnly || (criteria.maxTotal!==null&&item.fromPrice!==null&&item.fromPrice>criteria.maxTotal))) {
+      throw new Error('Event criteria violated');
+    }
+    return {kind:'events',mode,items,completedAt,...base};
+  }
+  if(data.kind!=='results'||!Array.isArray(data.items)||data.items.length>3)throw new Error('Invalid results');
   for(const key of ['unconfirmed','excluded'])if(data[key]!==undefined&&(!Number.isSafeInteger(data[key])||/** @type {number} */(data[key])<0||/** @type {number} */(data[key])>6))throw new Error('Invalid result count');
   const missingCompleteCosts = data.missingCompleteCosts;
   if (missingCompleteCosts !== undefined && (!criteria.completeCostsOnly

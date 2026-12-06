@@ -36,7 +36,7 @@ for(const file of files) {
 if(profile.fixture) {
   const signIn=new URL('pilot-sign-in.mjs',target);
   const original=await readFile(signIn,'utf8');
-  const body=original.replace('return createPilotSession({...profile.dataset,magicLink});',
+  const body=original.replace('return createPilotSession(options);',
     'return fixtureOptions && createPilotSession(fixtureOptions);');
   if(body===original)throw new Error('Fixture sign-in hook missing');
   await writeFile(signIn,`import {fixturePilotOptions} from './${transport}';\nconst fixtureOptions=await fixturePilotOptions(globalThis.Capacitor);\n`+body);

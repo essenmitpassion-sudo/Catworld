@@ -66,7 +66,10 @@ assert(packageFile.includes('exact: "'+deps['@capacitor/ios']+'"'));
 assert(packageFile.includes('CapacitorApp')&&packageFile.includes('CapacitorPreferences'));
 const privacy=await readFile(new URL('../ios/App/App/PrivacyInfo.xcprivacy',import.meta.url),'utf8');
 assert(privacy.includes('NSPrivacyAccessedAPICategoryUserDefaults')&&privacy.includes('CA92.1'));
-assert((await readFile(new URL('../ios/App/App.xcodeproj/project.pbxproj',import.meta.url),'utf8')).includes('PrivacyInfo.xcprivacy in Resources'));
+const project=await readFile(new URL('../ios/App/App.xcodeproj/project.pbxproj',import.meta.url),'utf8');
+assert(project.includes('PrivacyInfo.xcprivacy in Resources'));
+const definitions=Array.from(project.matchAll(/^\t\t([A-F0-9]{24})(?: \/\*.*?\*\/)? = \{/gm),match=>match[1]);
+assert.equal(new Set(definitions).size,definitions.length,'Duplicate Xcode project object identifier');
 const icon=await readFile(new URL('../ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png',import.meta.url));
 assert.equal(icon.readUInt32BE(16),1024);assert.equal(icon.readUInt32BE(20),1024);assert.equal(icon[25],2,'iOS icon is RGB without alpha channel');
 console.log(JSON.stringify({filesPerPlatform:files.length,identicalBundledUi:true,networkDisabled:!profile.meta,

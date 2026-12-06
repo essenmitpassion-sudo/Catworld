@@ -7,6 +7,7 @@ import {createSearchPersistence,nativeSearchPreferences} from './search-persiste
 import {bindDailyUpdate} from './daily-update.mjs';
 import {configureNativeUI} from './native-ui.mjs';
 import {configuredPilotSession,bindPilotSignIn,localTestEnabled} from './pilot-sign-in.mjs';
+import {operaCalendar,scheduleMode} from './opera-schedule.mjs';
 import { applyChecks } from './observations.mjs';
 import { icon, mountIcons } from './ui.mjs';
 import { intentFor, addCapacity } from './intent.mjs';
@@ -570,11 +571,51 @@ function appendManualKeyMerchants(note, request) {
   note.append(disclosure);
 }
 
+function scheduleActions(note,mode) {
+  const choices=element('div',null,'actions');
+  const alternate=element('button',m(mode==='opera'?'Konzerte am Opernhaus':'Opernaufführungen'),'button');
+  alternate.type='button';
+  alternate.addEventListener('click',()=>{
+    const field=get('search-query');
+    field.value=mode==='opera'?'Konzerte am Opernhaus Zürich':'Opernaufführungen Zürich Opernhaus';
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    field.form.requestSubmit();
+  });
+  choices.append(alternate,link(m('Weitere Zürcher Bühnen'), 'https://tonhalle-orchester.ch/konzerte/kalender/','button',true),
+    link(m('Offiziellen Spielplan öffnen'),operaCalendar,'text-button',true));
+  note.append(choices);
+}
+
+function renderSchedule(target,result) {
+  const descriptions={concert:'Konzerte am Opernhaus Zürich',chamber:'Kammerkonzerte am Opernhaus Zürich',opera:'Opernaufführungen am Opernhaus Zürich'};
+  const note=message(m(descriptions[result.mode]),m('Geprüfte Quelle · Kalendarium des Opernhauses Zürich'));
+  if(!result.items.length)note.append(element('p',m(result.criteria.completeCostsOnly
+    ?'Im Spielplan ist kein Gesamtpreis bestätigt.'
+    :'Im geprüften Spielplanausschnitt gibt es keine passenden bevorstehenden Termine.')));
+  scheduleActions(note,result.mode);
+  const date=new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'full',timeZone:'UTC'});
+  const cards=result.items.map(event=>{
+    const day=date.format(new Date(event.start.slice(0,10)+'T12:00:00Z'));
+    const card=element('article',null,'surface offer');
+    card.append(element('h3',event.title),element('p',m('{day} · {time} Uhr · {venue}',{day,time:event.start.slice(11),venue:event.venue})),
+      element('p',m(event.state==='available'?'Buchbar laut Spielplan':event.state==='sold-out'?'Ausverkauft':'Verfügbarkeit offen'),'badge'),
+      element('p',event.fromPrice===null?m('Ticketpreis und Gebühren offen'):
+        m('Ab {amount} · Gebühren offen',()=>({amount:money(event.fromPrice)})),'muted'),
+      link(event.ticket?m('Offizielle Ticketseite öffnen'):m('Veranstaltung beim Opernhaus öffnen'),event.ticket??event.url,'button',true));
+    return card;
+  });
+  target.replaceChildren(note,...cards);
+}
+
 function renderWebResults(result, query) {
   clearTimeout(resultsExpiry);
   const target = get('web-results');
   offerDetails.clear();
   try{searchContext(result);}catch(error){target.replaceChildren(message(m('Bitte prüfe deine Kaufkriterien'),uiError(error)));return;}
+  if(result.kind==='events') {
+    renderSchedule(target,result);
+    return;
+  }
   const digitalKey=digitalKeyRequest(query);
   if(!result.testData)observations = applyChecks(observations, catalog, result);
   refreshAtExpiry();
@@ -608,6 +649,8 @@ function renderWebResults(result, query) {
     edit.type='button';
     edit.addEventListener('click',backToSearch);
     note.append(edit);
+    const calendarMode=scheduleMode(query);
+    if(calendarMode)scheduleActions(note,calendarMode);
     if(!result.testData)appendManualKeyMerchants(note,digitalKey);
     if(usbCatalogMode && digitalKey===undefined) {
       const disclosure=element('details',null,'offer-details');
@@ -895,7 +938,9 @@ async function submit(query, scope) {
   activeSearch = request;
   clearTimeout(resultsExpiry);
   const loading = element('div', null, 'surface');
-  const status = element('p', m('Wir suchen und prüfen die Angebote …'), 'muted');
+  const calendarMode=scheduleMode(query);
+  const status = element('p', m(calendarMode==='opera'?'Opernaufführungen am Opernhaus Zürich werden geprüft …'
+    :calendarMode?'Konzerte am Opernhaus Zürich werden geprüft …':'Wir suchen und prüfen die Angebote …'), 'muted');
   status.setAttribute('role', 'status');
   const cancel = element('button', m('Suche abbrechen'), 'text-button');
   cancel.type = 'button';
