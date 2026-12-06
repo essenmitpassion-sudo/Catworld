@@ -69,6 +69,16 @@ Der begrenzte Worker bedient `/api/v1/search` für beide nativen App-Origins. Er
 
 Ohne das neue Secret bleibt die freie Suche deaktiviert. Der Worker reserviert höchstens vier Tavily-Versuche je UTC-Tag im bestehenden Durable Object. Fehlversuche zählen, und ein Neustart setzt den Zähler nicht zurück. Die Händlerbegrenzung bleibt unabhängig. Die Katalogsuche nutzt keine Anbieterabfrage. Tavily erhält die Produktphrase ohne strukturierte Liefer- oder Kontodaten, Antwort oder Rohseiten sind ausgeschaltet. DQ-Produktseiten müssen die bestehende Pfadfreigabe erfüllen. UDI prüft die gefundenen Produktmerkmale, den Artikelpreis und Bestand beim Händler. Die Preislogik schliesst offene Pflichtkosten im strikten Modus aus. [Search-Basic-Schnittstelle](https://docs.tavily.com/documentation/api-reference/endpoint/search).
 
+Für die technische Abnahme steht eine getrennte Betreiberprobe bereit. Wenn eine gültige, freigegebene Pilotsitzung im aktuellen lokalen Prozess als `UDI_PILOT_ACCESS_TOKEN` bereitgestellt ist, führt jeder Aufruf genau eine Suche aus. Das Programm akzeptiert den Token ausschliesslich für `https://udi.soundweave.stream`. Token gehören weder in Argumente und Protokolle noch in Chat oder Git.
+
+```powershell
+npm run pilot:remote-check -- --catalog
+npm run pilot:remote-check -- --endprice
+npm run pilot:remote-check -- --web "Samsung T7 Shield 4 TB schwarz MU-PE4T0S/EU"
+```
+
+Zwischen Prüfungen desselben Händlers greift die bestehende Pause von 20 Sekunden. Die Ausgabe enthält UTC-Zeit, UDI-Request-ID, HTTP-Status, gegebenenfalls Cloudflare-Ray-ID und die vom App-Client akzeptierten Angebotsdaten. Im Web-Modus ist ein Katalogtreffer kein Erfolgsnachweis. Die normale Vorprüfung ohne Argumente bleibt unabhängig. Die Betreiberprobe weist keinen Mobilfunktest auf dem Pixel nach.
+
 Der SQLite-basierte Durable Object begrenzt DQ und MIXEL gemeinsam auf 24 Händlerabrufe je UTC-Tag. Pro Händler liegen mindestens 20 Sekunden zwischen Reservierungen. Gescheiterte Abrufe zählen mit. Der Speicher enthält nur Tagesgrenze, Zähler und nächste Abrufzeit je Händler. Das bestehende zusätzliche App-Quellenprofil prüft pro Suche höchstens einen zugelassenen Kataloglink je Händler. Für MIXEL ist ausschliesslich der katalogisierte Direktlink zur Samsung 990 PRO 2 TB eingebunden. [Cloudflare SQLite Durable Objects](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/).
 
 Das Paket lässt sich ohne Zugang mit `npx.cmd --yes wrangler@4.171.0 deploy --dry-run --config scripts/cloudflare/wrangler.pilot.jsonc` prüfen. Die Konfiguration enthält keine Route, `workers.dev` und Vorschau-URLs sind abgeschaltet. Für den nächsten Schritt braucht der Betreiber eine getrennt freigegebene Cloudflare-Umgebung mit Schreibrecht und ein UDI-Auth-Testprojekt. Nach Einrichtung zuerst `npm run pilot:remote-check` ausführen, dann die authentifizierte Händlerprobe und CPU-Zeit unter Workers Free messen. Erst danach folgt ein App-Build mit dem bestätigten HTTPS-Ursprung. [Nachweis](evidence/2026-12-04-cloudflare-merchant-probe.md#geschützter-worker-und-persistenz).

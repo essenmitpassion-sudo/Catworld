@@ -1,5 +1,7 @@
 import {pathToFileURL} from 'node:url';
+import {randomUUID} from 'node:crypto';
 import {validatePilotConfig,validatePilotSearchOrigin} from '../src/pilot-session.mjs';
+import {createDealClient} from '../src/deal-client.mjs';
 
 const platforms=[
   ['Android','https://localhost'],
@@ -9,6 +11,45 @@ const csv=value=>(value??'').split(',').map(entry=>entry.trim().toLowerCase());
 const defaultPilotOrigin='https://udi.soundweave.stream';
 const authVariables=['UDI_AUTH_ORIGIN','UDI_AUTH_PUBLISHABLE_KEY'];
 const invalidBearer='Bearer udi-diagnostic.invalid.session';
+const searchModes=['catalog','endprice','web'];
+
+export async function checkPilotSearch(env,{mode,query,fetchImpl=fetch}={}) {
+  const token=env.UDI_PILOT_ACCESS_TOKEN;
+  // This path may use a real session. Only the existing UDI hostname can receive it.
+  if((env.UDI_PILOT_SEARCH_ORIGIN??defaultPilotOrigin)!==defaultPilotOrigin
+    ||typeof token!=='string'||token.length>4096||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)
+    ||!searchModes.includes(mode)||(mode==='web'?typeof query!=='string'||!query.trim():query!==undefined)) {
+    throw new Error('A valid local pilot session, approved host and search mode are required');
+  }
+  const requestId=randomUUID().replaceAll('-','');
+  const startedAt=new Date().toISOString();
+  const origin=platforms[0][1];
+  let status=null,ray=null,cors=false;
+  const client=createDealClient({
+    endpoint:defaultPilotOrigin+'/api/v1/search',approvedOrigin:defaultPilotOrigin,
+    getAccessToken:async()=>token,makeRequestId:()=>requestId,
+    fetchImpl:async(url,options)=>{
+      const response=await fetchImpl(url,{...options,headers:{...options.headers,Origin:origin}});
+      status=response.status;
+      const receivedRay=response.headers.get('CF-Ray');
+      if(receivedRay&&/^[a-f0-9]{16}-[A-Z]{3}$/.test(receivedRay))ray=receivedRay;
+      cors=response.headers.get('Access-Control-Allow-Origin')===origin;
+      return response;
+    },
+  });
+  const result=await client.search({
+    query:mode==='web'?query:'Samsung 990 PRO 2 TB',
+    deliveryLocation:'3000',marketId:'CH',deliveryCountry:'CH',currency:'CHF',completeCostsOnly:mode==='endprice',
+  });
+  const offers=result.kind==='results'?result.items.map(({url,mpn,check})=>({
+    url,mpn,articlePrice:check.price,total:check.total,currency:check.currency,
+  })):[];
+  const missingCompleteCosts=result.kind==='results'?result.missingCompleteCosts??0:0;
+  const sourceMode=result.kind==='results'?result.sourceMode??null:null;
+  const evidence=mode==='endprice'?offers.every(offer=>offer.total!==null)&&(offers.length>0||missingCompleteCosts>0):offers.length>0;
+  const ok=status===200&&cors&&sourceMode===(mode==='web'?'web':'catalog')&&evidence;
+  return {mode,ok,startedAt,requestId,status,ray,kind:result.kind,sourceMode,offers,missingCompleteCosts};
+}
 
 export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
   const approvedOrigin=validatePilotSearchOrigin(env.UDI_PILOT_SEARCH_ORIGIN??defaultPilotOrigin);
@@ -86,7 +127,19 @@ export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
-  try {
+  const args=process.argv.slice(2);
+  if(args.length) {
+    try {
+      const mode=args[0].startsWith('--')?args[0].slice(2):null;
+      if(args.length!==(mode==='web'?2:1))throw new Error('Invalid search arguments');
+      const result=await checkPilotSearch(process.env,{mode,query:args[1]});
+      console.log(JSON.stringify(result));
+      if(!result.ok)process.exitCode=1;
+    } catch {
+      console.error('Die Pilot-Abnahme benötigt eine lokal bereitgestellte gültige Pilotsitzung und --catalog, --endprice oder --web "Produkt".');
+      process.exitCode=1;
+    }
+  } else try {
     const checks=await checkRemotePilot(process.env);
     console.log(JSON.stringify({checks,scope:'HTTPS and invalid-session preflight; no sign-in or offer calls'}));
     const missing=authVariables.filter(name=>!process.env[name]);
