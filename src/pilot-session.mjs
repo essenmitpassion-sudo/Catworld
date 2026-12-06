@@ -181,12 +181,11 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
     lifetime.abort();
     lifetime=new AbortController();
     session=null;
-    void fixture?.saveSession?.(null).catch(()=>{});
     pendingEmail=null;
     pendingLink=null;
     active=false;
     refreshFlight=null;
-    return persist(null).then(()=>true,()=>false);
+    return Promise.all([persist(null),fixture?.saveSession?.(null)]).then(()=>true,()=>false);
   }
 
   async function ensureSession() {

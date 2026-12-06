@@ -39,7 +39,7 @@ test('der isolierte HTTP-Dienst prüft Authentifizierung, Kontingente, Preise un
     const vault={
       read:async ({fixture})=>{assert.equal(fixture,true);return {value:store.value};},
       write:async ({fixture,value})=>{assert.equal(fixture,true);store.value=value;},
-      clear:async ({fixture})=>{assert.equal(fixture,true);store.value=null;},
+      clear:async ({fixture})=>{assert.equal(fixture,true);await store.clearGate;store.value=null;},
     };
     const options=await fixturePilotOptions({getPlatform:()=>platform,Plugins:{CapacitorHttp:http,
       ...(platform==='ios'?{PilotVault:vault}:{Preferences:preferences}),
@@ -109,7 +109,15 @@ test('der isolierte HTTP-Dienst prüft Authentifizierung, Kontingente, Preise un
   assert.equal((await rehydrated.search(input(partial))).kind,'quota-exhausted');
   await free.removeSearch(input(partial));
   assert.deepEqual(await free.listSearches(),[]);
-  plus.signOut();
+  const clear=Promise.withResolvers();
+  vault.clearGate=clear.promise;
+  let signedOut=false;
+  const leaving=plus.signOut().then(answer=>{signedOut=answer;return answer;});
+  try {
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(signedOut,false,'sign-out must wait for native session removal');
+  } finally { clear.resolve(); }
+  assert.equal(await leaving,true);
   assert.equal(await plus.getFixtureAccount(),null);
   assert.equal(vault.value,null);
   assert.equal((await create(vault,Date.now,'ios')).isSignedIn(),false);
