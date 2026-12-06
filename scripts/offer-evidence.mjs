@@ -15,12 +15,23 @@ const samePage = (value, url) => {
 const plain = value => typeof value === 'string'
   ? value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, 160) : null;
 
-function francs(value, currency) {
+function francs(value, currency, minimum = 1) {
   if (currency !== 'CHF' || !['number', 'string'].includes(typeof value)) return null;
   const match = /^(\d{1,7})(?:\.(\d{1,2}))?$/.exec(String(value));
   if (!match) return null;
   const amount = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
-  return amount > 0 && amount <= 100_000_000 ? amount : null;
+  return amount >= minimum && amount <= 100_000_000 ? amount : null;
+}
+
+function swissShipping(details) {
+  if (schemaName(details?.['@type']) !== 'OfferShippingDetails'
+    || Object.keys(details).some(key => !['@type', 'shippingRate', 'shippingDestination', 'deliveryTime'].includes(key))) return null;
+  const { shippingDestination: region, shippingRate: rate } = details;
+  // Accept only one flat Swiss rate without regional or rate conditions on the product.
+  if (schemaName(region?.['@type']) !== 'DefinedRegion' || region.addressCountry !== 'CH'
+    || Object.keys(region).length !== 2 || schemaName(rate?.['@type']) !== 'MonetaryAmount'
+    || Object.keys(rate).length !== 3) return null;
+  return francs(rate.value, rate.currency, 0);
 }
 
 export function inspectOfferEvidence(item, page, extract, now) {
@@ -95,9 +106,11 @@ export function inspectOfferEvidence(item, page, extract, now) {
   const sellerReferences = entities.filter(node => (hasType(node, 'Store') || hasType(node, 'Organization'))
     && node['@id'] && node['@id'] === offer.seller?.['@id']);
   const sellerName = sellerReferences.length === 1 ? sellerReferences[0].name : null;
+  const shipping = mixel ? swissShipping(offer.shippingDetails) : null;
   return {
     ...check, status: 'partial', availability: availability === 'InStock' ? 'active' : 'unknown',
     price: francs(offer.price, offer.priceCurrency),
+    ...(shipping === null ? {} : { shipping }),
     currency: offer.priceCurrency === 'CHF' ? 'CHF' : null,
     seller: plain(typeof offer.seller === 'string' ? offer.seller : offer.seller?.name ?? sellerName),
     mpn: observedMpn,

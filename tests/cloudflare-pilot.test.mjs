@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createPilotWorker } from '../scripts/cloudflare/pilot-worker.mjs';
 import { createDealClient } from '../src/deal-client.mjs';
+import { additionalSourcesAccept } from '../src/deal-contract.mjs';
 
 const endpoint = 'https://udi-pilot.example.com/api/v1/search';
 const product = 'https://www.dq-solutions.ch/de/samsung-1-tb-t7-shield-portable-ssd-schwarz-hs1114';
@@ -19,10 +20,11 @@ const fixture = '<script type="application/ld+json">' + JSON.stringify({
   },
 }) + '</script>';
 
-function call(worker, input = envelope, { bearer = 'approved', origin = 'https://localhost' } = {}) {
+function call(worker, input = envelope, { bearer = 'approved', origin = 'https://localhost', additionalSources = false } = {}) {
   return worker(new Request(endpoint, {
     method: 'POST',
-    headers: { Origin: origin, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' },
+    headers: { Origin: origin, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json',
+      ...(additionalSources ? { Accept: additionalSourcesAccept } : {}) },
     body: JSON.stringify(input),
   }));
 }
@@ -73,6 +75,54 @@ test('with retailer test data, both app origins receive the same verified varian
   assert.equal(reply.missingCompleteCosts, 1);
   assert.deepEqual(reply.items, []);
   assert.deepEqual(fetched, [product, product, product]);
+});
+
+test('MIXEL publishes a Swiss shipping rate without confirming a postal-code total', async () => {
+  const url='https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209';
+  const shippingDetails={
+    '@type':'OfferShippingDetails',
+    shippingRate:{'@type':'MonetaryAmount',value:'0.00',currency:'CHF'},
+    shippingDestination:{'@type':'DefinedRegion',addressCountry:'CH'},
+    deliveryTime:{'@type':'ShippingDeliveryTime'},
+  };
+  const search={...envelope,query:'Samsung 990 PRO 2 TB',deliveryLocation:''};
+  function workerFor(shipping) {
+    const html='<script type="application/ld+json">'+JSON.stringify({
+      '@type':'Product',url,name:'Samsung SSD 990 PRO 2000 GB',gtin13:'8806094215038',
+      offers:{'@type':'Offer',url,price:450.9,priceCurrency:'CHF',availability:'https://schema.org/InStock',
+        seller:{name:'MIXEL Shop'},shippingDetails:shipping},
+    })+'</script><noscript><main><dl><dt>Hersteller-Artikel-Nr.</dt><dd>MZ-V9P2T0BW</dd></dl></main></noscript>';
+    return createPilotWorker({authenticate,reserve:async()=>true,fetchMerchant:async address=>
+      String(address)===url
+        ? new Response(html,{headers:{'Content-Type':'text/html'}})
+        : new Response(null,{status:404})});
+  }
+  const worker=workerFor(shippingDetails);
+  async function checkFor(pilot, input) {
+    const response=await call(pilot,input,{additionalSources:true});
+    assert.equal(response.status,200);
+    const result=await response.json();
+    assert.equal(result.items.length,1);
+    return result.items[0].check;
+  }
+  const market=await checkFor(worker,search);
+  assert.equal(market.shipping,0);
+  assert.equal(market.total,null);
+  assert.equal(market.deliveryDestination,null);
+  assert.equal(market.priceConfirmation,undefined);
+  const postcode={...search,deliveryLocation:'3000'};
+  assert.equal((await checkFor(worker,postcode)).shipping,null);
+  const strict=await call(worker,{...postcode,completeCostsOnly:true},{additionalSources:true});
+  assert.equal(strict.status,200);
+  const result=await strict.json();
+  assert.deepEqual(result.items,[]);
+  assert.equal(result.missingCompleteCosts,1);
+  for(const unverified of [
+    [shippingDetails,{...shippingDetails,doesNotShip:true}],
+    {...shippingDetails,shippingDestination:{...shippingDetails.shippingDestination,postalCode:'8000'}},
+    {...shippingDetails,shippingDestination:{...shippingDetails.shippingDestination,addressCountry:'DE'}},
+    {...shippingDetails,shippingRate:{...shippingDetails.shippingRate,currency:'EUR'}},
+  ]) assert.equal((await checkFor(workerFor(unverified),search)).shipping,null);
 });
 
 test('rejected origin, credentials, payload, uncovered search and denied budget cause zero merchant calls', async () => {
