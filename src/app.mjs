@@ -1323,7 +1323,7 @@ get('search-query').addEventListener('keydown', event => {
 voice = setupVoice(composer, refreshIntent,{allowBrowser:!localTestMode});
 if (!localTestMode) sharer = setupSharing(document, draftInput);
 researchBrief=setupResearchBrief(get('research-brief'),draftInput);
-setupChatReview(get('chat-review'),link,mpn=>void submit(mpn));
+const showSharedChat=setupChatReview(get('chat-review'),link,mpn=>void submit(mpn));
 let lastImportedSearch;
 function importSharedSearch() {
   try {
@@ -1357,6 +1357,15 @@ window.addEventListener('storage', event => {
 });
 renderRoute();
 document.documentElement.dataset.platform=platform;
+
+if(platform==='android') {
+  const chatShare=globalThis.Capacitor?.Plugins?.NativeChatShare;
+  void chatShare?.addListener('textShared',({text})=>{
+    if(typeof text!=='string'||!text.trim()||text.length>16000)return;
+    if(get('chat-review').hidden)navigate('suche',null,false);
+    showSharedChat(text);
+  }).catch(()=>{});
+}
 
 try {
   const data = localTestMode ? [] : await loadObservations({signal:AbortSignal.timeout(5000)});

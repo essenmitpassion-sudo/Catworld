@@ -904,8 +904,11 @@ try {
     const voiceFixture=simulateAndroidFlow
       ? ',NativeSpeech:{recognize:async()=>{throw new Error("Unexpected recording in touch simulation")},stop:async()=>{},cancel:async()=>{},addListener:async()=>{}}'
       : '';
+    const chatShareFixture=platform==='android'
+      ? ',NativeChatShare:{addListener:async(name,callback)=>{if(name==="textShared")window.qaDeliverChat=callback}}'
+      : '';
     const legacySearches=JSON.stringify([{query:'Samsung 990 PRO 2 TB',scope:null,maxPrice:'',condition:'any',completeCostsOnly:false}]);
-    const adapter=await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.Capacitor={getPlatform:()=>${JSON.stringify(platform)},Plugins:{Preferences:{get:async({key})=>{if(Capacitor.getPlatform()==='ios'&&sessionStorage.getItem('udi.qa.native-start-ready')!=='1')await new Promise(resolve=>{window.qaReleasePrefs=resolve});return {value:localStorage.getItem('udi.qa.pref:'+key)}},set:async({key,value})=>{localStorage.setItem('udi.qa.pref:'+key,value)}}${voiceFixture}}};try{localStorage.setItem('udi.language.v1','en');if(localStorage.getItem('udi.searches.v1')===null)localStorage.setItem('udi.searches.v1',${JSON.stringify(legacySearches)})}catch{}`});
+    const adapter=await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.Capacitor={getPlatform:()=>${JSON.stringify(platform)},Plugins:{Preferences:{get:async({key})=>{if(Capacitor.getPlatform()==='ios'&&sessionStorage.getItem('udi.qa.native-start-ready')!=='1')await new Promise(resolve=>{window.qaReleasePrefs=resolve});return {value:localStorage.getItem('udi.qa.pref:'+key)}},set:async({key,value})=>{localStorage.setItem('udi.qa.pref:'+key,value)}}${voiceFixture}${chatShareFixture}}};try{localStorage.setItem('udi.language.v1','en');if(localStorage.getItem('udi.searches.v1')===null)localStorage.setItem('udi.searches.v1',${JSON.stringify(legacySearches)})}catch{}`});
     const savedRows=platform==='unsupported'?"JSON.parse(localStorage.getItem('udi.searches.v2'))":"JSON.parse(JSON.parse(localStorage.getItem('udi.qa.pref:udi.searches.native.v1')).values['udi.searches.v2'])";
     await send('Emulation.setDeviceMetricsOverride',{width:nativeSmall?320:390,height:nativeSmall?640:780,deviceScaleFactor:1,mobile:true});
     await send('Page.navigate',{url:origin+'/#suche'});
@@ -920,6 +923,21 @@ try {
     assert(await evaluate("document.activeElement.id!=='search-query'"),'the initial screen must not open the keyboard through autofocus');
     assert(await evaluate("!!document.querySelector('.native-settings summary') && !document.querySelector('.native-settings').open"),'market and language are available through one closed compact control');
     assert(await evaluate("document.querySelector('#recent-searches').hidden && document.querySelectorAll('.suggestions button').length===1"),'saved searches have their own destination and only one example competes with input');
+    if(platform==='android') {
+      assert.equal(await evaluate('typeof window.qaDeliverChat'),'function','Android registers a text-share listener');
+      const offer='https://www.loaded.com/warhammer-40000-dawn-of-war-iv-commander-edition-pc-steam';
+      await evaluate(`window.qaDeliverChat({text:${JSON.stringify('Test excerpt CHF 44.99: '+offer)}})`);
+      assert.equal(await evaluate("document.querySelector('#chat-review ul a')?.href"),offer+'?__currency=chf');
+      assert(await evaluate("document.querySelector('#chat-review').open && document.querySelector('#chat-review form').hidden && !document.querySelector('#chat-review textarea').value && !document.querySelector('#chat-review').textContent.includes('44.99')"),'a shared answer opens the compact review without retaining the chat or accepting its price');
+      assert(await evaluate("!document.querySelector('#chat-review ul a').href.includes('44.99') && location.hash==='#suche' && document.querySelector('#search-outcome').hidden"),'no automatic offer search');
+      await evaluate("document.querySelector('#chat-review').open=false");
+      await until(()=>evaluate("!document.querySelector('#chat-review ul a')"),'closed review clears chat candidates');
+      await evaluate("document.querySelector('#search-query').value='Existing draft'");
+      await evaluate("window.qaDeliverChat({text:'https://chatgpt.com/share/example'})");
+      assert(await evaluate("document.querySelector('#chat-review').open && !document.querySelector('#chat-review form').hidden && !document.querySelector('#chat-review ul a') && document.querySelector('#chat-review [role=status]').textContent.includes('No supported merchant links')"),'conversation links are never opened or treated as offers');
+      assert.equal(await evaluate("document.querySelector('#search-query').value"),'Existing draft','chat share preserves the existing search wish');
+      await evaluate("document.querySelector('#chat-review').open=false;document.querySelector('#search-query').value=''");
+    }
     await captureBoundary(platform,'en',send);
     if(simulateAndroidFlow) {
       await evaluate("localStorage.removeItem('udi.searches.v1');localStorage.removeItem('udi.searches.v2')");

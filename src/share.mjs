@@ -144,11 +144,11 @@ export function setupChatReview(panel, link, checkProduct) {
   panel.addEventListener('toggle',()=>{
     if(panel.open)return;
     input.value='';
+    form.hidden=false;
     clearResults();
   });
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    const links=chatMerchantLinks(input.value);
+  function showLinks(text) {
+    const links=chatMerchantLinks(text);
     const rows=links.map(({seller,url})=>{
       const row=document.createElement('li');
       row.append(link(seller,url,'',true));
@@ -169,8 +169,21 @@ export function setupChatReview(panel, link, checkProduct) {
     setText(status,links.length
       ?m('Händlerlinks aus dem Chat. Preis, Bestand und Gutschein sind ungeprüft.')
       :m('Keine unterstützten Händlerlinks. Füge die Antwort mit direkten Produktlinks ein.'));
+    return links.length;
+  }
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    showLinks(input.value);
     input.blur();
   });
+  return text=>{
+    input.value='';
+    panel.open=true;
+    form.hidden=showLinks(text)>0;
+    const summary=panel.querySelector('summary');
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:'nearest'});
+  };
 }
 
 export function setupSharing(root,getDraft) {
