@@ -987,6 +987,12 @@ try {
         return previous.height===0 && rect.bottom<=document.querySelector('.app-content').getBoundingClientRect().bottom
           && button.contains(target);
       })()`),'iOS editing keeps the whole search action clear of the keyboard area');
+      assert(await evaluate(`(() => {
+        const button=document.querySelector('.primary-search');
+        const contextPress=new MouseEvent('mousedown',{button:2,bubbles:true,cancelable:true});
+        const searchPress=new MouseEvent('mousedown',{button:0,bubbles:true,cancelable:true});
+        return button.dispatchEvent(contextPress) && !button.dispatchEvent(searchPress);
+      })()`),'iOS prevents a compatibility mouse press from dismissing the editor before Search');
       const searchPoint=await evaluate("(()=>{const r=document.querySelector('.primary-search').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
       await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...searchPoint});
       assert.equal(await evaluate('document.activeElement.id'),'search-query','iOS search keeps the focused editor and button position until release');

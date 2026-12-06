@@ -52,6 +52,11 @@ export function configureNativeUI(document) {
     // Keep every editor control in place until the tap delivers its click.
     if(event.button===0&&(searchFromEditor||iosEditorAction))event.preventDefault();
   });
+  // WebKit can move focus during the compatibility mouse press even when
+  // pointerdown was cancelled. Keep the normal click and form validation.
+  input.form.querySelector('.primary-search').addEventListener('mousedown',event=>{
+    if(event.button===0&&document.documentElement.dataset.platform==='ios'&&document.activeElement===input)event.preventDefault();
+  });
   const inputLabel=document.querySelector('label[for="search-query"]');
   inputLabel.classList.remove('sr-only');setText(inputLabel,m('Dein Wunsch'));
   input.dataset.i18nPlaceholder='Beschreibe, was du suchst';
