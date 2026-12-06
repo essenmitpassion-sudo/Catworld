@@ -1,5 +1,5 @@
 {
-  "name": "udi-protected-pilot",
+  "name": "udi",
   "main": "./protected-worker.mjs",
   "compatibility_date": "2026-12-04",
   "compatibility_flags": ["nodejs_compat"],

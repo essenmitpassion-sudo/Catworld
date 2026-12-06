@@ -65,13 +65,19 @@ Das Paket lässt sich ohne Zugang mit `npx.cmd --yes wrangler@4.171.0 deploy --d
 
 #### Kleinster Betreiberzugriff · 06.12.2026
 
-Der Betreiber kann einen existierenden, separat für UDI bestimmten HTTPS-Dienst angeben. Ist ein Worker erforderlich, legt der Betreiber `udi-protected-pilot` im freigegebenen Bereich an und ordnet ihm den bestätigten UDI-Hostnamen zu. Für spätere Deployments genügt laut Cloudflare die Rolle `Editor` auf genau diesem vorhandenen Worker, solange der Hostname oder die Route gleich bleibt. Die erstmalige Domainbindung benötigt zusätzlich `Workers Routes Write` für die betroffene Zone. Der Betreiber führt diese Domainbindung aus und hält den Freigabeumfang für Deployments auf dem einzelnen UDI-Worker. [Cloudflare Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/) · [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+Der Betreiber ordnet dem vorhandenen UDI-Worker nur den bestätigten UDI-Hostnamen zu. Für spätere Deployments genügt laut Cloudflare die Rolle `Editor` auf genau diesem vorhandenen Worker, solange der Hostname oder die Route gleich bleibt. Die erstmalige Domainbindung benötigt zusätzlich `Workers Routes Write` für die betroffene Zone. Der Betreiber führt diese Domainbindung aus und hält den Freigabeumfang für Deployments auf dem einzelnen UDI-Worker. [Cloudflare Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/) · [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 Die A-Abfrage für `udi.soundweave.stream` lieferte beim Abgleich erneut NXDOMAIN sowohl bei Cloudflare als auch Google. `UDI_PILOT_SEARCH_ORIGIN`, `UDI_AUTH_ORIGIN`, `UDI_AUTH_PUBLISHABLE_KEY` und `UDI_PILOT_ACCOUNTS` waren in der Laufumgebung nicht gesetzt. Der Zugriff auf den konkreten Worker und ein bestätigtes UDI-Testkonto bleiben die Voraussetzungen für die erste authentifizierte Händlerprobe. Die spätere Entdeckung neuer Händler braucht einen separat autorisierten Such- oder Feed-Zugang.
 
 Der Offline-Dry-Run mit Wrangler 4.171.0 bestand auf `5076b5f`. Das Paket umfasst 257,68 KiB und 84,80 KiB gzip. Der Build meldete `OFFER_BUDGET` als Durable-Object-Bindung. Ausgabe unter `work/udi-worker-dry-run-5076b5f`. Die HTTPS-Erreichbarkeit, echte Anmeldung und CPU-Messung bleiben separate Abnahmen.
 
 Das gebündelte Paket startete auf Loopback im Wrangler-Laufzeitmodus. Ohne UDI-Auth-Werte lieferten zwei `POST /api/v1/search` mit den App-Origins `https://localhost` und `capacitor://localhost` jeweils HTTP 503 mit `kind: unavailable` und `Cache-Control: no-store`. Der lokale Prozess wurde anschliessend beendet. Authentifizierter Händlerabruf bleibt ein separater Live-Test.
+
+#### Git-Deployment des vorhandenen Workers `udi` · 06.12.2026
+
+Betreiberangabe: `Catworld` und `development/udi` sind in Workers Builds ausgewählt. Das geöffnete Dashboard bezeichnet den Worker als `udi`. Der Repository-Abgleich ändert nur `name` in `scripts/cloudflare/wrangler.pilot.jsonc`. Die Bindung `OFFER_BUDGET` bleibt bei `OfferBudget`, und die SQLite-Migration mit Tag `v1` bleibt erhalten. Der lokale Wrangler-Dry-Run meldet die Bindung und bündelt 257,68 KiB. Sieben Budget- und Quellenprüfungen bestätigen unter anderem, dass Zähler aus dem vorherigen Budgetformat weiter zählen.
+
+Bei Repository-Wurzel als **Root directory** lautet der Deploy-Befehl `npx --yes wrangler@4.171.0 deploy --config scripts/cloudflare/wrangler.pilot.jsonc`. In **Deployments** Build-Commit und aktive Version abgleichen. In **Bindings** nach `OFFER_BUDGET` mit Klasse `OfferBudget` suchen. Die lokale Wrangler-Anmeldung wurde beim Lesen der aktiven Deployments abgewiesen. Der lokale Dry-Run ist ein Buildnachweis. Commit, aktive Version und Bindung im Cloudflare-Konto bleiben separat nachzuweisen. [Workers Builds-Konfiguration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
 
 ## Kontogeschützter lokaler Pilot · 25.11.2026
 
