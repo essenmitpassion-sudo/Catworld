@@ -209,7 +209,9 @@ test('only the official programme supplies upcoming, classified ticket cards', a
   const opera=await search('Opernaufführungen Zürich Opernhaus');
   assert.deepEqual(opera.items.map(item=>item.title),['Eine Oper']);
   assert.deepEqual((await search('Ticket Konzert Zürich Oper',{completeCostsOnly:true})).items,[]);
-  assert.deepEqual(checked,[page,page,page]);
+  const chamber=await search('Kammerkonzerte Opernhaus Zürich');
+  assert.deepEqual(chamber.items.map(item=>item.title),['Kammerkonzert']);
+  assert.deepEqual(checked,[page+'?filter=3',page+'?filter=1',page+'?filter=3',page]);
   sourceStatus=503;
   assert.equal((await search('Ticket Konzert Zürich Oper')).kind,'unavailable');
 });

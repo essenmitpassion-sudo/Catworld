@@ -15,6 +15,12 @@ const productSources = new Map(catalog.flatMap(product => product.sources)
 const excludedSources = sources.filter(source => !pilotSourceDomains.includes(source.id)).map(source => source.id);
 const appOrigins = new Set(['https://localhost', 'capacitor://localhost']);
 const encoder = new TextEncoder();
+const schedulePages = {
+  concert: `${operaCalendar}?filter=3`,
+  opera: `${operaCalendar}?filter=1`,
+  // The organiser's concert filter omits chamber concerts in the Spiegelsaal.
+  chamber: operaCalendar,
+};
 
 async function checkMerchant(item, fetchMerchant, signal) {
   try {
@@ -85,7 +91,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
           headers.set('Retry-After', '60');
           return reject(429, 'busy');
         }
-        const page = await fetchMerchant(operaCalendar, {
+        const page = await fetchMerchant(schedulePages[mode], {
           method: 'GET', redirect: 'manual', credentials: 'omit', cache: 'no-store',
           signal: AbortSignal.any([signal, AbortSignal.timeout(3000)]),
           headers: { 'User-Agent': 'UDI/0.1 (schedule verification)', Accept: 'text/html' },
