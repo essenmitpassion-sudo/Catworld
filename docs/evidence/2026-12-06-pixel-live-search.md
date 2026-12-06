@@ -11,4 +11,16 @@
 ## Korrektur und Abnahmegrenzen
 
 - `scripts/cloudflare/wrangler.pilot.jsonc` aktiviert `fetch_redirect_error`. `OFFER_BUDGET` und der Schutz gegen Weiterleitungen bleiben erhalten. Gleiche Probe in Workerd nach der Änderung. Supabase HTTP 403, Worker **HTTP 401, `authentication-required`**. Der tatsächliche Worker hatte beim Vergleich noch HTTP 503. [Cloudflare-Kompatibilitätsflags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/).
-- Die APK muss für die Worker-Korrektur nicht aktualisiert werden. Nach bestätigtem Deployment folgen die Probe am HTTPS-Worker, der echte Händlerabruf der 990 PRO 2 TB nach Anmeldung und separat eine erstmals frei gefundene Händlerseite.
+- Cloudflare Workers Builds meldet Erfolg für `3a651f3`, Version `25ef2f03-4235-4a73-beeb-539dd332c9a8`. Die erweiterte Vorprüfung gegen den öffentlichen HTTPS-Dienst ergibt `authProjectReady`, `authCors`, `searchCors`, `protectedSearch` und `authRoundTrip` je `true` für die Android- und iOS-Ursprünge. Der Prüflauf versendet keinen Anmeldelink und nutzt keinen Händler. APK 1.3 bleibt verwendbar. [Deployment](https://github.com/essenmitpassion-sudo/Catworld/runs/146188047726).
+- Die Vorprüfung unterscheidet HTTP 401 vor der Sitzungsprüfung von HTTP 401 nach Zurückweisung des ungültigen Testwerts im Auth-Dienst. Der Regressionstest erzeugt einen Auth-Fehler bei funktionierender früher Sperre und erwartet `authRoundTrip: false`. Sechs gezielte Tests, 255 Gesamttests, Typprüfung und Build bestanden.
+
+## Katalog und freie Suche
+
+Workerd lokal mit demselben korrigierten Worker samt Durable Object, simulierter erfolgreicher Auth-Antwort und echten Händlerseiten. Am 06.12.2026 um 18:06 UTC lieferte «Samsung 990 PRO 2 TB», CH/3000, HTTP 200 mit zweimal `MZ-V9P2T0BW`. Die beiden Detailsseiten antworteten HTTP 200. Bestand laut zurückgegebenen Händlerfakten aktiv.
+
+| Händler | Artikelpreis | Versand und Gesamtpreis |
+|---|---:|---|
+| [DQ Solutions](https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-pro-nvme-m-2-ssd-m-2-hs2011) | CHF 439.00 | Offen |
+| [MIXEL](https://shop.mixel.ch/product/samsung-ssd-990-pro-m-2-2280-nvme-2000-gb-1425209) | CHF 450.90 | Offen |
+
+«Yamaha P-145B Digitalpiano» lieferte über denselben Worker HTTP 422, `outside-catalog`. In diesem Lauf gab es keinen Suchanbieter- oder Händlerabruf für das Digitalpiano. Der HTTPS-Worker nutzt allein die katalogisierten Händler-URLs. Die echte Pixel-Anmeldung, die Händleranzeige auf dem Pixel und ein neuer über einen Suchanbieter gefundener Treffer bleiben offen.

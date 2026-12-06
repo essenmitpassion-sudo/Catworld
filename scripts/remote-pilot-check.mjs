@@ -8,6 +8,7 @@ const platforms=[
 const csv=value=>(value??'').split(',').map(entry=>entry.trim().toLowerCase());
 const defaultPilotOrigin='https://udi.soundweave.stream';
 const authVariables=['UDI_AUTH_ORIGIN','UDI_AUTH_PUBLISHABLE_KEY'];
+const invalidBearer='Bearer udi-diagnostic.invalid.session';
 
 export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
   const approvedOrigin=validatePilotSearchOrigin(env.UDI_PILOT_SEARCH_ORIGIN??defaultPilotOrigin);
@@ -47,10 +48,9 @@ export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
         && (required.every(header=>headers.includes(header))||(allowWildcard&&headers.includes('*')));
     } catch {return false;}
   };
-  const rejectsInvalidSession=async(origin,request)=>{
+  const rejectsInvalidSession=async(origin,request,authorization)=>{
     try {
-      // An invalid scheme reaches the auth gate of both server implementations without a user token.
-      const response=await request(searchUrl,{method:'POST',headers:{Origin:origin,Authorization:'invalid',
+      const response=await request(searchUrl,{method:'POST',headers:{Origin:origin,Authorization:authorization,
         'Content-Type':'application/json'},body:'{}'});
       if(response.status!==401||response.redirected||response.headers.get('Access-Control-Allow-Origin')!==origin
         ||!/^application\/vnd\.udi\.deals\.v1\+json(?:;|$)/i.test(response.headers.get('Content-Type')??'')) {
@@ -72,13 +72,15 @@ export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
         throw error;
       }
     };
-    const [authProjectReady,authCors,searchCors,protectedSearch]=await Promise.all([
+    const [authProjectReady,authCors,searchCors,protectedSearch,authRoundTrip]=await Promise.all([
       authProject,
       authUrl?preflight(authUrl,origin,['apikey','content-type'],{allowWildcard:true}):null,
       preflight(searchUrl,origin,['authorization','content-type','accept'],{request:sendWorker}),
-      rejectsInvalidSession(origin,sendWorker),
+      rejectsInvalidSession(origin,sendWorker,'invalid'),
+      // This deliberately invalid value reaches the Worker’s upstream session check.
+      rejectsInvalidSession(origin,sendWorker,invalidBearer),
     ]);
-    return {platform,authProjectReady,authCors,searchCors,protectedSearch,
+    return {platform,authProjectReady,authCors,searchCors,protectedSearch,authRoundTrip,
       ...(workerNetworkErrors.size?{workerNetworkErrors:[...workerNetworkErrors].sort()}: {})};
   }));
 }
@@ -86,11 +88,12 @@ export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
   try {
     const checks=await checkRemotePilot(process.env);
-    console.log(JSON.stringify({checks,scope:'HTTPS preflight only; no account or offer calls'}));
+    console.log(JSON.stringify({checks,scope:'HTTPS and invalid-session preflight; no sign-in or offer calls'}));
     const missing=authVariables.filter(name=>!process.env[name]);
     if(missing.length)console.error('Für den Supabase-Check fehlen '+missing.join(' und ')+'.');
     else if(checks.some(check=>!check.authProjectReady))console.error('Supabase hat den öffentlichen Schlüssel und die E-Mail-Anmeldung für dieses Projekt nicht bestätigt.');
-    if(checks.some(check=>!check.authProjectReady||!check.authCors||!check.searchCors||!check.protectedSearch))process.exitCode=1;
+    if(checks.some(check=>check.protectedSearch&&!check.authRoundTrip))console.error('Der Worker konnte den ungültigen Sitzungstoken nicht wie erwartet ablehnen. Prüfe seine Verbindung zur Sitzungsprüfung.');
+    if(checks.some(check=>!check.authProjectReady||!check.authCors||!check.searchCors||!check.protectedSearch||!check.authRoundTrip))process.exitCode=1;
   } catch {
     console.error('Die freigegebenen HTTPS- und Auth-Einstellungen für den UDI-Pilot fehlen oder sind ungültig.');
     process.exitCode=1;

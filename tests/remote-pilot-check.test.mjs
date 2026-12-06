@@ -6,9 +6,14 @@ import {createPilotWorker} from '../scripts/cloudflare/pilot-worker.mjs';
 const env={UDI_AUTH_ORIGIN:'https://abcdefghijklmnopqrst.supabase.co',
   UDI_AUTH_PUBLISHABLE_KEY:'sb_publishable_fixtureKey12',
   UDI_PILOT_SEARCH_ORIGIN:'https://udi.example.test'};
+const diagnosticToken='udi-diagnostic.invalid.session';
 
 test('the remote preflight validates the publishable key once and covers both Worker origins without an OTP or offer lookup',async()=>{
-  const worker=createPilotWorker({authenticate:()=>assert.fail('No valid credential is sent'),
+  const checkedTokens=[];
+  const worker=createPilotWorker({authenticate:(token)=>{
+    checkedTokens.push(token);
+    return null;
+  },
     reserve:()=>assert.fail('Preflight must not use merchant budget'),
     fetchMerchant:()=>assert.fail('Preflight must not call a merchant')});
   const seen=[];
@@ -18,7 +23,8 @@ test('the remote preflight validates the publishable key once and covers both Wo
     assert.equal(options.credentials,'omit');
     const headers=new Headers(options.headers);
     assert(!headers.has('cookie'));
-    assert.equal(headers.get('authorization'),options.method==='POST'?'invalid':null);
+    if(options.method==='POST')assert(['invalid',`Bearer ${diagnosticToken}`].includes(headers.get('authorization')));
+    else assert.equal(headers.get('authorization'),null);
     seen.push([url.origin,url.pathname,options.method,headers.get('origin')]);
     if(url.origin===env.UDI_AUTH_ORIGIN&&url.pathname==='/auth/v1/settings'){
       assert.equal(options.method,'GET');
@@ -36,12 +42,21 @@ test('the remote preflight validates the publishable key once and covers both Wo
     return worker(new Request(url,options));
   }});
   assert.deepEqual(checks,[
-    {platform:'Android',authProjectReady:true,authCors:true,searchCors:true,protectedSearch:true},
-    {platform:'iOS',authProjectReady:true,authCors:true,searchCors:true,protectedSearch:true},
+    {platform:'Android',authProjectReady:true,authCors:true,searchCors:true,protectedSearch:true,authRoundTrip:true},
+    {platform:'iOS',authProjectReady:true,authCors:true,searchCors:true,protectedSearch:true,authRoundTrip:true},
   ]);
   assert.deepEqual(new Set(seen.map(row=>row[3]).filter(Boolean)),new Set(['https://localhost','capacitor://localhost']));
-  assert.equal(seen.length,7);
+  assert.equal(seen.length,9);
+  assert.deepEqual(checkedTokens,[diagnosticToken,diagnosticToken]);
   assert.equal(seen.filter(row=>row[1]==='/auth/v1/settings').length,1);
+});
+
+test('an upstream authentication failure is visible even when the early protection check passes',async()=>{
+  const worker=createPilotWorker({authenticate:()=>{throw new TypeError('upstream fetch failed');},
+    reserve:()=>assert.fail('Preflight must not use merchant budget'),
+    fetchMerchant:()=>assert.fail('Preflight must not call a merchant')});
+  const checks=await checkRemotePilot({}, {fetchImpl:(url,options)=>worker(new Request(url,options))});
+  assert(checks.every(item=>item.searchCors&&item.protectedSearch&&item.authRoundTrip===false));
 });
 
 test('working CORS does not mark an invalid key or disabled email sign-in as ready',async()=>{
@@ -78,7 +93,8 @@ test('the Worker can be verified before setting up the local Supabase profile',a
     assert.equal(url.href,'https://udi.soundweave.stream/api/v1/search');
     const headers=new Headers(options.headers);
     assert(!headers.has('apikey')&&!headers.has('cookie'));
-    assert.equal(headers.get('authorization'),options.method==='POST'?'invalid':null);
+    if(options.method==='POST')assert(['invalid',`Bearer ${diagnosticToken}`].includes(headers.get('authorization')));
+    else assert.equal(headers.get('authorization'),null);
     seen.push(options.method);
     const cors={'Access-Control-Allow-Origin':headers.get('origin'),
       'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'authorization, accept, content-type'};
@@ -86,10 +102,10 @@ test('the Worker can be verified before setting up the local Supabase profile',a
       Response.json({kind:'authentication-required'},{status:401,
         headers:{...cors,'Content-Type':'application/vnd.udi.deals.v1+json'}});
   }});
-  assert.deepEqual(seen.sort(),['OPTIONS','OPTIONS','POST','POST']);
+  assert.deepEqual(seen.sort(),['OPTIONS','OPTIONS','POST','POST','POST','POST']);
   assert.deepEqual(checks,[
-    {platform:'Android',authProjectReady:null,authCors:null,searchCors:true,protectedSearch:true},
-    {platform:'iOS',authProjectReady:null,authCors:null,searchCors:true,protectedSearch:true},
+    {platform:'Android',authProjectReady:null,authCors:null,searchCors:true,protectedSearch:true,authRoundTrip:true},
+    {platform:'iOS',authProjectReady:null,authCors:null,searchCors:true,protectedSearch:true,authRoundTrip:true},
   ]);
 });
 
