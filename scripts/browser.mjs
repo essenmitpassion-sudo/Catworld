@@ -958,7 +958,7 @@ try {
       await until(()=>evaluate("!document.querySelector('#chat-review ul a')"),'closed review clears chat candidates');
       await evaluate("document.querySelector('#search-query').value='Existing draft'");
       await evaluate("window.qaDeliverChat({text:'https://chatgpt.com/share/example'})");
-      assert(await evaluate("document.querySelector('#chat-review').open && !document.querySelector('#chat-review form').hidden && !document.querySelector('#chat-review ul a') && document.querySelector('#chat-review [role=status]').textContent.includes('No supported merchant links')"),'conversation links are never opened or treated as offers');
+      assert(await evaluate("document.querySelector('#chat-review').open && !document.querySelector('#chat-review form').hidden && !document.querySelector('#chat-review ul a') && document.querySelector('#chat-review [role=status]').textContent.includes('copy the relevant answer text')"),'conversation links remain manual and offer a specific copy action');
       assert.equal(await evaluate("document.querySelector('#search-query').value"),'Existing draft','chat share preserves the existing search wish');
       await evaluate("document.querySelector('#chat-review').open=false;document.querySelector('#search-query').value=''");
     }

@@ -1378,8 +1378,17 @@ get('search-query').addEventListener('keydown', event => {
 voice = setupVoice(composer, refreshIntent,{allowBrowser:!localTestMode});
 if (!localTestMode) sharer = setupSharing(document, draftInput);
 researchBrief=setupResearchBrief(get('research-brief'),draftInput);
-const verifyChatProduct=platform==='web'||pilotSession||usbCatalog?mpn=>void submit(mpn):undefined;
-const showSharedChat=setupChatReview(get('chat-review'),link,verifyChatProduct);
+const verifyChatProduct=platform==='web'||pilotSession||usbCatalog?(query,criteria)=>{
+  const current={...draftInput(query),...criteria};
+  criteriaFor(current);
+  fillForm({query,...criteria});
+  refreshIntent();
+  void submit(query);
+}:undefined;
+const showSharedChat=setupChatReview(get('chat-review'),link,verifyChatProduct,draftInput,input=>{
+  try {return describeCriteria(criteriaFor(input));}
+  catch {return '';}
+});
 let lastImportedSearch;
 function importSharedSearch() {
   try {

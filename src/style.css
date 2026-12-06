@@ -60,6 +60,9 @@ summary { cursor: pointer; min-height: 2.75rem; font-weight: 650; padding-block:
 #chat-review textarea { border:1px solid var(--line); border-radius:.5rem; padding:.45rem; margin:.4rem 0 .65rem; }
 #chat-review > :is(p, ul):empty { display:none; }
 #chat-review li > :is(a,button) { display:inline-flex; align-items:center; min-height:44px; }
+#chat-review [data-chat-preview] { display:grid; gap:.6rem; margin-top:.7rem; }
+#chat-review [data-chat-preview] label { display:grid; gap:.25rem; }
+#chat-review [data-chat-preview] :is(input,select) { width:100%; min-width:0; }
 .search-outcome[data-offer-view] #outcome-edit { display:none; }
 .outcome-bar #outcome-edit::before, .offer-back::before, .route-back::before { content:'←'; margin-inline-end:.4rem; }
 .offer-details { margin-block:.65rem; }

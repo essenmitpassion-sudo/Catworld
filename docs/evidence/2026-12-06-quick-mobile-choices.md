@@ -1,0 +1,26 @@
+# Schnellwahl auf dem Pixel · 06.12.2026
+
+## P0 · Anmeldung und Update
+
+Das Android-36-Prüfgerät nutzte die signierte APK 1.4, Versionscode 5, aus `5285c3c`. APK SHA-256 `15726022daed1d0c0e1fe1c6aa6b5bca5ce2d5b6c2c1d5970da095e6b22df79d`. Paket `stream.soundweave.udi`, Zertifikat SHA-256 `85fbadf4d12878099728da6914241977259a8c07f4c0416bf16a09d22d55e256`. Die APK installierte sich über die signierte 1.3. Das ursprüngliche Installationsdatum und die über die UI gespeicherte Suche blieben erhalten.
+
+Der vollständig beendete Prozess zeigte nach Neustart direkt die Suche. Nach simuliertem Ablauf und Netzverlust blieb die Suche mit PLZ 3000 erhalten. Der nächste Versuch rotierte das Token. Nach bewusstem Abmelden forderte ein neuer Kaltstart wieder zur Anmeldung auf. Der Emulator verwendete synthetische Authentifizierung und einen kontrollierten Netzausfall. Der reguläre HTTPS-Endpunkt bestand die Vorprüfung. Echter Magic-Link-Login, Mobilfunk und iOS-Sitzung im Feld benötigen separate Abnahme.
+
+## P1 · Direktsuche mit echten Quellen
+
+| Wunsch | Ergebnis des lokalen App-Vertragslaufs mit den echten Quellantworten | Gemessene Dauer |
+|---|---|---|
+| 65 Zoll TV | TCL 65P7K bei MIXEL, CHF 860.90, verfügbar. Schweizer Versandtarif CHF 46.50, Endpreis offen. | Händler HTTP 264 ms, getrennter lokaler App-Vertragslauf 30 ms. |
+| 65 Zoll Mini LED TV | Sharp 65JP7465E bei MIXEL, CHF 745.90, verfügbar. Schweizer Versandtarif CHF 3.25, Endpreis offen. | Händler HTTP 172 ms, getrennter lokaler App-Vertragslauf 5 ms. |
+| Ticket Konzert Zürich Oper | 4. Kammerkonzert am 07.12., 19:00, Spiegelsaal. Der offizielle Spielplan zeigte einen aktiven Ticketlink. Preis und Gebühren offen. | Spielplan HTTP 118 ms, getrennter lokaler App-Vertragslauf 32 ms. |
+| Opernaufführungen Zürich Opernhaus | Elektra, Manon Lescaut und Das Rheingold auf der Hauptbühne. Spielplanlink zum jeweiligen Termin. | Derselbe gespeicherte Spielplan, lokaler App-Vertragslauf 5 ms. |
+
+Die Waren- und Konzertsuche verwendet bereits registrierte beziehungsweise ausdrücklich eingegrenzte öffentliche Seiten. Die zwei TV-Links erweitern nur den konkreten Produktpfad beim bestehenden MIXEL-Händler. Der Kalender stammt ausschliesslich vom Opernhaus und nutzt einen Abruf innerhalb des bestehenden Tagesbudgets. Der gefundene Konzerttermin liegt im ersten verfügbaren Spielplanausschnitt. Die Tonhalle-Option ist ein offizieller externer Link. Marktweite TV-Abdeckung und vollständige Saisonabdeckung sind offen. [TCL bei MIXEL](https://shop.mixel.ch/product/tcl-tv-65p7k-65-3840-x-2160-ultra-hd-4k-qled-1965139) · [Sharp bei MIXEL](https://shop.mixel.ch/product/sharp-tv-65jp7465e-65-3840-x-2160-ultra-hd-4k-mini-led-2028988) · [Opernhaus](https://www.opernhaus.ch/spielplan/kalendarium/) · [Tonhalle](https://tonhalle-orchester.ch/konzerte/kalender/).
+
+## P2 · Vergleich und Chat-Import
+
+Die beiden Suchwünsche gingen gemeinsam als ein Auftrag in einen öffentlichen ChatGPT-Gastchat. Nach rund 16 s war noch keine brauchbare Karte sichtbar. Beim nächsten abgelesenen Ergebnis nach rund 25 s waren beide Abschnitte vollständig. Der Chat fand den Samsung 65-Zoll-Mini-LED M70H bei MediaMarkt für CHF 499.95. Die Händlerseite bestätigte Artikelpreis inkl. MwSt., Online-Bestand und Gratisversand. Der vorgeschlagene TV war hier preisgünstiger als beide MIXEL-Karten. Der Gastchat fand zudem zwei spätere Konzerte, La Scintilla am 21.12. und den Liederabend Bryn Terfel am 14.12. Der Veranstalter bestätigte beide Termine. Sitzplatzbestand und Gebühren wurden separat als offen ausgewiesen. Der Kopierknopf lieferte in der Browserumgebung 0 lesbare Zeichen. Die sichtbaren Direktlinks wurden deshalb für den Import-Test benutzt. [MediaMarkt](https://www.mediamarkt.ch/de/product/_samsung-65-mini-led-m70h-4k-mini-led-prozessor-4k-vision-ai-smart-tv-2026-2290388.html) · [La Scintilla](https://www.opernhaus.ch/spielplan/kalendarium/scintilla-konzert-2/2026-2027/) · [Bryn Terfel](https://www.opernhaus.ch/spielplan/kalendarium/liederabend-bryn-terfel-1/2026-2027/).
+
+Die Direktsuche braucht Eingabe und Suchaktion. Der Browser-Gastchat brauchte einen vorbereiteten Text und eine Sendeaktion für beide Fälle zusammen. Die Einfüge-Variante in UDI braucht den Wechsel in die App, Antwort einfügen, Vorschau anzeigen und Quellen prüfen. Der Android-Teilen-Einstieg startet mit Teilen, UDI-Auswahl und Quellenprüfung bei schon vorliegender Antwort. Die Handgriffe sind aus den Flows abgeleitet. Echte Laufzeiten pro App und pro Suchfall über Mobilfunk wurden noch nicht gemessen.
+
+Der Import erhält den von ChatGPT gefundenen MediaMarkt-Link zur manuellen Prüfung. Die offiziellen Opernhaus-Detail- und Sitzplatzlinks bleiben nach Entfernen der Trackingparameter erhalten. UDI verarbeitet Anbietertexte lokal, fasst doppelte Kandidaten zusammen und kennzeichnet abweichende CHF-Beträge für denselben Link. In-App-Prüfung startet erst nach der Vorschau. Die Ticketprüfung öffnet den offiziellen Spielplanausschnitt, einzelne importierte Termine ausserhalb dieses Ausschnitts bleiben direkte Veranstalterlinks. Reine Freigabelinks werden weder angefragt noch publiziert. Die Betriebssystem-Ausgabe der installierten ChatGPT-, Claude- und Gemini-Apps bleibt auf Tims Pixel zu prüfen.
