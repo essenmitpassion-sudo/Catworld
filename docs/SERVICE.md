@@ -69,6 +69,10 @@ Der Betreiber kann einen existierenden, separat für UDI bestimmten HTTPS-Dienst
 
 Die A-Abfrage für `udi.soundweave.stream` lieferte beim Abgleich erneut NXDOMAIN sowohl bei Cloudflare als auch Google. `UDI_PILOT_SEARCH_ORIGIN`, `UDI_AUTH_ORIGIN`, `UDI_AUTH_PUBLISHABLE_KEY` und `UDI_PILOT_ACCOUNTS` waren in der Laufumgebung nicht gesetzt. Der Zugriff auf den konkreten Worker und ein bestätigtes UDI-Testkonto bleiben die Voraussetzungen für die erste authentifizierte Händlerprobe. Die spätere Entdeckung neuer Händler braucht einen separat autorisierten Such- oder Feed-Zugang.
 
+Der Offline-Dry-Run mit Wrangler 4.171.0 bestand auf `5076b5f`. Das Paket umfasst 257,68 KiB und 84,80 KiB gzip. Der Build meldete `OFFER_BUDGET` als Durable-Object-Bindung. Ausgabe unter `work/udi-worker-dry-run-5076b5f`. Die HTTPS-Erreichbarkeit, echte Anmeldung und CPU-Messung bleiben separate Abnahmen.
+
+Das gebündelte Paket startete auf Loopback im Wrangler-Laufzeitmodus. Ohne UDI-Auth-Werte lieferten zwei `POST /api/v1/search` mit den App-Origins `https://localhost` und `capacitor://localhost` jeweils HTTP 503 mit `kind: unavailable` und `Cache-Control: no-store`. Der lokale Prozess wurde anschliessend beendet. Authentifizierter Händlerabruf bleibt ein separater Live-Test.
+
 ## Kontogeschützter lokaler Pilot · 25.11.2026
 
 `npm run pilot:service` startet den gemeinsamen Such- und Einstellungsdienst auf `127.0.0.1:4174`. Der Dienst verlangt folgende Betreiberkonfiguration:
