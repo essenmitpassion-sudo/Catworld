@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createPilotSession} from '../src/pilot-session.mjs';
+import {createPilotSession,restoreNativePilotSession} from '../src/pilot-session.mjs';
 import {nativePilotProfile} from '../scripts/native-pilot-config.mjs';
 import {configuredPilotSession} from '../src/pilot-sign-in.mjs';
 
@@ -15,6 +15,52 @@ const issued={access_token:token,token_type:'bearer',expires_in:120,refresh_toke
 test('ältere WebView ohne modalen Dialog aktiviert die Anmeldung nicht',()=>{
   const mockDocument={querySelector:()=>({dataset:config}),getElementById:()=>({})};
   assert.equal(configuredPilotSession(mockDocument,'ios'),null);
+});
+
+test('native Pilot-Sitzung übersteht Kaltstart, erneuert einmal parallel und bleibt bei Netzverlust erhalten',async()=>{
+  let stored=null,now=1000,offline=false,attempts=0;
+  const vault={read:async()=>stored,write:async record=>{stored=record;}};
+  const options={...config,magicLink:true,vault,now:()=>now,fetchImpl:async(raw,options)=>{
+    const url=new URL(raw);
+    if(url.pathname==='/auth/v1/otp')return Response.json({});
+    if(url.searchParams.get('grant_type')==='pkce')return Response.json(issued);
+    if(url.searchParams.get('grant_type')==='refresh_token') {
+      assert.equal(url.origin,authOrigin);
+      assert.deepEqual(JSON.parse(options.body),{refresh_token:issued.refresh_token});
+      attempts++;
+      if(offline)throw new TypeError('Offline');
+      return Response.json({...issued,access_token:'fixture.renewed.signature',refresh_token:'rotated-refresh-token'});
+    }
+    assert.equal(options.headers.Authorization,'Bearer '+(attempts===2?'fixture.renewed.signature':token));
+    return url.pathname.endsWith('/saved-searches')
+      ?Response.json({schemaVersion:1,items:[]})
+      :new Response(null,{status:429,headers:{'X-UDI-Limit':'monthly'}});
+  }};
+  let session=await restoreNativePilotSession(options);
+  await session.requestMagicLink(email);
+  assert.equal((await session.confirmMagicLink('stream.soundweave.udi://auth/callback?code=valid-fixture')).kind,'signed-in');
+  const scope=session.draftScope();
+  session=await restoreNativePilotSession(options);
+  assert.equal(session.isSignedIn(),true);
+  assert.equal(session.draftScope(),scope);
+  assert.equal((await session.search(query)).kind,'quota-exhausted');
+  assert.equal(attempts,0);
+  now+=120001;
+  offline=true;
+  assert.equal((await session.search(query)).kind,'network-error');
+  assert.equal(session.isSignedIn(),true);
+  assert.equal(session.draftScope(),scope);
+  offline=false;
+  const [offer,saved]=await Promise.all([session.search(query),session.listSearches()]);
+  assert.equal(offer.kind,'quota-exhausted');
+  assert.deepEqual(saved,[]);
+  assert.equal(attempts,2);
+  assert.equal(stored.session.refreshToken,'rotated-refresh-token');
+  const other=await restoreNativePilotSession({...options,approvedOrigin:'https://other.example.com'});
+  assert.equal(other.isSignedIn(),false);
+  await session.signOut();
+  assert.equal(stored,null);
+  assert.equal((await restoreNativePilotSession(options)).isSignedIn(),false);
 });
 
 test('Magic Link binds the email and callback to an app-generated verifier before opening search',async()=>{

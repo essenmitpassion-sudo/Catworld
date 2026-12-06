@@ -1,5 +1,5 @@
 import {m,setText} from './i18n.mjs';
-import {createPilotSession,isPilotCallback} from './pilot-session.mjs';
+import {createPilotSession,isPilotCallback,restoreNativePilotSession} from './pilot-session.mjs';
 
 const messages={
   'invalid-email':'Prüfe deine E-Mail-Adresse.',
@@ -32,7 +32,18 @@ export function configuredPilotSession(document,platform) {
   if(!profile)return null;
   const magicLink=profile.dataset.signIn==='magic-link';
   if(magicLink&&typeof globalThis.Capacitor?.Plugins?.App?.addListener!=='function')return null;
-  return createPilotSession({...profile.dataset,magicLink});
+  const options={...profile.dataset,magicLink};
+  const store=globalThis.Capacitor?.Plugins?.PilotVault;
+  if(magicLink&&['read','write','clear'].every(method=>typeof store?.[method]==='function')) {
+    return restoreNativePilotSession({...options,vault:{
+      async read() {
+        const {value}=await store.read()??{};
+        return typeof value==='string' && value.length<=8192 ? JSON.parse(value) : null;
+      },
+      write:value=>value===null?store.clear():store.write({value:JSON.stringify(value)}),
+    }});
+  }
+  return createPilotSession(options);
 }
 
 export function bindPilotSignIn({dialog,openButton,searchButton,session,testAccess,onSignOut,onSessionChange,beforeOpen,onOpen,onClose}) {
@@ -61,7 +72,7 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
       if(event.button===0 && [email,code].includes(dialog.ownerDocument.activeElement)) event.preventDefault();
     });
   }
-  let operation,opening=false;
+  let operation,opening=false,clearPending=false;
   let returnFocus;
 
   function updateButton() {
@@ -159,11 +170,15 @@ export function bindPilotSignIn({dialog,openButton,searchButton,session,testAcce
   }
   openButton.hidden=false;
   updateButton();
-  openButton.addEventListener('click',()=>{
-    if(!session.isSignedIn())return open();
-    session.signOut();
+  openButton.addEventListener('click',async()=>{
+    if(!clearPending&&!session.isSignedIn())return open();
+    openButton.disabled=true;
+    const cleared=await session.signOut();
     onSignOut();
+    clearPending=!cleared;
     updateButton();
+    if(clearPending)setText(openButton,m('Abmelden erneut versuchen'));
+    openButton.disabled=false;
   });
   dialog.querySelector('[data-pilot-close]').addEventListener('click',()=>close());
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});

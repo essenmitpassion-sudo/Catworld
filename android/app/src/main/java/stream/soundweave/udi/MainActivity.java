@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle state) {
         registerPlugin(NativeSpeechPlugin.class);
         registerPlugin(NativeChatSharePlugin.class);
+        registerPlugin(PilotVaultPlugin.class);
         super.onCreate(state);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

@@ -4,9 +4,11 @@ import {normalizeSearch,SavedSearchLimitError} from './saved-searches.mjs';
 const projectOrigin=/^https:\/\/[a-z0-9]{20}\.supabase\.co$/;
 const publishable=/^sb_publishable_[A-Za-z0-9_-]{10,128}$/;
 const accessToken=/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+const refreshToken=/^[A-Za-z0-9_-]{8,512}$/;
 const result=kind=>({kind});
 export const pilotCallback='stream.soundweave.udi://auth/callback';
 const pkceExchange='/auth/v1/token?grant_type=pkce';
+const refreshExchange='/auth/v1/token?grant_type=refresh_token';
 const linkRequest='/auth/v1/otp?'+new URLSearchParams({redirect_to:pilotCallback});
 
 export function isPilotCallback(value) {
@@ -43,10 +45,10 @@ async function readJson(response) {
 }
 
 async function readConfirmation(response) {
-  const {access_token:token,expires_in:expires,token_type:type}=await readJson(response);
+  const {access_token:token,expires_in:expires,token_type:type,refresh_token:refresh}=await readJson(response);
   if(type!=='bearer' || typeof token!=='string' || token.length>4096 || !accessToken.test(token)
     || !Number.isSafeInteger(expires) || expires<1 || expires>86400)throw new Error('Invalid confirmation');
-  return {token,expires};
+  return {token,expires,refresh};
 }
 
 export function validatePilotSearchOrigin(approvedOrigin) {
@@ -57,8 +59,6 @@ export function validatePilotSearchOrigin(approvedOrigin) {
   return approvedOrigin;
 }
 
-// A pilot session lives only as long as this app instance. The protected API
-// independently verifies the token before any account-scoped operation.
 export function validatePilotConfig({authOrigin,publishableKey,approvedOrigin}={}) {
   validatePilotSearchOrigin(approvedOrigin);
   if(typeof authOrigin!=='string' || !projectOrigin.test(authOrigin) || typeof publishableKey!=='string'
@@ -66,14 +66,41 @@ export function validatePilotConfig({authOrigin,publishableKey,approvedOrigin}={
   return {authOrigin,publishableKey,approvedOrigin};
 }
 
-export function createPilotSession({authOrigin,publishableKey,approvedOrigin,magicLink=false,now=Date.now,fetchImpl=globalThis.fetch,fixture}={}) {
+export async function restoreNativePilotSession(options) {
+  validatePilotConfig(options);
+  const {authOrigin,approvedOrigin,vault,now=Date.now}=options;
+  let restored=null;
+  try {
+    const {version,auth,service,session}=await vault.read()??{};
+    if(version===1 && auth===authOrigin && service===approvedOrigin
+      && typeof session?.token==='string' && session.token.length<=4096 && accessToken.test(session.token)
+      && typeof session.refreshToken==='string' && refreshToken.test(session.refreshToken)
+      && typeof session.draftScope==='string' && /^[a-f0-9]{64}$/.test(session.draftScope)
+      && Number.isSafeInteger(session.endsAt) && session.endsAt>0 && session.endsAt<=now()+86400000) {
+      const {token,refreshToken,draftScope,endsAt}=session;
+      restored={token,refreshToken,draftScope,endsAt};
+    }
+  } catch { /* A vault that cannot be read leaves the login prompt available. */ }
+  return createPilotSession({...options,restored});
+}
+
+export function createPilotSession({authOrigin,publishableKey,approvedOrigin,magicLink=false,now=Date.now,fetchImpl=globalThis.fetch,fixture,vault,restored}={}) {
   validatePilotConfig({authOrigin,publishableKey,approvedOrigin});
   if(fixture && fetchImpl===globalThis.fetch)throw new Error('Fixture requires a separate transport');
 
   let lifetime=new AbortController();
-  let pendingEmail=null,pendingLink=null,active=false,session=fixture?.restoredSession??null;
+  let pendingEmail=null,pendingLink=null,active=false,session=fixture?.restoredSession??restored??null;
+  let refreshFlight=null,vaultWrites=Promise.resolve();
+  const isSignedIn=()=>Boolean(session && (now()<session.endsAt || session.refreshToken));
   const client=createDealClient({endpoint:new URL('/api/v1/search',approvedOrigin).href,approvedOrigin,fetchImpl,now,
     getAccessToken:async()=>session?.token??null,allowTestData:Boolean(fixture)});
+
+  function persist(value) {
+    if(!vault)return Promise.resolve();
+    const save=vaultWrites.then(()=>vault.write(value===null?null:{version:1,auth:authOrigin,service:approvedOrigin,session:value}));
+    vaultWrites=save.catch(()=>{});
+    return save;
+  }
 
   async function exchange(path,body,{signal,email=body.email,verifier}={}) {
     const owner=lifetime;
@@ -84,6 +111,7 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
     const combined=AbortSignal.any([owner.signal,deadline,...(signal?[signal]:[])]);
     const confirmsCode=path==='/auth/v1/verify';
     const confirmsLink=path===pkceExchange;
+    const renewsSession=path===refreshExchange;
     const interrupted=()=>result(deadline.aborted && !owner.signal.aborted && !signal?.aborted?'timeout':'cancelled');
     let abort;
     const boundary=new Promise(resolve=>{
@@ -95,12 +123,12 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
         const response=await fetchImpl(new URL(path,authOrigin),{method:'POST',redirect:'error',credentials:'omit',
           referrerPolicy:'no-referrer',cache:'no-store',signal:combined,
           headers:{apikey:publishableKey,Accept:'application/json','Content-Type':'application/json'},body:JSON.stringify(body)});
-        if(!response.redirected && response.status===200 && (confirmsCode||confirmsLink))return {kind:'confirmed',...await readConfirmation(response)};
+        if(!response.redirected && response.status===200 && (confirmsCode||confirmsLink||renewsSession))return {kind:'confirmed',...await readConfirmation(response)};
         void response.body?.cancel().catch(()=>{});
         if(response.redirected)return result('unavailable');
         if(response.status===429)return result('busy');
         if(response.status===200)return result(verifier?'link-requested':'code-requested');
-        if([400,401,403,422].includes(response.status))return result(confirmsLink?'link-rejected':confirmsCode?'code-rejected':'request-rejected');
+        if([400,401,403,422].includes(response.status))return result(renewsSession?'refresh-rejected':confirmsLink?'link-rejected':confirmsCode?'code-rejected':'request-rejected');
         return result('unavailable');
       } catch {
         return combined.aborted?interrupted():result('unavailable');
@@ -112,10 +140,23 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
       if(answer.kind==='code-requested')pendingEmail=body.email;
       if(answer.kind==='link-requested')pendingLink={verifier,email,endsAt:now()+3600000};
       if(answer.kind==='confirmed') {
-        const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(authOrigin+'\u0000'+email.toLowerCase()));
+        let draftScope=session?.draftScope;
+        if(!renewsSession) {
+          const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(authOrigin+'\u0000'+email.toLowerCase()));
+          draftScope=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+        }
         if(combined.aborted)return interrupted();
-        const draftScope=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
         const confirmation={token:answer.token,endsAt:now()+answer.expires*1000,draftScope};
+        if(vault) {
+          if(typeof answer.refresh!=='string'||!refreshToken.test(answer.refresh))return result('unavailable');
+          confirmation.refreshToken=answer.refresh;
+          try {await persist(confirmation);}
+          catch {return result('unavailable');}
+          if(combined.aborted) {
+            if(owner===lifetime)void persist(null).catch(()=>{});
+            return interrupted();
+          }
+        }
         if(fixture?.saveSession) {
           try {await fixture.saveSession(confirmation);}
           catch {return result('unavailable');}
@@ -144,10 +185,38 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
     pendingEmail=null;
     pendingLink=null;
     active=false;
+    refreshFlight=null;
+    return persist(null).then(()=>true,()=>false);
+  }
+
+  async function ensureSession() {
+    if(!session)return 'authentication-required';
+    if(now()<session.endsAt)return null;
+    if(!session.refreshToken) {
+      void signOut();
+      return 'authentication-required';
+    }
+    const owner=lifetime;
+    refreshFlight??=exchange(refreshExchange,{refresh_token:session.refreshToken}).finally(()=>{
+      if(owner===lifetime)refreshFlight=null;
+    });
+    const answer=await refreshFlight;
+    if(owner!==lifetime)return 'cancelled';
+    if(answer.kind==='signed-in')return null;
+    if(answer.kind==='refresh-rejected') {
+      void signOut();
+      return 'authentication-expired';
+    }
+    return answer.kind==='unavailable'?'network-error':answer.kind;
   }
   async function savedSearches(method,input,{signal}={}) {
-    if(!session || now()>=session.endsAt)throw new Error('Melde dich an, um deine gespeicherten Suchen zu sehen.');
+    signal?.throwIfAborted();
     const owner=lifetime;
+    const unavailable=await ensureSession();
+    if(unavailable==='authentication-required'||unavailable==='authentication-expired') {
+      throw new Error('Melde dich an, um deine gespeicherten Suchen zu sehen.');
+    }
+    if(unavailable)throw new Error('Die gespeicherten Suchen konnten nicht synchronisiert werden.');
     const timeout=AbortSignal.timeout(8000);
     const combined=AbortSignal.any([owner.signal,timeout,...(signal?[signal]:[])]);
     combined.throwIfAborted();
@@ -172,8 +241,8 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
   }
   return Object.freeze({
     magicLink,
-    isSignedIn:()=>Boolean(session && now()<session.endsAt),
-    draftScope:()=>session && now()<session.endsAt && session.draftScope || null,
+    isSignedIn,
+    draftScope:()=>isSignedIn()?session.draftScope??null:null,
     ...(fixture?.readAccount?{fixtureCredentials:fixture.credentials,async getFixtureAccount() {
       if(!session || now()>=session.endsAt)return null;
       const owner=lifetime;
@@ -187,7 +256,7 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
       const address=signInAddress(email);
       if(!address)return Promise.resolve(result('invalid-email'));
       if(session) {
-        if(now()<session.endsAt)return Promise.resolve(result('already-signed-in'));
+        if(isSignedIn())return Promise.resolve(result('already-signed-in'));
         signOut();
       }
       return exchange('/auth/v1/otp',{email:address,create_user:false},options);
@@ -203,7 +272,7 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
       if(!address)return result('invalid-email');
       if(active)return result('busy');
       if(session) {
-        if(now()<session.endsAt)return result('already-signed-in');
+        if(isSignedIn())return result('already-signed-in');
         signOut();
       }
       const owner=lifetime;
@@ -222,12 +291,11 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
       return exchange(pkceExchange,{auth_code:code,code_verifier:pendingLink.verifier},{...options,email:pendingLink.email});
     },
     async search(input,{signal}={}) {
-      if(!session)return result('authentication-required');
-      if(now()>=session.endsAt) {
-        signOut();
-        return result('authentication-required');
-      }
+      if(signal?.aborted)return result('cancelled');
       const owner=lifetime;
+      const unavailable=await ensureSession();
+      if(unavailable)return result(unavailable);
+      if(signal?.aborted || owner!==lifetime)return result('cancelled');
       const combined=signal?AbortSignal.any([signal,owner.signal]):owner.signal;
       const answer=await client.search(input,{signal:combined});
       if(owner!==lifetime)return result('cancelled');

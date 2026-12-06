@@ -114,6 +114,7 @@ const base = {
   "Weitere Quellen blieben ungeprüft.":"Other sources could not be verified.",
   "Testdienst nicht erreichbar. Schliessen und erneut versuchen.":"Test service unavailable. Close and try again.",
   "Abmelden":"Sign out",
+  "Abmelden erneut versuchen":"Try signing out again",
   "Für die Angebotssuche im Pilot brauchst du eine Einladung. Dein Suchwunsch bleibt beim Anmelden erhalten.":"You need an invitation to search for offers in the pilot. Your draft stays here while you sign in.",
   "E-Mail-Adresse":"Email address",
   "Code anfordern":"Request code",

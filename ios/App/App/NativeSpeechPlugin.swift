@@ -7,6 +7,7 @@ final class UDIViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         webView?.allowsBackForwardNavigationGestures = true
         bridge?.registerPluginInstance(NativeSpeechPlugin())
+        bridge?.registerPluginInstance(PilotVaultPlugin())
     }
 }
 
