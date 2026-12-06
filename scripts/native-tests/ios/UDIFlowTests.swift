@@ -1,6 +1,16 @@
 import XCTest
 
 final class UDIFlowTests: XCTestCase {
+    private func assertSearchText(_ expected: String, in field: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        // WebKit can finish displaying typed text before XCTest reads the new accessibility value.
+        let typed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            field.value as? String == expected
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [typed], timeout: 8), .completed,
+                       "Expected search text \(expected), observed \(String(describing: field.value))",
+                       file: file, line: line)
+    }
+
     func testProtectedFixtureSearchAndRestoration() {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "stream.soundweave.udi")
@@ -67,7 +77,7 @@ final class UDIFlowTests: XCTestCase {
                 field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: previous.count))
             }
             field.typeText(replacement)
-            XCTAssertEqual(field.value as? String, replacement)
+            assertSearchText(replacement, in: field)
             tapVisible(submit, in: main)
         }
 
@@ -271,7 +281,7 @@ final class UDIFlowTests: XCTestCase {
                 XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 5), .completed, "Replacing the wish must clear the previous text")
             }
             field.typeText(wishes[index])
-            XCTAssertEqual(field.value as? String, wishes[index], "Native text must match the intended wish")
+            assertSearchText(wishes[index], in: field)
             let submit = web.buttons[index == 0 ? "Search" : "Suchen"].firstMatch
             XCTAssertTrue(submit.waitForExistence(timeout: 5))
             let content = web.otherElements["main"].firstMatch
