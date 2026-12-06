@@ -551,6 +551,14 @@ try {
         }
       }
       assert(await evaluate(`document.querySelector('#web-results .cost-open')?.textContent.includes(${JSON.stringify(liveEnglish?'Shipping':'Versand')})`), 'live offer names unknown costs');
+      const shippingTerms=await evaluate("Array.from(document.querySelectorAll('#web-results .offer-details .shipping-terms'),link=>link.href).sort()");
+      const expectedTerms=['https://www.dq-solutions.ch/de/wissenswert/versandinformationen'];
+      if(liveSecondSource)expectedTerms.push('https://shop.mixel.ch/versand');
+      assert.deepEqual(shippingTerms,expectedTerms.sort(),'open shipping links to each merchant’s official terms');
+      await pointerClick('#web-results article .offer-details > summary');
+      await until(()=>evaluate(`document.querySelector('#web-results .offer-details[open] .shipping-terms')?.getBoundingClientRect().height>0`),'shipping terms are reachable in the offer details');
+      await pointerClick('#web-results .offer-details[open] .offer-back');
+      await until(()=>evaluate("!document.querySelector('#web-results .offer-details[open]')"),'return from the offer details');
       assert(await evaluate("!document.querySelector('#web-results .value-proof')"), 'partial live offer has no savings claim');
       await noOverflow();
       const receipt = JSON.parse(await readFile(join(profile, 'checks.json'), 'utf8')).at(-1);
@@ -866,7 +874,7 @@ try {
     assert(await evaluate("document.querySelector('#web-results').textContent.includes('total costs still unknown')"));
     assert(await evaluate("document.querySelector('#web-results article h3').textContent.includes('Samsung 990 PRO')"),'product identity remains unchanged');
     assert(await evaluate("!document.querySelector('#web-results .value-proof')"),'English partial costs never imply savings');
-    const direct=await evaluate("document.querySelector('#web-results a[target=_blank]').href");
+    const direct=await evaluate("document.querySelector('#web-results article .actions a[target=_blank]').href");
     if(process.env.UDI_SCREENSHOT_DIR){await evaluate("document.querySelector('#web-results').scrollIntoView()");const shot=await send('Page.captureScreenshot',{format:'png'});await writeFile(join(process.env.UDI_SCREENSHOT_DIR,'english-offers-'+width+'.png'),Buffer.from(shot.data,'base64'));}
     await click('#web-results a[href="#passport"]');assert(await visible('passport'));
     assert(await evaluate("document.querySelector('#detail').textContent.includes('Incomplete / estimate') && document.querySelector('#detail').textContent.includes('Total cost') && document.querySelector('#detail').textContent.includes('Final price unknown')"));
@@ -883,7 +891,7 @@ try {
     await send('Page.reload');await until(()=>evaluate("document.documentElement.lang==='en' && document.querySelector('#saved')?.textContent.includes('Samsung 990 PRO 2 TB up to CHF 600')"),'English preference and saved search survive restart');
     await click('#saved .button');await until(async ()=>(await evaluate("document.querySelector('#web-results .offer-receipt')?.textContent"))===partialVerdict,'English saved search reruns');
     assert.equal(await evaluate("document.querySelector('#condition').value"),'any');
-    assert(await evaluate(`(()=>{const original=Date.now;Date.now=()=>original()+300001;try{document.querySelector('#web-results a').click();return document.querySelector('#web-results').textContent.includes('expired')&&!document.querySelector('#web-results a')}finally{Date.now=original}})()`),'English expired offers are removed');
+    assert(await evaluate(`(()=>{const original=Date.now;Date.now=()=>original()+300001;try{document.querySelector('#web-results article .actions a[target=_blank]').click();return document.querySelector('#web-results').textContent.includes('expired')&&!document.querySelector('#web-results a')}finally{Date.now=original}})()`),'English expired offers are removed');
     await evaluate("document.querySelector('#search-query').value='SSD for my PC';document.querySelector('#max-price').value='';document.querySelector('#condition').value='';document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))");
     assert(await evaluate("document.querySelector('#intent-question').textContent.includes('How much SSD storage')"));
     if (width===390) {

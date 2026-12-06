@@ -29,3 +29,7 @@ Ein öffentlicher ChatGPT-Gastlauf nannte für die schwarze Samsung T7 Shield 1 
 UDI-09 bleibt offen. Die App verlinkt die DQ-Regeln. Die gemeinsame Preislogik rechnet mit Kostenbeträgen, die dem konkreten Angebot im vereinbarten Lieferkontext zugeordnet sind.
 
 Der unabhängige Wiederholungslauf `npm run live -- --endprice` prüfte um 16:00:01 Schweizer Zeit die Samsung 990 PRO 2 TB (`MZ-V9P2T0BW`) bei DQ und MIXEL für PLZ 3000. Die App meldete im Browser «Kein Gesamtpreis bestätigt». Beide erlaubten Quellen wurden geprüft. Dieser Lauf verwendet den lokalen Händlerpfad mit Live-Quellen. [Testergebnisse zur DQ-/MIXEL-Variante](2026-12-04-cloudflare-merchant-probe.md#zwei-händler-für-dieselbe-variante--udi-09).
+
+### Versandbedingungen in den Preisdetails
+
+Bei einer 990-PRO-Suche mit PLZ 3000 zeigten beide Treffer offene Versandkosten. Vor der Änderung hatten die Preisdetails keinen Link zur Versandquelle. Danach zeigten die deutschen und englischen Browser-Live-Läufe beide verifizierten Linkziele; der deutsche Lauf öffnete die Preisdetails und kehrte zur Trefferliste zurück. MIXEL meldete CHF 450.90 Artikelpreis. Der Endpreisfilter zeigte um 16:15:11 Uhr erneut «Kein Gesamtpreis bestätigt». Die Versandseiten werden nach Nutzeraktion geöffnet. Preisberechnung und Empfehlung verwenden weiterhin den Händlerbeleg zum konkreten Angebot. [DQ-Versand](https://www.dq-solutions.ch/de/wissenswert/versandinformationen) · [MIXEL-Versand](https://shop.mixel.ch/versand).

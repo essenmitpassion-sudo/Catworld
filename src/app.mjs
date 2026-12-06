@@ -16,7 +16,7 @@ import { setupInstall } from './install.mjs';
 import { setupSharing, readSharedSearch, setupResearchBrief, setupChatReview } from './share.mjs';
 import {runtimePlatform,discoverOffers,loadObservations} from './runtime.mjs';
 import {searchContext} from './markets.mjs';
-import {pilotSourceDomains} from './sources.mjs';
+import {pilotSourceDomains,sourceFor} from './sources.mjs';
 import { m,t,setText,uiError,initializeLanguage,setLanguage,formatMoney,formatDate } from './i18n.mjs';
 
 const get = id => document.getElementById(id);
@@ -791,6 +791,12 @@ function renderWebResults(result, query) {
     ]));
     const costNote=openCosts(check);
     if(costNote)details.append(costNote);
+    if (!result.testData && !isAmount(check.shipping)) {
+      const merchant=sourceFor(new URL(item.url));
+      if (merchant?.id===check.sourceId && merchant.shippingInfo) {
+        details.append(link(m('Versandbedingungen'),merchant.shippingInfo,'shipping-terms',true));
+      }
+    }
     offerDetails.set(identifier,{details,summary,back,group});
     const actions = element('div', null, 'actions');
     if (result.testData) actions.append(element('p',m('Testdaten: Anbieterlink deaktiviert.'),'muted'));
