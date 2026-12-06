@@ -979,6 +979,10 @@ try {
         return previous.height===0 && rect.bottom<=document.querySelector('.app-content').getBoundingClientRect().bottom
           && button.contains(target);
       })()`),'iOS editing keeps the whole search action clear of the keyboard area');
+      const searchPoint=await evaluate("(()=>{const r=document.querySelector('.primary-search').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+      await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...searchPoint});
+      assert.equal(await evaluate('document.activeElement.id'),'search-query','iOS search keeps the focused editor and button position until release');
+      await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...searchPoint});
       await evaluate("document.querySelector('#search-query').blur();document.querySelector('[data-mic]').hidden=window.qaMicHidden;document.querySelector('.composer-tools').hidden=true;delete window.qaMicHidden");
       assert(await evaluate("document.querySelector('.search-intro').getBoundingClientRect().height>0"),'iOS introductory copy returns after editing');
       await send('Emulation.setDeviceMetricsOverride',{width:nativeSmall?320:390,height:nativeSmall?640:780,deviceScaleFactor:1,mobile:true});

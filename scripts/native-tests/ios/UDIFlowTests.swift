@@ -102,7 +102,23 @@ final class UDIFlowTests: XCTestCase {
             }
             field.typeText(replacement)
             assertSearchText(replacement, in: field)
+            let changed = web.staticTexts["Request changed. Search again."].firstMatch
+            let changedBeforeTap = changed.exists
+            let keyboard = app.keyboards.firstMatch
+            let keyboardBeforeTap = keyboard.exists
             tapVisible(submit, in: main)
+            if changedBeforeTap {
+                let submitted = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    !changed.exists
+                }, object: nil)
+                let result = XCTWaiter.wait(for: [submitted], timeout: 5)
+                XCTAssertEqual(result, .completed, """
+                    Search tap did not replace the edited-draft message.
+                    Query matched: \(field.value as? String == replacement).
+                    Keyboard before tap: \(keyboardBeforeTap), after tap: \(keyboard.exists).
+                    Button: \(submit.frame), content: \(main.frame).
+                    """)
+            }
         }
 
         func checkOffer(_ badge: String, amount: String) {
