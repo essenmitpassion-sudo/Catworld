@@ -127,3 +127,19 @@ Ausgangspunkt `8b6c970`, Korrektur `67995d3ede276d9827843c81f4221c091486f2a2` im
 - Drei gezielte rote Gegenproben zeigten, dass der frühere Pilot den Lagerauftrag abwies, einen überfälligen Abruf als «läuft» ausgab und den Auftrag einem zweiten freigegebenen Suchkonto öffnete. Der aktuelle lokale Entwurf behebt diese Lücken. Ein laufender Abruf hat acht Sekunden Frist, behält bei Überschreitung den Tagesplatz und verwirft späte Antworten. GET zeigt einen alten offenen Versuch nach seiner gespeicherten Frist als Quellenfehler. Der letzte erfolgreiche Prüfzeitpunkt bleibt erhalten. API und Betreiberlauf sind an dasselbe, ausdrücklich konfigurierte Pilotkonto gebunden.
 - Am 07.12.2026 um 13.58 MEZ wurde nach einem simulierten früheren Ausverkauf die echte DQ-Detailseite für die Samsung 990 PRO 2 TB, `MZ-V9P2T0BW`, erneut abgerufen. Der Quellenlauf bestätigte die aktuelle Verfügbarkeit in 694 ms und erzeugte einen abrufbaren Lagerhinweis mit Original-Link. Der zweite Prozess am gleichen Tag meldete `already-checked`. Der frühere Ausverkauf war ein Testzustand. Die Probe belegt die aktuelle Originalquelle und die Verarbeitung des Übergangs. Anbieter-Credits und versandte Meldungen jeweils null. [DQ-Originalseite](https://www.dq-solutions.ch/de/samsung-2-tb-ssd-990-pro-nvme-m-2-ssd-m-2-hs2011).
 - 278 Tests, Typprüfung, Build, Chromium-Smoke und Layout bestanden. Das Worker-Dry-Run-Bundle ist gegenüber dem letzten lokalen Tagesauftrag bytegleich. Gehostete Tagesauslösung, App-Anbindung und ein live belegter PLZ-Endpreis bleiben offene Abnahmen.
+
+## Wieder gemeldeter Suchfehler
+
+Der Nutzer meldete erneut «Für diese Suche fehlt eine prüfbare Quelle». Die vorangegangene Worker-Änderung trennte Diagnosegründe auf HTTP-Ebene. Die signierte App verarbeitet diese verschiedenen 422-Antworten weiterhin als dieselbe Meldung. Eine fehlende oder abgelaufene Sitzung nimmt im Client den 401-Pfad. Der gemeldeten Eingabe war zunächst kein konkreter Pfad zugeordnet.
+
+Auf dem Ausgangsstand `0b5632a` rief der aus der signierten APK 1.4.2 extrahierte Client den lokalen Worker mit synthetischer Anmeldung auf. «Suche einen 65 Zoll Fernseher» und «Suche nach Samsung 990 PRO 2 TB» lieferten 422 mit `provider-disabled` und null Händlerabrufen. Die jeweiligen kürzeren Eingaben erreichen die vorhandenen Katalogquellen. Ein gezielter Regressionstest fiel vor der Korrektur am ersten TV-Fall rot aus. Der Match normalisiert nun gebräuchliche Satzeinstiege und «Fernsehgerät». Die Eingabe behält ihre Variantenanforderungen. Der Worker verwendet weiterhin genau dieselben zugelassenen Originalquellen und v1-Antworten.
+
+Im Folgelauf akzeptierte derselbe APK-Client mit korrigiertem lokalen Worker und echten Originalseiten bei CH/3000:
+
+| Kontrollwunsch | Ergebnis | Dauer |
+|---|---|---:|
+| Suche einen 65 Zoll Fernseher | HTTP 200, verfügbare TCL `65P7K` zu CHF 860.90 bei MIXEL | 275 ms |
+| Suche nach Samsung 990 PRO 2 TB | HTTP 200, exakte `MZ-V9P2T0BW` zu CHF 439.00 bei DQ und CHF 450.90 bei MIXEL, beide verfügbar | 1’139 ms |
+| Suche einen 65 Zoll OLED TV | HTTP 422, keine andersartige TV-Variante und kein Händlerabruf | 1 ms |
+
+Artikelpreise und Bestand stammen aus den Originalseiten. Die Pflichtkosten für CH/3000 bleiben offen. Der Lauf verwendete keine Anbieter-Credits. APK-SHA-256 `e153ad49cf4002da811531690ec4de73e66c5ab11d91b06c45a77c037cac523b`. Die Prüfung mit dem Client aus der APK, die öffentliche HTTPS-Vorprüfung und ein physischer Mobilfunklauf werden getrennt geführt. 272 Tests, Typprüfung, Build, Chromium-Smoke, Layout und Wrangler-Dry-Run bestanden.

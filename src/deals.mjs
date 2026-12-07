@@ -16,6 +16,7 @@ export function partNumbers(value) {
 
 function tokens(value) {
   return value.toLowerCase().normalize('NFC')
+    .replace(/\bfernsehgerät(?:en?|s)?\b/g, 'fernseher')
     .replace(/\b([1-9]\d*)000\s*gb\b/g, '$1tb')
     .replace(/(\d+)\s*(tb|gb)\b/g, '$1$2')
     .replace(/\b(so|r|u)[ -]dimm\b/g, '$1dimm')
@@ -23,7 +24,13 @@ function tokens(value) {
 }
 
 // Strip only complete request introductions. Variant words must match a whole catalog qualifier.
-const requestPrefix = /^(?:(?:ich suche(?: nach)?|ich brauche|ich möchte(?: kaufen)?|finde(?: mir)?) (?:eine[nrms]? |den |die |das )?|(?:i am looking for|i['’]m looking for|i need|i want(?: to buy)?|find(?: me)?) (?:an? |the )?)/u;
+const germanRequest = /^(?:(?:bitte )?(?:(?:ich )?suche(?: nach| mir)?|such mir|zeige? mir|ich brauche|ich möchte(?: kaufen)?|finde(?: mir)?) (?:(?:ein(?:e[nrms]?)?|den|die|das) )?|ein(?:e[nrms]?)? )/u;
+const englishRequest = /^(?:i am looking for|i['’]m looking for|i need|i want(?: to buy)?|find(?: me)?) (?:an? |the )?/u;
+
+function requestedProduct(value) {
+  const text=value.normalize('NFC').toLowerCase().replace(/\s+/gu, ' ');
+  return text.replace(germanRequest,'').replace(englishRequest,'');
+}
 
 // Only require terms which the shop actually identifies on the concrete product.
 export function matchesMerchantProduct(query, name, mpn) {
@@ -32,8 +39,7 @@ export function matchesMerchantProduct(query, name, mpn) {
     .replace(/\busb[ -]?([abc])\b/g, 'usb$1')
     .replace(/\b(?:portable|extern(?:e|en|er|es)?)\b/g, 'portable')
     .replace(/\b(?:mit|with)\b/g, ' '));
-  const productRequest = withoutRefinements(query).normalize('NFC').toLowerCase()
-    .replace(/\s+/gu, ' ').replace(requestPrefix, '');
+  const productRequest = requestedProduct(withoutRefinements(query));
   if (/(?:^|[^\p{L}\d])[-−][\p{L}\d]/u.test(productRequest)) {
     return false;
   }
@@ -46,8 +52,7 @@ export function matchesMerchantProduct(query, name, mpn) {
 }
 
 export function search(query) {
-  const request = withoutBudget(query).normalize('NFC').toLowerCase()
-    .replace(/\s+/gu, ' ').replace(requestPrefix, '');
+  const request = requestedProduct(withoutBudget(query));
   // A minus attached to a search term expresses exclusion. Keep internal MPN hyphens.
   if (/(?:^|[^\p{L}\d])[-−][\p{L}\d]/u.test(request)) return [];
   const identifiers = partNumbers(request);

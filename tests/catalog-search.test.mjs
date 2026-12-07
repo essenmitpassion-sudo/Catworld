@@ -23,6 +23,7 @@ test('ein im Wunsch genanntes Budget verhindert die Katalogzuordnung nicht', asy
 
 test('vollständige Suchsätze finden bekannte Modelle und behalten die Variante', async () => {
   for (const query of [
+    'Suche nach Samsung 990 PRO 2 TB',
     'Ich suche eine Samsung 990 PRO 2 TB ohne Kühlkörper bis CHF 500.',
     'Ich suche eine Samsung 990 PRO 2 TB ohne Kuehlkoerper.',
     'I am looking for a Samsung 990 PRO 2 TB without a heatsink, up to CHF 500.',

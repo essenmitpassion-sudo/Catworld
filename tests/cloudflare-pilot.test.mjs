@@ -165,9 +165,19 @@ test('a short Swiss TV wish and a Mini LED refinement reach verified, different 
     const result=await response.json();
     assert.deepEqual(result.items.map(item=>[item.mpn,item.url,item.check.price,item.check.total]),[[mpn,expected,59900,null]]);
     assert.deepEqual(requests,[expected]);
+    if(query==='65 Zoll TV') {
+      for(const phrase of ['Suche einen 65 Zoll Fernseher','Zeig mir ein 65-Zoll-Fernsehgerät','Ein 65 Zoll TV']) {
+        const natural=await call(worker,{...envelope,query:phrase,deliveryLocation:''},{additionalSources:true});
+        assert.equal(natural.status,200,phrase);
+        assert.equal((await natural.json()).items[0].mpn,'65P7K',phrase);
+      }
+      assert.equal(requests.length,4);
+    }
     const other=await call(worker,{...envelope,query:'55 Zoll TV'},{additionalSources:true});
     assert.equal(other.status,422);
-    assert.deepEqual(requests,[expected]);
+    const oled=await call(worker,{...envelope,query:'Suche einen 65 Zoll OLED TV'},{additionalSources:true});
+    assert.equal(oled.status,422);
+    assert.equal(requests.length,query==='65 Zoll TV'?4:1);
   }
 });
 
