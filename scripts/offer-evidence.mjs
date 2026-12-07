@@ -1,5 +1,20 @@
-import { sourceFor } from './sources.mjs';
-import { catalog } from '../src/deals.mjs';
+import { sourceFor, sources } from './sources.mjs';
+import { catalog, validManufacturerPart } from '../src/deals.mjs';
+const mixelSource=sources.find(source=>source.id==='shop.mixel.ch');
+export function isMixelProduct(url) {
+  return url.origin==='https://shop.mixel.ch'&&!url.username&&!url.password&&!url.search&&!url.hash
+    && /^\/product\/[a-z0-9]+(?:-[a-z0-9]+)*-\d{5,10}$/.test(url.pathname);
+}
+export function offerSource(url,{mixelCandidates}={}) {
+  return sourceFor(url)??(isMixelProduct(url)&&mixelCandidates?.has(url.href)?mixelSource:null);
+}
+
+function canonicalGtin(value) {
+  if(typeof value!=='string'||!/^\d{12,13}$/.test(value))return null;
+  const padded=value.padStart(14,'0');
+  const sum=[...padded].reduce((total,digit,index)=>total+Number(digit)*(index%2===0?3:1),0);
+  return sum%10===0?padded:null;
+}
 const hasType = (node, type) => [node?.['@type']].flat().some(value =>
   value === type || value === 'https://schema.org/' + type || value === 'http://schema.org/' + type);
 const schemaName = value => typeof value === 'string'
@@ -34,8 +49,8 @@ function swissShipping(details) {
   return francs(rate.value, rate.currency, 0);
 }
 
-export function inspectOfferEvidence(item, page, extract, now) {
-  let source;try{source=sourceFor(new URL(item.url));}catch{}
+export function inspectOfferEvidence(item, page, extract, now, scope) {
+  let source;try{source=offerSource(new URL(item.url),scope);}catch{}
   const check = {
     marketId:source?.marketId??null,sourceId:source?.id??null,deliveryDestination:null,
     url: item.url, checkedAt: new Date(now).toISOString(), httpStatus: page.status ?? null,
@@ -49,7 +64,7 @@ export function inspectOfferEvidence(item, page, extract, now) {
     return { ...check, reason: page.reason ?? 'http-error' };
   }
   const mixel = source.id === 'shop.mixel.ch';
-  const { visibleText, structuredData, mixelMpn: reportedPart } = extract(page.html, source);
+  const { visibleText, structuredData, mixelMpn: reportedPart, mixelGtins=[] } = extract(page.html, source);
   const mixelMpn = plain(reportedPart);
   if (/Der Artikel wurde erfolgreich verkauft|Dieser Artikel wurde für CHF [\d.,’' ]+ verkauft|Dieses Inserat ist nicht mehr verfügbar|Dieses Angebot ist reserviert/i.test(visibleText)) {
     return { ...check, availability: 'inactive', reason: 'closed-listing' };
@@ -74,15 +89,27 @@ export function inspectOfferEvidence(item, page, extract, now) {
   });
   if (matches.length !== 1) return check;
   const { product, offer } = matches[0];
+  let discoveredGtin;
   if (mixel) {
     const known = catalog.find(entry => entry.sources.some(link => link.url === item.url));
     // This source publishes the exact MPN in its no-script product specs and the GTIN on the same offer.
-    if (!known?.gtin13 || !mixelMpn || !/^\d{13}$/.test(product.gtin13 ?? '')
-      || (product.mpn != null && product.mpn !== mixelMpn) || plain(offer.seller?.name) !== source.name) return check;
-    const matchesGtin = product.gtin13 === known.gtin13;
-    const matchesMpn = mixelMpn === known.mpn;
-    if (!matchesGtin && !matchesMpn) return { ...check, reason: 'variant-mismatch' };
-    if (!matchesGtin || !matchesMpn) return check;
+    if (!mixelMpn || (product.mpn != null && product.mpn !== mixelMpn)
+      || plain(offer.seller?.name) !== source.name) return check;
+    if (known) {
+      if (!known.gtin13 || !/^\d{13}$/.test(product.gtin13 ?? '')) return check;
+      const matchesGtin = product.gtin13 === known.gtin13;
+      const matchesMpn = mixelMpn === known.mpn;
+      if (!matchesGtin && !matchesMpn) return { ...check, reason: 'variant-mismatch' };
+      if (!matchesGtin || !matchesMpn) return check;
+      if (scope?.mixelCandidates?.has(item.url)) discoveredGtin=product.gtin13;
+    } else {
+      const gtins=[...mixelGtins,product.gtin13,product.gtin12,product.gtin].filter(value=>value!==undefined);
+      const identities=new Set(gtins.map(canonicalGtin));
+      if(!scope?.mixelCandidates?.has(item.url)||mixelGtins.length>1||identities.size!==1||identities.has(null)
+        ||mixelMpn.length>100||!/^[A-Z0-9./_-]+(?: [A-Z0-9./_-]+)*$/i.test(mixelMpn)
+        ||!validManufacturerPart(mixelMpn.replaceAll(' ','')))return check;
+      discoveredGtin=gtins[0];
+    }
   }
   const productMpn = mixel ? mixelMpn : product.mpn;
   const observedMpn = plain(productMpn);
@@ -114,6 +141,7 @@ export function inspectOfferEvidence(item, page, extract, now) {
     currency: offer.priceCurrency === 'CHF' ? 'CHF' : null,
     seller: plain(typeof offer.seller === 'string' ? offer.seller : offer.seller?.name ?? sellerName),
     mpn: observedMpn,
+    ...(discoveredGtin===undefined?{}:{gtin:discoveredGtin}),
     productName: plain(product.name),
     condition: new Map([['UsedCondition', 'Gebraucht'], ['NewCondition', 'Neu'],
       ['RefurbishedCondition', 'Generalüberholt'], ['DamagedCondition', 'Beschädigt']])

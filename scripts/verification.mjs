@@ -2,8 +2,8 @@ import { lookup } from 'node:dns/promises';
 import { request } from 'node:https';
 import { load } from 'cheerio';
 import ipaddr from 'ipaddr.js';
-import { sourceFor, sources } from './sources.mjs';
-import { inspectOfferEvidence } from './offer-evidence.mjs';
+import { sources } from './sources.mjs';
+import { inspectOfferEvidence, offerSource } from './offer-evidence.mjs';
 
 export function publicAddresses(addresses) {
   return addresses.length > 0 && addresses.every(({ address }) => {
@@ -14,19 +14,21 @@ export function publicAddresses(addresses) {
 function extractDomEvidence(html, source) {
   const mixel = source.id === 'shop.mixel.ch';
   const $ = load(html, { scriptingEnabled: !mixel });
-  const label = mixel ? $('noscript main dl dt').filter((_, node) => $(node).text().trim() === 'Hersteller-Artikel-Nr.') : null;
+  const specs = heading => $('noscript main dl dt').filter((_, node) => $(node).text().trim() === heading);
+  const label = mixel ? specs('Hersteller-Artikel-Nr.') : null;
   const mixelMpn = label?.length === 1 ? label.next('dd').text() : null;
+  const mixelGtins = mixel ? specs('EAN / GTIN').toArray().map(node=>$(node).next('dd').text().trim()) : [];
   $('style, nav, footer, noscript').remove();
   const structuredData = $('script[type="application/ld+json"]').toArray().slice(0, 30).map(script => $(script).text());
   $('script').remove();
-  return { mixelMpn, structuredData, visibleText: $.root().text() };
+  return { mixelMpn, mixelGtins, structuredData, visibleText: $.root().text() };
 }
 
-export function inspectPage(item, page, now = Date.now()) {
-  return inspectOfferEvidence(item, page, extractDomEvidence, now);
+export function inspectPage(item, page, now = Date.now(), scope) {
+  return inspectOfferEvidence(item, page, extractDomEvidence, now, scope);
 }
 
-export function pageVerifier(domains = []) {
+export function pageVerifier(domains = [], scope) {
   const allowed = new Set(domains.filter(domain => sources.some(source => source.domain === domain && source.verifiable)));
   if (!allowed.size) return null;
   const recent = new Map();
@@ -34,12 +36,13 @@ export function pageVerifier(domains = []) {
   const nextRequest = new Map();
   return async item => {
     const url = new URL(item.url);
-    const source = sourceFor(url);
+    const source = offerSource(url,scope);
+    const inspect = page => inspectPage(item,page,Date.now(),scope);
     const domain = source?.domain;
     if (!allowed.has(domain) || url.hostname !== source?.hostname || url.protocol !== 'https:'
       || url.port || url.username || url.password || url.search || url.hash || !source?.verifiable
       || (Object.hasOwn(item,'marketId')&&item.marketId!==source.marketId) || (Object.hasOwn(item,'sourceId')&&item.sourceId!==source.id)) {
-      return inspectPage(item, { reason: 'url-rejected' });
+      return inspect({ reason: 'url-rejected' });
     }
     const currentTime = Date.now();
     const key = source.marketId+'|'+source.id+'|'+item.url + '|' + (item.mpn ?? '');
@@ -47,7 +50,7 @@ export function pageVerifier(domains = []) {
     if (cached && currentTime - cached.completedAt < (source.interval ?? 0)) return cached.check;
     if (pending.has(key)) return pending.get(key);
     if (currentTime < (nextRequest.get(domain) ?? 0)) {
-      return inspectPage(item, { reason: 'source-cooldown' });
+      return inspect({ reason: 'source-cooldown' });
     }
     nextRequest.set(domain, currentTime + (source.interval ?? 0));
     const task = (async () => {
@@ -57,7 +60,7 @@ export function pageVerifier(domains = []) {
           lookup(url.hostname, { all: true, verbatim: true }),
           new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true })),
         ]);
-        if (!publicAddresses(addresses)) return inspectPage(item, { reason: 'address-rejected' });
+        if (!publicAddresses(addresses)) return inspect({ reason: 'address-rejected' });
         const address = addresses.find(entry => entry.family === 4) ?? addresses[0];
         nextRequest.set(domain, Date.now() + (source.interval ?? 0));
         const page = await new Promise((resolve, reject) => {
@@ -91,9 +94,9 @@ export function pageVerifier(domains = []) {
           req.on('error', reject);
           req.end();
         });
-        return inspectPage(item, page);
+        return inspect(page);
       } catch {
-        return inspectPage(item, { reason: 'fetch-failed' });
+        return inspect({ reason: 'fetch-failed' });
       }
     })();
     pending.set(key, task);
