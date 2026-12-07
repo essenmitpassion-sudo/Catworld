@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {Worker} from 'node:worker_threads';
 import {catalog} from '../src/deals.mjs';
 import {createDailyUpdates,createDailyUpdateHandler} from '../scripts/daily-updates.mjs';
+import {createAccountSearches} from '../scripts/account-searches.mjs';
 
 const createStore=createDailyUpdates;
 const now=Date.parse('2026-11-25T12:00:00Z');
@@ -17,6 +18,30 @@ function observation(change={}) {
     stock:'in-stock',delivery:'2 Werktage',condition:'Neu',deliveryDestination:{country:'CH',postalCode:'8000'},...change};
 }
 const previous=()=>observation({checkedAt:new Date(now-86400000).toISOString(),price:21000});
+
+test('saved-search evidence stays quiet for unchanged price, source failure and revoked consent',()=>{
+  const account='test-pilot';
+  const searches=createAccountSearches(':memory:');
+  const updates=createStore({now:()=>now});
+  try {
+    const [wish]=searches.save(account,{query:'Samsung 990 PRO 2 TB MZ-V9P2T0BW',
+      deliveryLocation:'3000',completeCostsOnly:true});
+    const destination={country:wish.deliveryCountry,postalCode:wish.deliveryLocation};
+    const baseline=previous();
+    baseline.deliveryDestination=destination;
+    const checked=change=>observation({deliveryDestination:destination,...change});
+    const briefing=current=>updates.getDailyBriefing(account,{previous:[baseline],current:[current]});
+    updates.setPreference(account,true);
+    assert.equal(briefing(checked({price:baseline.price})),null);
+    assert.equal(briefing(checked({httpStatus:503,stock:'unknown',price:null})),null);
+    const first=briefing(checked());
+    assert.equal(first.items[0].change,'lower-total');
+    assert.deepEqual(briefing(checked()),first,'the retry reads the same briefing');
+    updates.setPreference(account,false);
+    assert.equal(briefing(checked()),null);
+    assert.deepEqual(searches.list(account),[wish]);
+  }finally{updates.close();searches.close();}
+});
 
 test('daily updates default off, isolate authenticated accounts and persist explicit consent',async()=>{
   const directory=await mkdtemp(join(tmpdir(),'udi-daily-'));

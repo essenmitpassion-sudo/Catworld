@@ -57,7 +57,33 @@ test('the signed-in check uses the app contract and records priced and excluded 
   });
   assert.equal(wrongRoute.sourceMode,'catalog');
   assert.equal(wrongRoute.ok,false);
+  const wish=await checkPilotSearch({UDI_PILOT_ACCESS_TOKEN:token},{
+    mode:'wish',query:'Samsung 990 PRO 2 TB',fetchImpl,
+  });
+  assert.equal(wish.ok,true);
+  assert.equal(wish.sourceMode,'catalog');
   assert(!JSON.stringify({regular,strict,web,wrongRoute}).includes(token));
+});
+
+test('the wish probe checks the app calendar contract and records original links',async()=>{
+  const token='synthetic.pilot.session';
+  const page='https://www.opernhaus.ch/spielplan/kalendarium/';
+  const ticket='https://tickets.opernhaus.ch/webshop/webticket/shop?event=123&language=de';
+  const date=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  const event={'@type':'Event',name:'Konzert',startDate:date+'T19:00',url:page+'konzert/',
+    location:{name:'Hauptbühne Opernhaus'}};
+  const worker=createPilotWorker({authenticate:async received=>received===token?'fixture':null,
+    reserve:async ({sourceId})=>sourceId==='opernhaus.ch',
+    fetchMerchant:async url=>{
+      assert.equal(url,page+'?filter=3');
+      return new Response('<div class="el-eventlistitem"><h2>Konzert</h2><script type="application/ld+json">'
+        +JSON.stringify(event)+'</script><a class="brand" href="'+ticket+'">Tickets</a></div>',
+      {headers:{'Content-Type':'text/html'}});
+    }});
+  const result=await checkPilotSearch({UDI_PILOT_ACCESS_TOKEN:token},{mode:'wish',
+    query:'Ticket Konzert Zürich Oper',fetchImpl:(url,options)=>worker(new Request(url,options))});
+  assert.equal(result.ok,true);
+  assert.deepEqual(result.events,[{url:event.url,ticket,start:event.startDate,venue:event.location.name,state:'available'}]);
 });
 
 test('the signed-in check refuses invalid settings before network and records rejection without raw data',async()=>{
@@ -72,6 +98,13 @@ test('the signed-in check refuses invalid settings before network and records re
   assert.equal(result.kind,'authentication-expired');
   assert.equal(result.ray,null);
   assert(!JSON.stringify(result).includes('private account details'));
+  for(const value of ['provider-disabled','private query text']) {
+    const gap=await checkPilotSearch({UDI_PILOT_ACCESS_TOKEN:'synthetic.pilot.session'},{mode:'web',
+      query:'65 Zoll OLED TV',fetchImpl:()=>new Response(null,{status:422,headers:{'X-UDI-Search-Reason':value}})});
+    assert.equal(gap.kind,'outside-catalog');
+    assert.equal(gap.reason,value==='provider-disabled'?value:undefined);
+    assert(Number.isInteger(gap.elapsedMs)&&gap.elapsedMs>=0);
+  }
 });
 
 test('the remote preflight validates the publishable key once and covers both Worker origins without an OTP or offer lookup',async()=>{

@@ -26,7 +26,7 @@ export function createOfferSearch({verify,webSearch=null,now=Date.now,excludedSo
       const rows=await webSearch(query,{signal});signal.throwIfAborted();return rows;
     },{approvedDigitalSources,excludedSources:additionalSources?excludedSources:[...excludedSources,'shop.mixel.ch']});
     signal.throwIfAborted();
-    if(outsideCatalog)return {kind:'outside-catalog'};
+    if(outsideCatalog)return {kind:'outside-catalog',reason:'provider-disabled'};
     // Do not select a shared personal journal from user-controlled input. Public
     // source facts stay in the verifier; private histories need separate storage.
     const result=await scan(found,{now,signal,verify});

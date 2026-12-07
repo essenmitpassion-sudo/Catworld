@@ -77,9 +77,10 @@ Für die technische Abnahme steht eine getrennte Betreiberprobe bereit. Wenn ein
 npm run pilot:remote-check -- --catalog
 npm run pilot:remote-check -- --endprice
 npm run pilot:remote-check -- --web "Samsung T7 Shield 4 TB schwarz MU-PE4T0S/EU"
+npm run pilot:remote-check -- --wish "Ticket Konzert Zürich Oper"
 ```
 
-Zwischen Prüfungen desselben Händlers greift die bestehende Pause von 20 Sekunden. Die Ausgabe enthält UTC-Zeit, UDI-Request-ID, HTTP-Status, gegebenenfalls Cloudflare-Ray-ID und die vom App-Client akzeptierten Angebotsdaten. Im Web-Modus ist ein Katalogtreffer kein Erfolgsnachweis. Die normale Vorprüfung ohne Argumente bleibt unabhängig. Die Betreiberprobe weist keinen Mobilfunktest auf dem Pixel nach.
+Zwischen Prüfungen desselben Händlers greift die bestehende Pause von 20 Sekunden. Die Ausgabe enthält UTC-Zeit, UDI-Request-ID, HTTP-Status, gegebenenfalls Cloudflare-Ray-ID, Laufzeit und die vom App-Client akzeptierten Karten. `--wish` folgt der App-Profilauswahl für Produkte und Termine. Bei HTTP 422 unterscheidet das Feld `reason` Anfrageprofil, Quellenabdeckung, fehlende Anbieter-Konfiguration und abgelehnte Anbieterphrase. `--web` verlangt weiterhin einen bestätigten Treffer aus der Web-Quelle. Die Vorprüfung ohne Argumente prüft die HTTPS-Voraussetzungen, die Geräteabnahme erfolgt separat.
 
 Der SQLite-basierte Durable Object begrenzt DQ und MIXEL gemeinsam auf 24 Händlerabrufe je UTC-Tag. Pro Händler liegen mindestens 20 Sekunden zwischen Reservierungen. Gescheiterte Abrufe zählen mit. Der Speicher enthält nur Tagesgrenze, Zähler und nächste Abrufzeit je Händler. Das bestehende zusätzliche App-Quellenprofil prüft pro Suche höchstens einen zugelassenen Kataloglink je Händler. Für MIXEL ist ausschliesslich der katalogisierte Direktlink zur Samsung 990 PRO 2 TB eingebunden. [Cloudflare SQLite Durable Objects](https://developers.cloudflare.com/durable-objects/best-practices/access-durable-objects-storage/).
 

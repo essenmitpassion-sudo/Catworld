@@ -190,7 +190,9 @@ test('only the official programme supplies upcoming, classified ticket cards', a
   ].join('');
   const checked=[];
   let sourceStatus=200;
-  const worker=createPilotWorker({authenticate,reserve:async ({sourceId})=>{
+  const worker=createPilotWorker({authenticate,
+    webSearch:()=>assert.fail('Calendar requests must stay out of product discovery'),
+    reserve:async ({sourceId})=>{
     assert.equal(sourceId,'opernhaus.ch');
     return true;
   },fetchMerchant:async (url,options)=>{
@@ -211,6 +213,9 @@ test('only the official programme supplies upcoming, classified ticket cards', a
   assert.deepEqual((await search('Ticket Konzert Zürich Oper',{completeCostsOnly:true})).items,[]);
   const chamber=await search('Kammerkonzerte Opernhaus Zürich');
   assert.deepEqual(chamber.items.map(item=>item.title),['Kammerkonzert']);
+  const mismatched=await call(worker,{...envelope,query:'Ticket Konzert Zürich Oper'},{additionalSources:true});
+  assert.equal(mismatched.status,422);
+  assert.equal(mismatched.headers.get('X-UDI-Search-Reason'),'query-profile');
   assert.deepEqual(checked,[page+'?filter=3',page+'?filter=1',page+'?filter=3',page]);
   sourceStatus=503;
   assert.equal((await search('Ticket Konzert Zürich Oper')).kind,'unavailable');

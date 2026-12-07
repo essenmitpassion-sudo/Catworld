@@ -329,7 +329,10 @@ test('a missing provider key, rejected session or contact details cannot initiat
     merchant: url => url.includes('dq-solutions.ch')
       ? dqPage(url, 'Samsung 990 PRO 2 TB', 'MZ-V9P2T0BW')
       : new Response(null, { status: 503 }) });
-  assert.equal((await disabled.call(newProductQuery)).status, 422);
+  const outside = await disabled.call(newProductQuery);
+  assert.equal(outside.status, 422);
+  assert.equal(outside.headers.get('X-UDI-Search-Reason'), 'provider-disabled');
+  assert.deepEqual(await outside.json(), {kind:'outside-catalog'});
   assert.deepEqual(disabled.events, []);
   const catalogue = await disabled.call(knownQuery);
   assert.equal(catalogue.status, 200);
@@ -338,10 +341,17 @@ test('a missing provider key, rejected session or contact details cannot initiat
   assert.equal(result.items[0].mpn, 'MZ-V9P2T0BW');
   assert(!disabled.events.includes('reserve search'));
   assert(!disabled.events.includes('search'));
+  const uncovered = await disabled.call(newProductQuery, {scope:'secondhand'});
+  assert.equal(uncovered.status, 422);
+  assert.equal(uncovered.headers.get('X-UDI-Search-Reason'), 'coverage');
   const loggedOut = pilotWithTavily({ authenticated: false, provider, merchant: provider });
-  assert.equal((await loggedOut.call(newProductQuery)).status, 401);
+  const rejected = await loggedOut.call(newProductQuery);
+  assert.equal(rejected.status, 401);
+  assert.equal(rejected.headers.get('X-UDI-Search-Reason'), null);
   assert.deepEqual(loggedOut.events, []);
   const guarded = pilotWithTavily({ provider, merchant: provider });
-  assert.equal((await guarded.call(newProductQuery + ' buyer@example.test')).status, 422);
+  const privateQuery = await guarded.call(newProductQuery + ' buyer@example.test');
+  assert.equal(privateQuery.status, 422);
+  assert.equal(privateQuery.headers.get('X-UDI-Search-Reason'), 'provider-query-rejected');
   assert.deepEqual(guarded.events, []);
 });

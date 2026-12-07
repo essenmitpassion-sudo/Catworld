@@ -56,6 +56,10 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     if (appOrigins.has(origin)) headers.set('Access-Control-Allow-Origin', origin);
     const reject = (status, kind = 'unavailable') =>
       new Response(JSON.stringify({ kind }), { status, headers });
+    const uncovered = (reason = 'coverage') => {
+      headers.set('X-UDI-Search-Reason', reason);
+      return reject(422, 'outside-catalog');
+    };
     if (url.pathname !== '/api/v1/search' || url.search) return reject(404);
     if (origin !== null && !appOrigins.has(origin)) return reject(403, 'access-denied');
     if (request.method === 'OPTIONS') {
@@ -83,7 +87,8 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     try { envelope = readServiceRequest(JSON.parse(await readText(request, 2048))); }
     catch (error) { return reject(error instanceof RangeError ? 413 : 400, 'invalid'); }
 
-    const mode = request.headers.get('accept') === scheduleAccept && scheduleMode(envelope.input.query);
+    const mode = scheduleMode(envelope.input.query);
+    if ((request.headers.get('accept') === scheduleAccept) !== Boolean(mode)) return uncovered('query-profile');
     if (mode) {
       try {
         const allowed = await reserve({ sourceId: 'opernhaus.ch', subject, requestId: envelope.requestId, signal });
@@ -137,7 +142,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     try {
       const additionalSources = request.headers.get('accept') === additionalSourcesAccept;
       const result = await search(envelope.input, { subject, requestId: envelope.requestId, signal, additionalSources });
-      if (result.kind === 'outside-catalog') return reject(422, 'outside-catalog');
+      if (result.kind === 'outside-catalog') return uncovered(result.reason);
       if (result.kind === 'unavailable') {
         const statuses = [...admission.values()];
         if (!statuses.includes('allowed')) {
@@ -154,7 +159,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
       return new Response(payload, { status: 200, headers });
     } catch (error) {
       if (error instanceof TavilySearchFailure) {
-        if (error.status === 422) return reject(422, 'outside-catalog');
+        if (error.status === 422) return uncovered(error.reason);
         if (error.status === 429) return reject(429, 'busy');
         return reject(error.status);
       }

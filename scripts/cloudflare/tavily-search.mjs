@@ -8,9 +8,10 @@ const maxResults = 6;
 const contactDetails = /@|\b(?:adresse|address|e-mail|email|telefon(?:nummer)?|phone|mobile number|natel|strasse|straße)\b|(?:^|\s)\+?\d(?:[\s().-]*\d){8,}(?!\d)/iu;
 
 export class TavilySearchFailure extends Error {
-  constructor(status) {
+  constructor(status, reason) {
     super('Tavily search did not complete');
     this.status = status;
+    this.reason = reason;
   }
 }
 
@@ -19,8 +20,9 @@ export function createTavilySearch({ apiKey, reserve, fetchSearch }) {
   return async ({ query, domains }, { signal }) => {
     // Delivery, budget and free-form preferences are kept in UDI. Retain the product phrase.
     const product = withoutRefinements(query).split(/[,;\r\n]/u, 1)[0].trim();
-    if (!domains.includes(tavilyMerchant) || !product || product.length > 160 || contactDetails.test(product)) {
-      throw new TavilySearchFailure(422);
+    if (!domains.includes(tavilyMerchant)) throw new TavilySearchFailure(422, 'coverage');
+    if (!product || product.length > 160 || contactDetails.test(product)) {
+      throw new TavilySearchFailure(422, 'provider-query-rejected');
     }
     const deadline = AbortSignal.any([signal, AbortSignal.timeout(2500)]);
     try {

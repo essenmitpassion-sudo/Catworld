@@ -11,26 +11,31 @@ const csv=value=>(value??'').split(',').map(entry=>entry.trim().toLowerCase());
 const defaultPilotOrigin='https://udi.soundweave.stream';
 const authVariables=['UDI_AUTH_ORIGIN','UDI_AUTH_PUBLISHABLE_KEY'];
 const invalidBearer='Bearer udi-diagnostic.invalid.session';
-const searchModes=['catalog','endprice','web'];
+const searchModes=['catalog','endprice','web','wish'];
+const explicitQuery=mode=>mode==='web'||mode==='wish';
+const sourceGaps=new Set(['query-profile','coverage','provider-disabled','provider-query-rejected']);
 
 export async function checkPilotSearch(env,{mode,query,fetchImpl=fetch}={}) {
   const token=env.UDI_PILOT_ACCESS_TOKEN;
   // This path may use a real session. Only the existing UDI hostname can receive it.
   if((env.UDI_PILOT_SEARCH_ORIGIN??defaultPilotOrigin)!==defaultPilotOrigin
     ||typeof token!=='string'||token.length>4096||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)
-    ||!searchModes.includes(mode)||(mode==='web'?typeof query!=='string'||!query.trim():query!==undefined)) {
+    ||!searchModes.includes(mode)||(explicitQuery(mode)?typeof query!=='string'||!query.trim():query!==undefined)) {
     throw new Error('A valid local pilot session, approved host and search mode are required');
   }
   const requestId=randomUUID().replaceAll('-','');
   const startedAt=new Date().toISOString();
+  const start=performance.now();
   const origin=platforms[0][1];
-  let status=null,ray=null,cors=false;
+  let status=null,ray=null,cors=false,reason=null;
   const client=createDealClient({
     endpoint:defaultPilotOrigin+'/api/v1/search',approvedOrigin:defaultPilotOrigin,
     getAccessToken:async()=>token,makeRequestId:()=>requestId,
     fetchImpl:async(url,options)=>{
       const response=await fetchImpl(url,{...options,headers:{...options.headers,Origin:origin}});
       status=response.status;
+      const reportedReason=response.headers.get('X-UDI-Search-Reason');
+      if(status===422&&sourceGaps.has(reportedReason))reason=reportedReason;
       const receivedRay=response.headers.get('CF-Ray');
       if(receivedRay&&/^[a-f0-9]{16}-[A-Z]{3}$/.test(receivedRay))ray=receivedRay;
       cors=response.headers.get('Access-Control-Allow-Origin')===origin;
@@ -38,7 +43,7 @@ export async function checkPilotSearch(env,{mode,query,fetchImpl=fetch}={}) {
     },
   });
   const result=await client.search({
-    query:mode==='web'?query:'Samsung 990 PRO 2 TB',
+    query:explicitQuery(mode)?query:'Samsung 990 PRO 2 TB',
     deliveryLocation:'3000',marketId:'CH',deliveryCountry:'CH',currency:'CHF',completeCostsOnly:mode==='endprice',
   });
   const offers=result.kind==='results'?result.items.map(({url,mpn,check})=>({
@@ -46,9 +51,12 @@ export async function checkPilotSearch(env,{mode,query,fetchImpl=fetch}={}) {
   })):[];
   const missingCompleteCosts=result.kind==='results'?result.missingCompleteCosts??0:0;
   const sourceMode=result.kind==='results'?result.sourceMode??null:null;
-  const evidence=mode==='endprice'?offers.every(offer=>offer.total!==null)&&(offers.length>0||missingCompleteCosts>0):offers.length>0;
-  const ok=status===200&&cors&&sourceMode===(mode==='web'?'web':'catalog')&&evidence;
-  return {mode,ok,startedAt,requestId,status,ray,kind:result.kind,sourceMode,offers,missingCompleteCosts};
+  const events=result.kind==='events'?result.items.map(({url,ticket,start,venue,state})=>({url,ticket,start,venue,state})):null;
+  const evidence=mode==='endprice'?offers.every(offer=>offer.total!==null)&&(offers.length>0||missingCompleteCosts>0)
+    : offers.length>0||Boolean(events?.length);
+  const ok=status===200&&cors&&(mode==='wish'||sourceMode===(mode==='web'?'web':'catalog'))&&evidence;
+  return {mode,ok,startedAt,requestId,status,ray,kind:result.kind,sourceMode,offers,missingCompleteCosts,
+    elapsedMs:Math.round(performance.now()-start),...(reason&&{reason}),...(events&&{events})};
 }
 
 export async function checkRemotePilot(env,{fetchImpl=fetch}={}) {
@@ -131,12 +139,12 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
   if(args.length) {
     try {
       const mode=args[0].startsWith('--')?args[0].slice(2):null;
-      if(args.length!==(mode==='web'?2:1))throw new Error('Invalid search arguments');
+      if(args.length!==(explicitQuery(mode)?2:1))throw new Error('Invalid search arguments');
       const result=await checkPilotSearch(process.env,{mode,query:args[1]});
       console.log(JSON.stringify(result));
       if(!result.ok)process.exitCode=1;
     } catch {
-      console.error('Die Pilot-Abnahme benötigt eine lokal bereitgestellte gültige Pilotsitzung und --catalog, --endprice oder --web "Produkt".');
+      console.error('Die Pilot-Abnahme benötigt eine lokal bereitgestellte gültige Pilotsitzung und --catalog, --endprice, --web "Produkt" oder --wish "Suchwunsch".');
       process.exitCode=1;
     }
   } else try {
