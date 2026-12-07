@@ -84,7 +84,8 @@ export async function restoreNativePilotSession(options) {
   return createPilotSession({...options,restored});
 }
 
-export function createPilotSession({authOrigin,publishableKey,approvedOrigin,magicLink=false,openProductSearch=false,now=Date.now,fetchImpl=globalThis.fetch,fixture,vault,restored}={}) {
+export function createPilotSession({authOrigin,publishableKey,approvedOrigin,magicLink=false,openProductSearch=false,productComparison=false,
+  now=Date.now,fetchImpl=globalThis.fetch,fixture,vault,restored}={}) {
   validatePilotConfig({authOrigin,publishableKey,approvedOrigin});
   if(fixture && fetchImpl===globalThis.fetch)throw new Error('Fixture requires a separate transport');
 
@@ -93,7 +94,7 @@ export function createPilotSession({authOrigin,publishableKey,approvedOrigin,mag
   let refreshFlight=null,vaultWrites=Promise.resolve();
   const isSignedIn=()=>Boolean(session && (now()<session.endsAt || session.refreshToken));
   const client=createDealClient({endpoint:new URL('/api/v1/search',approvedOrigin).href,approvedOrigin,fetchImpl,now,
-    getAccessToken:async()=>session?.token??null,allowTestData:Boolean(fixture),openProductSearch});
+    getAccessToken:async()=>session?.token??null,allowTestData:Boolean(fixture),openProductSearch,productComparison});
 
   function persist(value) {
     if(!vault)return Promise.resolve();

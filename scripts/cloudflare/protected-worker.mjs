@@ -2,12 +2,13 @@ import { createAuthenticator } from '../pilot-auth.mjs';
 import { pilotSourceDomains } from '../sources.mjs';
 import { createPilotWorker } from './pilot-worker.mjs';
 import { createTavilySearch } from './tavily-search.mjs';
+import { comparisonSourceIds } from '../../src/product-comparison.mjs';
 
 const dayLength = 86_400_000;
 const budgetName = 'dq-solutions.ch'; // Keep the existing durable namespace key.
 const providerBudget = { key: 'tavily-budget', sources: ['tavily'], limit: 4, interval: 0 };
 // Leave a full ten-second source pause even when the previous request takes 8 s.
-const merchantBudget = { key: 'budget', sources: [...pilotSourceDomains,'opernhaus.ch'], limit: 24, interval: 20_000 };
+const merchantBudget = { key: 'budget', sources: [...new Set([...pilotSourceDomains,...comparisonSourceIds,'opernhaus.ch'])], limit: 24, interval: 20_000 };
 
 // One private object with separate daily caps for provider and merchant attempts, including
 // interrupted requests. Merchant pauses remain independent. No account or query data is stored.
@@ -49,7 +50,7 @@ export class OfferBudget {
 }
 
 export function createProtectedPilot(env, {
-  fetchUser = globalThis.fetch, fetchMerchant = globalThis.fetch, fetchSearch = globalThis.fetch,mixelIndex=null,
+  fetchUser = globalThis.fetch, fetchMerchant = globalThis.fetch, fetchSearch = globalThis.fetch,mixelIndex=null,lookups=[],
 } = {}) {
   try {
     if (typeof env.OFFER_BUDGET?.getByName !== 'function') throw new Error('Missing durable budget');
@@ -68,8 +69,13 @@ export function createProtectedPilot(env, {
       apiKey: env.UDI_TAVILY_RESEARCHER_KEY, fetchSearch,
       reserve: signal => reserve('/reserve/search', signal),
     });
+    const compareEnabled=env.UDI_COMPARE_PRODUCTS==='1';
+    const webCandidates=compareEnabled?createTavilySearch({
+      apiKey:env.UDI_TAVILY_RESEARCHER_KEY,fetchSearch,publicWeb:true,
+      reserve:signal=>reserve('/reserve/search',signal),
+    }):null;
     return createPilotWorker({
-      authenticate, fetchMerchant, webSearch,mixelIndex,
+      authenticate,fetchMerchant,webSearch,mixelIndex,compareEnabled,webCandidates,lookups,
       reserve: ({ sourceId, signal }) => reserve('/reserve', signal, { 'X-UDI-Source': sourceId }),
     });
   } catch {

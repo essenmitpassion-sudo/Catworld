@@ -12,6 +12,8 @@ import { digitalKeyRequest } from '../../src/digital-key.mjs';
 import { matchesMixelWish } from '../../src/mixel-open.mjs';
 import { maxObservationAge } from '../../src/costs.mjs';
 import { readOperaCalendar } from './opera-calendar.mjs';
+import {comparisonAccept} from '../../src/product-comparison.mjs';
+import {compareProducts} from './product-comparison.mjs';
 
 const productSources = new Map(catalog.flatMap(product => product.sources)
   .filter(source => pilotSourceDomains.includes(source.sourceId)).map(source => [source.url, source.sourceId]));
@@ -27,9 +29,10 @@ const schedulePages = {
 
 async function checkMerchant(item, fetchMerchant, signal, scope) {
   try {
+    const sourceTimeout=scope?.comparison&&item.sourceId==='officemarkt.ch'?5000:2500;
     const response = await fetchMerchant(item.url, {
       method: 'GET', redirect: 'manual', credentials: 'omit', cache: 'no-store',
-      signal: AbortSignal.any([signal, AbortSignal.timeout(2500)]),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(sourceTimeout)]),
       headers: { 'User-Agent': 'UDI/0.1 (offer verification)', Accept: 'text/html' },
     });
     if (response.status !== 200 || response.redirected || !/^text\/html(?:\s*;|$)/i.test(response.headers.get('content-type') ?? '')) {
@@ -45,7 +48,8 @@ async function checkMerchant(item, fetchMerchant, signal, scope) {
 
 // The operator supplies authentication and a global source admission check.
 // This module has no listener, credentials or default live deployment.
-export function createPilotWorker({ authenticate, reserve, fetchMerchant = globalThis.fetch, webSearch = null,mixelIndex=null } = {}) {
+export function createPilotWorker({ authenticate, reserve, fetchMerchant = globalThis.fetch, webSearch = null,mixelIndex=null,
+  compareEnabled=true,webCandidates=null,lookups=[] } = {}) {
   if (typeof authenticate !== 'function' || typeof reserve !== 'function' || typeof fetchMerchant !== 'function') {
     throw new Error('Pilot authentication, source budget and transport are required');
   }
@@ -82,6 +86,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('content-type') ?? '')) return reject(415, 'invalid');
     if (Number(request.headers.get('content-length')) > 2048) return reject(413, 'invalid');
 
+    const startedAt=Date.now();
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(8000)]);
     let subject;
     try { subject = await authenticate(token, { signal }); }
@@ -123,6 +128,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
 
     const admission = new Map();
     const accept=request.headers.get('accept');
+    const allowComparison=accept===comparisonAccept;
     const allowIndex=accept===openProductsAccept;
     const indexCriteria=allowIndex&&mixelIndex&&criteriaFor(envelope.input);
     const indexAvailable=indexCriteria&&envelope.input.scope!=='secondhand'&&indexCriteria.condition!=='used'
@@ -149,8 +155,16 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
       },
     });
     try {
-      const additionalSources=allowIndex||accept===additionalSourcesAccept;
-      let result=await search(envelope.input,{subject,requestId:envelope.requestId,signal,additionalSources});
+      if(allowComparison&&!compareEnabled)return uncovered('query-profile');
+      const additionalSources=allowComparison||allowIndex||accept===additionalSourcesAccept;
+      const physicalComparison=allowComparison&&envelope.input.scope!=='secondhand'
+        &&criteriaFor(envelope.input).condition!=='used'&&digitalKeyRequest(envelope.input.query)===undefined;
+      let result=physicalComparison?await compareProducts(envelope.input,{
+        webCandidates,lookups,mixelIndex,
+        signal:AbortSignal.any([request.signal,AbortSignal.timeout(Math.max(1,7500-(Date.now()-startedAt)))]),
+        reserve:({sourceId,signal})=>reserve({sourceId,subject,requestId:envelope.requestId,signal}),
+        verify:(item,signal,scope)=>checkMerchant(item,fetchMerchant,signal,scope),
+      }):await search(envelope.input,{subject,requestId:envelope.requestId,signal,additionalSources});
       if(indexAvailable&&result.kind==='outside-catalog') {
         const {candidates,intent,part}=mixelIndex.find(envelope.input.query);
         const {marketId,deliveryCountry,currency}=envelope.input;
@@ -194,7 +208,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
         }
         return reject(502);
       }
-      const payload = JSON.stringify(serializeScanReply(result,envelope,Date.now(),allowIndex));
+      const payload = JSON.stringify(serializeScanReply(result,envelope,Date.now(),allowIndex,allowComparison));
       if (encoder.encode(payload).byteLength > 65536) return reject(502);
       return new Response(payload, { status: 200, headers });
     } catch (error) {

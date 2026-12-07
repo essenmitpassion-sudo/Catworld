@@ -1,8 +1,10 @@
 import { sourceFor } from './sources.mjs';
 import { catalog } from '../src/deals.mjs';
 import {canonicalMixelGtin,isMixelProduct,mixelSource,validMixelPart} from '../src/mixel-open.mjs';
+import {comparisonSource} from '../src/product-comparison.mjs';
 export {isMixelProduct};
-export function offerSource(url,{mixelCandidates}={}) {
+export function offerSource(url,{mixelCandidates,comparison}={}) {
+  if(comparison)return comparisonSource(url);
   return sourceFor(url)??(isMixelProduct(url)&&mixelCandidates?.has(url.href)?mixelSource:null);
 }
 
@@ -40,6 +42,27 @@ function swissShipping(details) {
   return francs(rate.value, rate.currency, 0);
 }
 
+function readGalaxusRetail(content,product,offer,url){
+  let page;
+  try {page=JSON.parse(content)?.props?.pageProps?.preloadedQuery?.rawResponse?.data?.product;}
+  catch {return null;}
+  const gtin=canonicalMixelGtin(page?.gtin);
+  const price=francs(offer.price,offer.priceCurrency);
+  const productId=Number(/-(\d+)$/.exec(url)?.[1]);
+  const stock=page?.availability?.realTimeAvailability?.mail?.stockStatus?.availableQuantity;
+  // Both structured records must describe the active, first-party retail offer for this URL.
+  if(!page||page.offer?.shopOfferType!=='RETAIL'||!Number.isSafeInteger(page.offer.shopOfferId)||page.offer.shopOfferId<1
+    ||page.merchant!==null||page.articleType!=='PHYSICAL'||page.canAddToCart!==true
+    ||!samePage(page.relativeUrl,url)||!Number.isSafeInteger(page.databaseId)||page.databaseId!==productId
+    ||String(page.databaseId)!==String(product.sku)
+    ||!gtin||gtin!==canonicalMixelGtin(product.gtin)||!validMixelPart(page.manufacturerProductIdentifier)
+    ||schemaName(offer.itemCondition)!=='NewCondition'||!price
+    ||price!==francs(page.price?.amountInclusive,page.price?.currency)
+    ||schemaName(offer.availability)!=='InStock'||!Number.isSafeInteger(stock)||stock<1)return null;
+  const name=[plain(page.brand?.name),plain(page.productType?.seoName),plain(page.nameWithProperties??page.name)].filter(Boolean).join(' ');
+  return name?{mpn:page.manufacturerProductIdentifier,gtin:page.gtin,productName:plain(name)}:null;
+}
+
 export function inspectOfferEvidence(item, page, extract, now, scope) {
   let source;try{source=offerSource(new URL(item.url),scope);}catch{}
   const check = {
@@ -55,7 +78,7 @@ export function inspectOfferEvidence(item, page, extract, now, scope) {
     return { ...check, reason: page.reason ?? 'http-error' };
   }
   const mixel = source.id === 'shop.mixel.ch';
-  const { visibleText, structuredData, mixelMpn: reportedPart, mixelGtins=[] } = extract(page.html, source);
+  const { visibleText, structuredData, mixelMpn: reportedPart, mixelGtins=[],retailData } = extract(page.html, source);
   const mixelMpn = plain(reportedPart);
   if (/Der Artikel wurde erfolgreich verkauft|Dieser Artikel wurde für CHF [\d.,’' ]+ verkauft|Dieses Inserat ist nicht mehr verfügbar|Dieses Angebot ist reserviert/i.test(visibleText)) {
     return { ...check, availability: 'inactive', reason: 'closed-listing' };
@@ -80,7 +103,10 @@ export function inspectOfferEvidence(item, page, extract, now, scope) {
   });
   if (matches.length !== 1) return check;
   const { product, offer } = matches[0];
-  let discoveredGtin;
+  const galaxus=source.id==='galaxus.ch'?readGalaxusRetail(retailData,product,offer,item.url):null;
+  if(source.id==='galaxus.ch'&&!galaxus)return check;
+  let discoveredGtin=scope?.comparison&&canonicalMixelGtin(product.gtin13??product.gtin12??product.gtin)
+    ?product.gtin13??product.gtin12??product.gtin:undefined;
   if (mixel) {
     const known = catalog.find(entry => entry.sources.some(link => link.url === item.url));
     // This source publishes the exact MPN in its no-script product specs and the GTIN on the same offer.
@@ -101,7 +127,7 @@ export function inspectOfferEvidence(item, page, extract, now, scope) {
       discoveredGtin=gtins[0];
     }
   }
-  const productMpn = mixel ? mixelMpn : product.mpn;
+  const productMpn = mixel ? mixelMpn : galaxus?.mpn??product.mpn;
   const observedMpn = plain(productMpn);
   if (item.mpn && !observedMpn) return check;
   if (item.mpn && productMpn !== item.mpn) return { ...check, reason: 'variant-mismatch' };
@@ -124,15 +150,16 @@ export function inspectOfferEvidence(item, page, extract, now, scope) {
     && node['@id'] && node['@id'] === offer.seller?.['@id']);
   const sellerName = sellerReferences.length === 1 ? sellerReferences[0].name : null;
   const shipping = mixel ? swissShipping(offer.shippingDetails) : null;
+  const productName=plain(product.name);
   return {
     ...check, status: 'partial', availability: availability === 'InStock' ? 'active' : 'unknown',
     price: francs(offer.price, offer.priceCurrency),
     ...(shipping === null ? {} : { shipping }),
     currency: offer.priceCurrency === 'CHF' ? 'CHF' : null,
-    seller: plain(typeof offer.seller === 'string' ? offer.seller : offer.seller?.name ?? sellerName),
+    seller: galaxus?source.name:plain(typeof offer.seller === 'string' ? offer.seller : offer.seller?.name ?? sellerName),
     mpn: observedMpn,
-    ...(discoveredGtin===undefined?{}:{gtin:discoveredGtin}),
-    productName: plain(product.name),
+    ...(discoveredGtin===undefined&&!galaxus?{}:{gtin:galaxus?.gtin??discoveredGtin}),
+    productName: galaxus?.productName??(source.id==='officemarkt.ch'?productName?.replace(/ kaufen \| Officemarkt\.ch$/i,''):productName),
     condition: new Map([['UsedCondition', 'Gebraucht'], ['NewCondition', 'Neu'],
       ['RefurbishedCondition', 'Generalüberholt'], ['DamagedCondition', 'Beschädigt']])
       .get(schemaName(offer.itemCondition ?? product.itemCondition)) ?? null,

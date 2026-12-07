@@ -11,7 +11,8 @@ export type Observation = {url:string; marketId:'CH'; sourceId:string; status:'h
 export type Offer = {title:string; url:string; source:string; sourceId:string; marketId:'CH'; type:'shop'|'listing'; status:'partial'; mpn?:string; expiresAt:string; check:Observation; budgetStatus:'none'|'unknown-total'|'within'};
 export type FailureKind = 'native-unavailable'|'configuration-error'|'authentication-required'|'authentication-expired'|'access-denied'|'invalid'|'invalid-response'|'timeout'|'offline'|'network-error'|'unavailable'|'outside-catalog'|'busy'|'quota-exhausted'|'cancelled'|'expired';
 export type Failure = {kind:FailureKind};
-export type Results = SearchContext & {kind:'results'; items:Offer[]; criteria:Criteria; completedAt:string; unconfirmed:number; excluded:number; unverifiedCriteria?:UnverifiedCriterion[]; missingCompleteCosts?:number; invalidations?:{url:string;checkedAt:string;olderOnly?:true}[]; sourceMode?:'catalog'|'web'|'index';indexLinks?:number; testData?:true};
+export type ProductCoverage = {web:string;unreviewed:number;merchants:{id:string;status:string}[]};
+export type Results = SearchContext & {kind:'results'; items:Offer[]; criteria:Criteria; completedAt:string; unconfirmed:number; excluded:number; unverifiedCriteria?:UnverifiedCriterion[]; missingCompleteCosts?:number; invalidations?:{url:string;checkedAt:string;olderOnly?:true}[]; sourceMode?:'catalog'|'web'|'index'|'comparison';indexLinks?:number;coverage?:ProductCoverage; testData?:true};
 export type Clarification = SearchContext & {kind:'clarification'; criteria:Criteria; testData?:true};
 export type ScheduleMode = 'concert'|'chamber'|'opera';
 export type ScheduleEvent = {title:string; start:string; venue:string; url:string; ticket:string|null; state:'available'|'sold-out'|'unknown'; fromPrice:number|null};
@@ -19,5 +20,5 @@ export type EventResults = SearchContext & {kind:'events'; mode:ScheduleMode; it
 export type DealReply = Results|Clarification|EventResults|Failure;
 export type ServiceRequest = SearchInput & SearchContext & {schemaVersion:1; requestId:string};
 export type ServiceResponse = {schemaVersion:1; requestId:string; dataMode:'live'|'test'} & (Results|Clarification);
-export type ClientOptions = {endpoint?:string|null; approvedOrigin?:string|null; getAccessToken?:(signal:AbortSignal)=>Promise<string|null>; fetchImpl?:typeof fetch; timeoutMs?:number; now?:()=>number; isOnline?:()=>boolean; allowTestData?:boolean; openProductSearch?:boolean; makeRequestId?:()=>string};
+export type ClientOptions = {endpoint?:string|null; approvedOrigin?:string|null; getAccessToken?:(signal:AbortSignal)=>Promise<string|null>; fetchImpl?:typeof fetch; timeoutMs?:number; now?:()=>number; isOnline?:()=>boolean; allowTestData?:boolean; openProductSearch?:boolean; productComparison?:boolean; makeRequestId?:()=>string};
 export type DealClient = {search:(input:SearchInput, options?:{signal?:AbortSignal})=>Promise<DealReply>};

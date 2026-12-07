@@ -1,17 +1,18 @@
 import {merchantWords} from '../src/deals.mjs';
 import {isMixelProduct,matchesMixelWish,mixelIntent,normalizeMixelProductText} from '../src/mixel-open.mjs';
+import {comparisonSource} from '../src/product-comparison.mjs';
 
 const compact=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,'');
 
-export function compileMixelIndex({urls,source,complete,capturedAt}={}) {
-  if(!Array.isArray(urls)||urls.length>50_000)throw new Error('Invalid bounded MIXEL index');
+function compileIndexedProducts(urls,describe) {
+  if(!Array.isArray(urls)||urls.length>50_000)throw new Error('Invalid bounded product index');
   const records=new Map();
   for(const raw of urls) {
     if(typeof raw!=='string'||raw.length>1000)continue;
     let url;
     try {url=new URL(raw);}catch{continue;}
-    if(!isMixelProduct(url))continue;
-    const title=url.pathname.slice('/product/'.length).replace(/-\d+$/,'').replaceAll('-',' ');
+    const title=describe(url);
+    if(!title)continue;
     records.set(url.href,{url:url.href,title,compactTitle:compact(title)});
   }
   const sorted=[...records.values()].sort((left,right)=>left.title.length-right.title.length);
@@ -22,14 +23,28 @@ export function compileMixelIndex({urls,source,complete,capturedAt}={}) {
       (postings[term]??=[]).push(position);
     }
   });
-  const coverage={source:'MIXEL',indexedLinks:records.size};
+  return {records:sorted,indexedUrls,postings};
+}
+
+export function compileMixelIndex({urls,source,complete,capturedAt}={}) {
+  const index=compileIndexedProducts(urls,url=>isMixelProduct(url)
+    ?url.pathname.slice('/product/'.length).replace(/-\d+$/,'').replaceAll('-',' '):null);
+  const coverage={source:'MIXEL',indexedLinks:index.records.length};
   if(typeof source==='string'&&/^https:\/\/shop\.mixel\.ch\/sitemap-products-\d{1,2}\.xml$/.test(source)) {
     coverage.snapshotSource=source;
     coverage.completeSitemapPart=complete===true;
     const captured=Date.parse(capturedAt);
     if(Number.isFinite(captured))coverage.capturedAt=new Date(captured).toISOString();
   }
-  return {records:sorted,indexedUrls,postings,coverage};
+  return {...index,coverage};
+}
+
+export function compileOfficemarktIndex({urls,source,capturedAt}={}) {
+  if(typeof source!=='string'||!/^https:\/\/officemarkt\.ch\/product-sitemap\d{1,5}\.xml$/.test(source)
+    ||!Number.isFinite(Date.parse(capturedAt)))throw new Error('Expected an official Officemarkt product sitemap snapshot');
+  const index=compileIndexedProducts(urls,url=>comparisonSource(url)?.id==='officemarkt.ch'
+    ?url.pathname.slice('/produkte/'.length,-1).replaceAll('-',' '):null);
+  return {...index,coverage:{source:'Officemarkt.ch',indexedLinks:index.records.length,snapshotSource:source,capturedAt}};
 }
 
 // Construction of the postings stays outside Worker startup.

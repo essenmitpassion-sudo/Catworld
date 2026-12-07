@@ -7,6 +7,7 @@ import {digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
 import {catalog,conflictsWithCatalogRamGeneration,maxObservationAge,partNumbers} from './deals.mjs';
 import {scheduleMode,validateEvents} from './opera-schedule.mjs';
 import {canonicalMixelGtin,isMixelProduct,matchesMixelWish,mixelIntent,mixelSource,validMixelPart} from './mixel-open.mjs';
+import {comparisonSource,comparisonSourceIds,comparisonWebStates,comparisonMerchantStates,confirmsComparisonProduct} from './product-comparison.mjs';
 
 export const additionalSourcesAccept = 'application/vnd.udi.deals.v1+json; profile=additional-sources';
 export const openProductsAccept = 'application/vnd.udi.deals.v1+json; profile=open-products';
@@ -60,8 +61,8 @@ export async function parseUsbDealReply(raw,input,requestId,signal) {
   return parseDealReply(raw,input,Date.now(),false,requestId);
 }
 
-/** @param {unknown} raw @param {SearchInput} input @param {number} now @param {boolean} allowTestData @param {string} requestId @param {boolean} [allowOpenProducts] @returns {DealReply} */
-export function parseDealReply(raw,input,now,allowTestData,requestId,allowOpenProducts=false) {
+/** @param {unknown} raw @param {SearchInput} input @param {number} now @param {boolean} allowTestData @param {string} requestId @param {boolean} [allowOpenProducts] @param {boolean} [allowComparison] @returns {DealReply} */
+export function parseDealReply(raw,input,now,allowTestData,requestId,allowOpenProducts=false,allowComparison=false) {
   const data=record(raw),context=searchContext(input),criteria=criteriaFor(input);
   const [requestedMpn]=partNumbers(input.query);
   const digitalKey=digitalKeyRequest(input.query);
@@ -91,17 +92,36 @@ export function parseDealReply(raw,input,now,allowTestData,requestId,allowOpenPr
     || missingCompleteCosts < 0 || missingCompleteCosts > Number(data.excluded ?? 0))) throw new Error('Invalid incomplete-cost count');
   if(now-Date.parse(completedAt)>=300000)return {kind:'expired'};
   const fromIndex=data.sourceMode==='index';
-  if(data.sourceMode!==undefined&&!['catalog','web','index'].includes(/** @type {string} */(data.sourceMode)))throw new Error('Invalid source mode');
+  const fromComparison=data.sourceMode==='comparison';
+  if(data.sourceMode!==undefined&&!['catalog','web','index','comparison'].includes(/** @type {string} */(data.sourceMode)))throw new Error('Invalid source mode');
   const indexLinks=data.indexLinks;
   if(fromIndex?(!allowOpenProducts||data.items.length>1||typeof indexLinks!=='number'||!Number.isInteger(indexLinks)
     ||indexLinks<1||indexLinks>50000||digitalKey!==undefined||input.scope==='secondhand'||criteria.condition==='used')
     : indexLinks!==undefined)throw new Error('Invalid indexed result');
-  const indexedIntent=fromIndex?mixelIntent(input.query):null;
+  const indexedIntent=fromIndex||fromComparison?mixelIntent(input.query):null;
+  /** @type {import('./deal-types.d.ts').ProductCoverage|undefined} */
+  let coverage;
+  if(fromComparison) {
+    if(!allowComparison||digitalKey!==undefined||criteria.condition==='used'||input.scope==='secondhand')throw new Error('Invalid comparison mode');
+    const report=record(data.coverage);
+    if(typeof report.web!=='string'||!comparisonWebStates.includes(report.web)||typeof report.unreviewed!=='number'
+      ||!Number.isSafeInteger(report.unreviewed)||report.unreviewed<0||report.unreviewed>6
+      ||!Array.isArray(report.merchants)||report.merchants.length>comparisonSourceIds.length)throw new Error('Invalid comparison coverage');
+    const seenMerchants=new Set();
+    const merchants=report.merchants.map(value=>{
+      const {id,status}=record(value);
+      if(typeof id!=='string'||!comparisonSourceIds.includes(id)||seenMerchants.has(id)||typeof status!=='string'
+        ||!comparisonMerchantStates.includes(status))throw new Error('Invalid comparison source state');
+      seenMerchants.add(id);
+      return {id,status};
+    });
+    coverage={web:report.web,unreviewed:report.unreviewed,merchants};
+  } else if(data.coverage!==undefined)throw new Error('Unexpected comparison coverage');
   /** @type {Offer[]} */const items=[];const seen=new Set();let stale=0,excluded=0,unverified=0;
   const receivedOfferUrls = new Set();
   for(const rawItem of data.items) {
     const item=record(rawItem),check=record(item.check),url=new URL(text(item.url,1000));
-    const source=fromIndex?(isMixelProduct(url)?mixelSource:null):sourceFor(url);
+    const source=fromComparison?comparisonSource(url):fromIndex?(isMixelProduct(url)?mixelSource:null):sourceFor(url);
     if(!source||url.hash||item.sourceId!==source.id||item.marketId!==context.marketId||item.status!=='partial'||item.type!==('marketplace' in source?'listing':'shop'))throw new Error('Invalid offer source');
     if([...url.searchParams].some(([k,v])=>source.domain!=='digitec.ch'||!['supplier','shid'].includes(k)||!/^\d{1,15}$/.test(v)))throw new Error('Invalid offer URL');
     if(check.url!==url.href||check.sourceId!==source.id||check.marketId!==context.marketId||check.currency!=='CHF'||check.status!=='http-200'||check.productMatch!==true||check.availability!=='active')throw new Error('Unconfirmed offer');
@@ -113,13 +133,16 @@ export function parseDealReply(raw,input,now,allowTestData,requestId,allowOpenPr
     if(fromIndex&&(!indexedIntent||check.seller!==source.name||!validMixelPart(check.mpn)||!canonicalMixelGtin(check.gtin)
       ||typeof check.productName!=='string'||check.productName!==item.title
       ||!matchesMixelWish(indexedIntent.text,check.productName,check.mpn)))throw new Error('Invalid indexed evidence');
+    if(fromComparison&&(!indexedIntent||!confirmsComparisonProduct(indexedIntent.text,source,check)
+      ||check.productName!==item.title||!coverage?.merchants.some(row=>row.id===source.id&&row.status==='checked')
+      ||(check.gtin!==undefined&&!canonicalMixelGtin(check.gtin))))throw new Error('Invalid comparison evidence');
     const knownProduct=catalog.find(product=>product.sources.some(entry=>{
       const known=new URL(entry.url);return known.hostname.replace(/^www\./,'')===url.hostname.replace(/^www\./,'')&&known.pathname===url.pathname;
     }));
     if((requestedMpn&&check.mpn!==requestedMpn)||(knownProduct&&check.mpn!==knownProduct.mpn))throw new Error('Variant does not match request or known URL');
     if(!isAmount(check.price)||check.price===0)throw new Error('Invalid price');
     for(const field of ['shipping','taxes','imports','fees'])if(check[field]!==null&&!isAmount(check[field]))throw new Error('Invalid costs');
-    if(!(check.condition===null&&source.id==='shop.mixel.ch')&&!['Neu','Gebraucht','Generalüberholt','Beschädigt'].includes(/** @type {string} */(check.condition)))throw new Error('Invalid condition');
+    if(!(check.condition===null&&(source.id==='shop.mixel.ch'||fromComparison))&&!['Neu','Gebraucht','Generalüberholt','Beschädigt'].includes(/** @type {string} */(check.condition)))throw new Error('Invalid condition');
     const checkedAt=stamp(check.checkedAt),expiresAt=stamp(item.expiresAt),checked=Date.parse(checkedAt),expires=Date.parse(expiresAt);
     if(checked>now||expires<=checked||expires>checked+300000)throw new Error('Invalid freshness');
     const destination=deliveryDestination(check.deliveryDestination);
@@ -134,7 +157,7 @@ export function parseDealReply(raw,input,now,allowTestData,requestId,allowOpenPr
       shipping:/** @type {number|null} */(check.shipping),taxes:/** @type {number|null} */(check.taxes),imports:/** @type {number|null} */(check.imports),fees:/** @type {number|null} */(check.fees),
       delivery:check.delivery==null?null:text(check.delivery,500),deliveryDestination:destination,
       ...(check.discount==null?{}:{discount:/** @type {number} */(check.discount)}),
-      ...(fromIndex?{gtin:text(check.gtin,13),productName:text(check.productName)}:{}),
+      ...(fromIndex||fromComparison?{productName:text(check.productName),...(check.gtin===undefined?{}:{gtin:text(check.gtin,13)})}:{}),
       ...(confirmation==null?{}:{priceConfirmation:/** @type {import('./deal-types.d.ts').PriceConfirmation} */({...record(confirmation)})}),
       total:summary.total,minimum:/** @type {number} */(summary.minimum),missing:summary.missing,
       ...(check.mpn===undefined?{}:{mpn:text(check.mpn,100)}),...(digitalKey?{digitalKey}:{})};
@@ -176,5 +199,6 @@ export function parseDealReply(raw,input,now,allowTestData,requestId,allowOpenPr
     ...(unverifiedCriteria.length?{unverifiedCriteria}:{}),
     ...(invalidations===undefined?{}:{invalidations}),...(missingCompleteCosts?{missingCompleteCosts}:{}),
     ...(fromIndex&&typeof indexLinks==='number'?{indexLinks}:{}),
-    ...(data.sourceMode?{sourceMode:/** @type {'catalog'|'web'|'index'} */(data.sourceMode)}:{})};
+    ...(coverage?{coverage}:{}),
+    ...(data.sourceMode?{sourceMode:/** @type {'catalog'|'web'|'index'|'comparison'} */(data.sourceMode)}:{})};
 }

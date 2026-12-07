@@ -41,6 +41,7 @@ function mixelSpecifications() {
 function extractMerchantEvidence(html, source) {
   const mixel = source.id === 'shop.mixel.ch' ? mixelSpecifications() : null;
   const scripts = [];
+  const retailData = [];
   const visible = [];
   let suppressed = 0;
   let script = null;
@@ -50,6 +51,11 @@ function extractMerchantEvidence(html, source) {
       if (suppressed === 0 && name === 'script' && attributes.type === 'application/ld+json' && scripts.length < 30) {
         script = [];
         scripts.push(script);
+      }
+      if(suppressed===0&&name==='script'&&source.id==='galaxus.ch'&&attributes.id==='__NEXT_DATA__'
+        &&attributes.type==='application/json'&&retailData.length<2){
+        script=[];
+        retailData.push(script);
       }
       if (ignored.has(name)) suppressed++;
     },
@@ -65,7 +71,8 @@ function extractMerchantEvidence(html, source) {
     },
   });
   parser.end(html);
-  return { structuredData: scripts.map(chunks => chunks.join('')), visibleText: visible.join(''), mixelMpn: mixel?.part(),mixelGtins:mixel?.gtins };
+  return { structuredData: scripts.map(chunks => chunks.join('')), visibleText: visible.join(''), mixelMpn: mixel?.part(),
+    mixelGtins:mixel?.gtins,retailData:retailData.length===1?retailData[0].join(''):null };
 }
 
 export function inspectMerchantPage(item, page, now = Date.now(), scope) {

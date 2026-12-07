@@ -18,6 +18,7 @@ import { setupSharing, readSharedSearch, setupResearchBrief, setupChatReview } f
 import {runtimePlatform,discoverOffers,loadObservations} from './runtime.mjs';
 import {activeMarket,searchContext} from './markets.mjs';
 import {pilotSourceDomains,sourceFor} from './sources.mjs';
+import {comparisonMerchantName,sameComparedModel} from './product-comparison.mjs';
 import { m,t,setText,uiError,initializeLanguage,setLanguage,getLanguage,formatMoney,formatDate } from './i18n.mjs';
 
 const get = id => document.getElementById(id);
@@ -683,6 +684,23 @@ function renderWebResults(result, query) {
   const indexNote=result.sourceMode==='index'
     ? element('p',m('MIXEL-Stichprobe · {count} Produktseiten im Index',
       ()=>({count:new Intl.NumberFormat(activeMarket.formatLocales[getLanguage()]).format(result.indexLinks)})),'muted'):null;
+  let sourceNote=indexNote;
+  if(result.coverage){
+    const web={searched:'Web nach Angeboten durchsucht',disabled:'Websuche für diesen Lauf nicht verbunden',
+      limited:'Kontingent der Websuche erreicht',unavailable:'Websuche für diesen Lauf ausgefallen'};
+    const source={checked:'Originalseite geprüft',inactive:'Angebot nicht verfügbar',unconfirmed:'Angaben nicht bestätigt',
+      limited:'Quellenkontingent erreicht',unavailable:'Quelle vorübergehend nicht erreichbar'};
+    const report=element('details',null,'offer-details');
+    report.append(element('summary',m('Quellen und Abdeckung')),element('p',m(web[result.coverage.web]),'muted'));
+    const list=element('ul');
+    for(const row of result.coverage.merchants)list.append(element('li',m('{name} · {status}',()=>({
+      name:comparisonMerchantName(row.id),status:t(source[row.status]),
+    }))));
+    if(list.childElementCount)report.append(list);
+    if(result.coverage.unreviewed)report.append(element('p',m('Weitere Webhinweise blieben ungeprüft.'),'muted'));
+    if(result.coverage.web==='limited'||result.coverage.web==='unavailable')report.open=true;
+    sourceNote=report;
+  }
   if (result.kind === 'results' && !result.items.length && result.missingCompleteCosts > 0) {
     const note = message(m('Kein Gesamtpreis bestätigt'), m('Bei den passenden Angeboten fehlen Kostenangaben oder ein Beleg für den Endpreis.'));
     const review = element('button', m('Kostenfilter prüfen'), 'text-button');
@@ -693,7 +711,7 @@ function renderWebResults(result, query) {
     });
     note.append(review);
     if(testDataNote)note.prepend(testDataNote);
-    if(indexNote)note.append(indexNote);
+    if(sourceNote)note.append(sourceNote);
     if(result.unconfirmed>0)note.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
     appendUnverifiedCriteria(note,result);
     target.replaceChildren(note);
@@ -721,6 +739,7 @@ function renderWebResults(result, query) {
         : result.unconfirmed ? m('Wir konnten die gefundenen Angebote gerade nicht aktuell bestätigen. Versuche es später erneut.')
         : result.testData ? m('Keine passenden Testangebote gefunden.')
         : indexNote ? m('In der MIXEL-Stichprobe ist kein passendes verfügbares Angebot bestätigt.')
+        : result.coverage ? m('Bei den geprüften Quellen ist kein passendes verfügbares Angebot bestätigt.')
         : m('Keine passenden aktuellen Angebote gefunden. Ändere deinen Suchwunsch oder versuche es später erneut.'),
       expired: m('Die Angebotsprüfung ist abgelaufen. Suche erneut für den aktuellen Stand.'),
     };
@@ -739,13 +758,13 @@ function renderWebResults(result, query) {
     const note=failed?message(priceLabels.unverifiable,messages[result.kind]):element('div',null,'surface');
     if(!failed)note.append(element('p',messages[result.kind]??messages.unavailable,'muted'));
     if(testDataNote)note.prepend(testDataNote);
-    if(indexNote)note.append(indexNote);
+    if(sourceNote)note.append(sourceNote);
     if(result.kind==='results' && result.excluded>0 && result.unconfirmed>0) {
       note.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
     }
     appendUnverifiedCriteria(note,result);
     const retry=failed && outcomeDraft && !['disabled','native-unavailable','configuration-error'].includes(result.kind);
-    const research = Boolean(indexNote&&!failed&&!result.excluded);
+    const research = Boolean(sourceNote&&!failed&&!result.excluded);
     const next=element('button',m(retry?'Erneut versuchen':research?'Mit KI weitersuchen':'Suche anpassen'),'text-button');
     next.type='button';
     next.addEventListener('click',()=>{
@@ -790,7 +809,10 @@ function renderWebResults(result, query) {
     intro.append(refine);
   }
   if (result.sourceMode === 'catalog' && !result.testData && !usbCatalogMode) intro.append(element('p', m('Prüfung der bekannten Katalogquellen'), 'muted'));
-  if(indexNote)intro.append(indexNote);
+  if(sourceNote)intro.append(sourceNote);
+  if(result.coverage&&count>1&&confirmed<count){
+    intro.append(element('p',m('Bei offenen Pflichtkosten sind die Artikelpreise vergleichbar.'),'muted'));
+  }
   if(result.unconfirmed>0)intro.append(element('p',m('Teilweise geprüfte Quellen'),'muted'));
   appendUnverifiedCriteria(intro,result);
   const previousCard = get('results').querySelector('.surface');
@@ -826,6 +848,9 @@ function renderWebResults(result, query) {
     const meta = element('p',m(result.testData?'Testdaten · beispielhafte Prüfzeit {checkedAt}':'Quelle meldet verfügbar · geprüft {checkedAt} (CH)',()=>({checkedAt:formatDate(check.checkedAt)})), 'offer-meta');
     meta.prepend(icon('clock'));
     box.append(heading, layout, meta);
+    if(result.coverage&&item!==current[0]&&!sameComparedModel(check,current[0].check)){
+      box.append(element('p',m('Weitere passende Option'),'muted'));
+    }
     if(check.digitalKey) box.append(element('p',m('Steam-Key · Aktivierung in der Schweiz bestätigt'),'muted'));
     if (item.budgetStatus === 'unknown-total') box.append(element('p', m('Ob der Endpreis in dein Budget passt, ist noch offen.'), 'muted'));
     const details=element('details',null,'offer-details');

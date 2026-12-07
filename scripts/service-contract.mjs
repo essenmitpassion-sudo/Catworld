@@ -18,7 +18,7 @@ export function readServiceRequest(raw) {
   return {requestId,input:prepareSearch(input)};
 }
 
-export function serializeScanReply(raw,request,now=Date.now(),allowOpenProducts=false) {
+export function serializeScanReply(raw,request,now=Date.now(),allowOpenProducts=false,allowComparison=false) {
   if(!Number.isSafeInteger(now)||now<0)throw new Error('Invalid service clock');
   const {requestId,input}=readServiceRequest({schemaVersion:1,...record(request).input,requestId:request.requestId});
   const result=record(raw);requireLive(result);
@@ -47,7 +47,7 @@ export function serializeScanReply(raw,request,now=Date.now(),allowOpenProducts=
   // Reuse the app's strict validator for source/URL, known/requested variant,
   // market, echoed criteria, freshness and recalculated costs. Never refresh a
   // timestamp, relabel a foreign market, or overwrite a contradictory total.
-  const clean=parseDealReply(envelope,input,now,false,requestId,allowOpenProducts);
+  const clean=parseDealReply(envelope,input,now,false,requestId,allowOpenProducts,allowComparison);
   if(!['results','clarification'].includes(clean.kind))throw new Error('Scan is no longer current');
   return {schemaVersion:1,requestId,dataMode:'live',...clean};
 }

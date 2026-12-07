@@ -1,11 +1,12 @@
 // @ts-check
 import {prepareSearch,parseDealReply,additionalSourcesAccept,openProductsAccept} from './deal-contract.mjs';
 import {scheduleAccept,scheduleMode} from './opera-schedule.mjs';
+import {comparisonAccept} from './product-comparison.mjs';
 /** @typedef {import('./deal-types.d.ts').DealReply} DealReply */
 /** @typedef {import('./deal-types.d.ts').ClientOptions} ClientOptions */
 /** @param {ClientOptions} [options] @returns {import('./deal-types.d.ts').DealClient} */
 export function createDealClient({endpoint=null,approvedOrigin=null,getAccessToken=async()=>null,fetchImpl=globalThis.fetch,timeoutMs=10000,now=Date.now,
-  isOnline=()=>globalThis.navigator?.onLine!==false,allowTestData=false,openProductSearch=false,
+  isOnline=()=>globalThis.navigator?.onLine!==false,allowTestData=false,openProductSearch=false,productComparison=false,
   makeRequestId=()=>Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')}={}) {
   let configured=false;
   try {
@@ -33,7 +34,7 @@ export function createDealClient({endpoint=null,approvedOrigin=null,getAccessTok
       if(typeof token!=='string'||token.length>4096||!/^[-A-Za-z0-9._~+/]+=*$/.test(token))return {kind:'authentication-required'};
       let response;
       try {response=await fetchImpl(/** @type {string} */(endpoint),{method:'POST',headers:{'Content-Type':'application/json',
-        Accept:scheduleMode(request.query)?scheduleAccept:openProductSearch?openProductsAccept:additionalSourcesAccept,Authorization:'Bearer '+token},
+        Accept:scheduleMode(request.query)?scheduleAccept:productComparison?comparisonAccept:openProductSearch?openProductsAccept:additionalSourcesAccept,Authorization:'Bearer '+token},
         body:JSON.stringify({...request,schemaVersion:1,requestId}),credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});}
       catch{return {kind:isOnline()?'network-error':'offline'};}
       /** @param {import('./deal-types.d.ts').FailureKind} kind @returns {DealReply} */
@@ -56,7 +57,7 @@ export function createDealClient({endpoint=null,approvedOrigin=null,getAccessTok
         finally {controller.signal.removeEventListener('abort',cancelReader);cancelReader();reader.releaseLock();}
         if(controller.signal.aborted)return {kind:'cancelled'};
         const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}
-        return parseDealReply(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),request,now(),allowTestData,requestId,openProductSearch);
+        return parseDealReply(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),request,now(),allowTestData,requestId,openProductSearch,productComparison);
       }catch{return {kind:'invalid-response'};}
     };
     try {return /** @type {DealReply} */(await Promise.race([work(),boundary]));}

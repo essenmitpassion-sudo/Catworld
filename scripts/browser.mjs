@@ -1142,6 +1142,8 @@ try {
   ]) {
     const openWish='Suche eine schwarze Filterkaffeemaschine unter CHF 100';
     const mixelUrl='https://shop.mixel.ch/product/tristar-filterkaffeemaschine-cm-1246-schwarz-1935335';
+    const officeUrl='https://officemarkt.ch/produkte/tristar-filterkaffeemaschine-cm-1246-schwarz/';
+    const comparisonProfile=magicLink&&platform==='android';
     await closeTestServer();
     app=server(appOptions);
     app.listen(0,'127.0.0.1');
@@ -1175,6 +1177,7 @@ try {
           meta.dataset.signIn='magic-link';
           meta.dataset.deviceSearches='';
           meta.dataset.openProducts='';
+          if(${comparisonProfile})meta.dataset.productComparison='';
         }
         document.head.append(meta);
         attach.disconnect();
@@ -1204,7 +1207,9 @@ try {
         const status=window.qaPilotSearchStatus;
         if(search.query===${JSON.stringify(openWish)}||search.query==='Flug nach Osaka') {
           const {openProductsAccept}=await import(new URL('/deal-contract.mjs',location.origin));
-          if(options.headers.Accept!==openProductsAccept)throw Error('Expected the open-product profile');
+          const {comparisonAccept}=await import(new URL('/product-comparison.mjs',location.origin));
+          const useComparison=${comparisonProfile};
+          if(options.headers.Accept!==(useComparison?comparisonAccept:openProductsAccept))throw Error('Unexpected product profile');
           const {criteriaFor}=await import(new URL('/criteria.mjs',location.origin));
           const {requestId,marketId,deliveryCountry,currency}=search;
           const url=${JSON.stringify(mixelUrl)};
@@ -1214,6 +1219,15 @@ try {
             check:{url,sourceId,marketId,currency,seller:'MIXEL Shop',productName:title,mpn,gtin:'8713016047977',
               availability:'active',status:'http-200',productMatch:true,checkedAt:completedAt,price:3590,
               condition:null,shipping:null,taxes:0,imports:0,fees:0,total:null}};
+          if(useComparison){
+            const office='officemarkt.ch';
+            const officeUrl=${JSON.stringify(officeUrl)};
+            const competing={...offer,url:officeUrl,sourceId:office,check:{...offer.check,url:officeUrl,sourceId:office,seller:'Officemarkt.ch',price:3000}};
+            const found=search.query!=='Flug nach Osaka';
+            return Response.json({kind:'results',schemaVersion:1,dataMode:'live',requestId,marketId,deliveryCountry,currency,
+              criteria:criteriaFor(search),sourceMode:'comparison',completedAt,items:found?[competing,offer]:[],
+              coverage:{web:'limited',unreviewed:0,merchants:found?[{id:sourceId,status:'checked'},{id:office,status:'checked'}]:[]}});
+          }
           return Response.json({kind:'results',schemaVersion:1,dataMode:'live',requestId,marketId,deliveryCountry,currency,
             criteria:criteriaFor(search),sourceMode:'index',indexLinks:8775,completedAt,items:search.query==='Flug nach Osaka'?[]:[offer]});
         }
@@ -1274,13 +1288,17 @@ try {
           },{once:true,capture:true});
         })()`);
         await pointerClick('.primary-search');
-        const label=language==='de'?'MIXEL-Stichprobe':'MIXEL sample';
+        const label=comparisonProfile?'Quellen und Abdeckung':language==='de'?'MIXEL-Stichprobe':'MIXEL sample';
         await until(()=>evaluate(`document.querySelector('#web-results').textContent.includes(${JSON.stringify(label)})`),'source coverage is visible');
         if(query===openWish) {
           const name=language==='de'?'Angebotsseite öffnen':'Open offer page';
-          const price=language==='de'?'Endpreis noch offen':'Final price still unknown';
+          const price=comparisonProfile?'Endpreise noch offen':language==='de'?'Endpreis noch offen':'Final price still unknown';
           assert(await evaluate(`[...document.querySelectorAll('#web-results article a')].some(a=>a.href===${JSON.stringify(mixelUrl)}&&a.textContent.trim()===${JSON.stringify(name)})`),'the exact offer URL has a visible action label');
           assert(await evaluate(`document.querySelector('#web-results').textContent.includes(${JSON.stringify(price)})`));
+          if(comparisonProfile){
+            assert.equal(await evaluate("document.querySelector('#web-results article a').href"),officeUrl);
+            assert(await evaluate("document.querySelector('#web-results details[open]').textContent.includes('Kontingent der Websuche erreicht')"));
+          }
           const {feedback,reply}=await evaluate('window.qaOpenTiming');
           assert(feedback>=0&&reply>=feedback,'the visible progress state precedes the offer');
           console.log(JSON.stringify({platform,scope:'Chromium fixture',feedbackMs:Math.round(feedback),replyMs:Math.round(reply)}));
