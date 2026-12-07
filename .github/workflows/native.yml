@@ -92,16 +92,18 @@ jobs:
           fi
           tail -n 20 "$RUNNER_TEMP/udi-android-build.log"
           sha256sum android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Compile iOS simulator app without signing
+      - name: Compile iOS simulator app
         if: matrix.platform == 'ios'
         shell: bash
         env:
           UDI_NATIVE_PROFILE: ${{ matrix.profile }}
         run: |
           xcodebuild -version
-          args=(-project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/udi-ios" CODE_SIGNING_ALLOWED=NO)
+          args=(-project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/udi-ios")
           if [[ "$UDI_NATIVE_PROFILE" == fixture ]]; then
-            args+=(UDI_INFOPLIST_FILE=App/Info.fixture.plist)
+            args+=(CODE_SIGN_IDENTITY=- UDI_INFOPLIST_FILE=App/Info.fixture.plist)
+          else
+            args+=(CODE_SIGNING_ALLOWED=NO)
           fi
           if ! xcodebuild "${args[@]}" build > "$RUNNER_TEMP/udi-ios-build.log" 2>&1; then
             tail -n 100 "$RUNNER_TEMP/udi-ios-build.log"

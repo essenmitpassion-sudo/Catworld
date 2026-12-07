@@ -3,8 +3,8 @@ export function runIosTestPhases({ project, udid, derivedData, resultBundle, fix
     '-project', project, '-scheme', 'App',
     '-destination', 'platform=iOS Simulator,id=' + udid,
     '-derivedDataPath', derivedData, '-parallel-testing-enabled', 'NO',
-    'CODE_SIGNING_ALLOWED=NO',
-    ...(fixture ? ['UDI_INFOPLIST_FILE=App/Info.fixture.plist'] : []),
+    // Keep local signing enabled for the fixture's Simulator Keychain test.
+    ...(fixture ? ['CODE_SIGN_IDENTITY=-', 'UDI_INFOPLIST_FILE=App/Info.fixture.plist'] : ['CODE_SIGNING_ALLOWED=NO']),
   ];
   const prepared = runPhase('build-for-testing', common, 300_000);
   if (prepared.error || prepared.status !== 0) {

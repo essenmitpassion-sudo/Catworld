@@ -24,7 +24,7 @@ test('the existing native assertions run without spending their deadline on Xcod
     '-project', options.project, '-scheme', 'App',
     '-destination', 'platform=iOS Simulator,id=' + options.udid,
     '-derivedDataPath', options.derivedData, '-parallel-testing-enabled', 'NO',
-    'CODE_SIGNING_ALLOWED=NO', 'UDI_INFOPLIST_FILE=App/Info.fixture.plist',
+    'CODE_SIGN_IDENTITY=-', 'UDI_INFOPLIST_FILE=App/Info.fixture.plist',
   ];
   assert.deepEqual(build.args, common);
   assert.deepEqual(test.args, [...common, '-resultBundlePath', options.resultBundle,
@@ -40,6 +40,8 @@ test('a failed build stops the test and a standard test keeps its own assertions
   }), /build-for-testing.*ETIMEDOUT/);
 
   runIosTestPhases({ ...options, fixture: false }, (phase, args) => {
+    assert.ok(args.includes('CODE_SIGNING_ALLOWED=NO'));
+    assert.ok(!args.includes('CODE_SIGN_IDENTITY=-'));
     if (phase === 'test-without-building') {
       assert.ok(args.includes('-only-testing:UDIFlowTests/UDIFlowTests/testUnconnectedSearchAndPersistenceInBothLanguages'));
     }
