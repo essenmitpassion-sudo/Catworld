@@ -111,9 +111,14 @@ function cleanOperaLink(url) {
   if(!['https://www.opernhaus.ch','https://tickets.opernhaus.ch'].includes(url.origin))return null;
   const candidate=new URL(url);
   for(const key of [...candidate.searchParams.keys()])if(/^utm_[a-z]+$/.test(key))candidate.searchParams.delete(key);
+  candidate.searchParams.sort();
   candidate.hash='';
+  const eventId=candidate.searchParams.get('eventId');
   if(candidate.origin==='https://tickets.opernhaus.ch'&&candidate.pathname==='/webshop/webticket/selectseat'
-    && candidate.searchParams.size===1&&/^\d{1,9}$/.test(candidate.searchParams.get('eventId')??'')) return candidate.href;
+    &&candidate.searchParams.size===1&&eventId!==null&&/^\d{1,9}$/.test(eventId)) {
+    // The public shop entry opens a session before the seat plan is shown.
+    return operaLink(new URL('/webshop/webticket/shop?event='+eventId+'&language=de',candidate.origin).href,true);
+  }
   return operaLink(candidate.href)??operaLink(candidate.href,true);
 }
 

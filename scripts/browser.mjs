@@ -453,6 +453,17 @@ try {
           && performance.getEntriesByType('resource').every(entry=>!entry.name.includes('/api/discovery')
             && !['www.gamersgate.com','www.brack.ch','www.digitec.ch','de.gamesplanet.com'].includes(new URL(entry.name).hostname))`),
           'reviewing text leaves the search draft intact and does not start a merchant request');
+        const shopEntry='https://tickets.opernhaus.ch/webshop/webticket/shop?event=15434&language=de';
+        const seatPlan='https://tickets.opernhaus.ch/webshop/webticket/selectseat?eventId=15434';
+        await evaluate(`(()=>{const answer=document.querySelector('#chat-answer');
+          answer.value=${JSON.stringify(seatPlan+' '+shopEntry)};
+          answer.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+        await click('#chat-review form button');
+        assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#chat-review li a'),link=>link.href)"),[shopEntry]);
+        assert(await evaluate("document.querySelector('#chat-review [role=status]').textContent.includes('ungeprüft')"));
+        assert(await evaluate(`document.querySelector('#search-query').value==='Samsung 990 PRO 2 TB'
+          && performance.getEntriesByType('resource').every(entry=>!entry.name.includes('/api/discovery')&&new URL(entry.name).hostname!=='tickets.opernhaus.ch')`),
+          'reviewing a ticket link leaves the draft intact and does not open the shop');
         await noOverflow();
         await click('#chat-review summary');
         await until(()=>evaluate("!document.querySelector('#chat-answer').value && !document.querySelector('#chat-review li')"),'closing drops the pasted answer');
@@ -957,6 +968,12 @@ try {
       await evaluate("document.querySelector('#chat-review').open=false");
       await until(()=>evaluate("!document.querySelector('#chat-review ul a')"),'closed review clears chat candidates');
       await evaluate("document.querySelector('#search-query').value='Existing draft'");
+      const sharedSeats='https://tickets.opernhaus.ch/webshop/webticket/selectseat?eventId=15434';
+      await evaluate(`window.qaDeliverChat({text:${JSON.stringify(sharedSeats)}})`);
+      assert.equal(await evaluate("document.querySelector('#chat-review ul a')?.href"),
+        'https://tickets.opernhaus.ch/webshop/webticket/shop?event=15434&language=de');
+      await evaluate("document.querySelector('#chat-review').open=false");
+      await until(()=>evaluate("!document.querySelector('#chat-review ul a')"),'closed review clears the imported ticket link');
       await evaluate("window.qaDeliverChat({text:'https://chatgpt.com/share/example'})");
       assert(await evaluate("document.querySelector('#chat-review').open && !document.querySelector('#chat-review form').hidden && !document.querySelector('#chat-review ul a') && document.querySelector('#chat-review [role=status]').textContent.includes('copy the relevant answer text')"),'conversation links remain manual and offer a specific copy action');
       assert.equal(await evaluate("document.querySelector('#search-query').value"),'Existing draft','chat share preserves the existing search wish');

@@ -89,15 +89,21 @@ test('chat review identifies a catalogued variant once from either exact retaile
 
 test('chat preview flags repeated price disagreement and keeps only official ticket routes',()=>{
   const product='https://shop.mixel.ch/product/tcl-tv-65p7k-65-3840-x-2160-ultra-hd-4k-qled-1965139';
-  const booking='https://tickets.opernhaus.ch/webshop/webticket/shop?event=15445&language=de';
-  const seats='https://tickets.opernhaus.ch/webshop/webticket/selectseat?eventId=15466';
+  const booking='https://tickets.opernhaus.ch/webshop/webticket/shop?event=15434&language=de';
+  const seats='https://tickets.opernhaus.ch/webshop/webticket/selectseat?eventId=15434';
+  const englishBooking='https://tickets.opernhaus.ch/webshop/webticket/shop?event=15466&language=en';
   const mediamarkt='https://www.mediamarkt.ch/de/product/_samsung-65-mini-led-m70h-4k-mini-led-prozessor-4k-vision-ai-smart-tv-2026-2290388.html';
-  const answer=['CHF 629.00 '+product,'CHF 659.00 '+product+'?utm_source=chat',booking,seats+'&utm_source=chatgpt.com',mediamarkt+'?utm_source=chat',
+  const answer=['CHF 629.00 '+product,'CHF 659.00 '+product+'?utm_source=chat',seats+'&utm_source=chatgpt.com#plan',
+    booking.replace('?event=15434&language=de','?language=de&event=15434'),englishBooking,mediamarkt+'?utm_source=chat',
     booking.replace('tickets.opernhaus.ch','tickets.opernhaus.ch.example'),
+    seats.replace('tickets.opernhaus.ch','tickets.opernhaus.ch.example'),
+    seats.replace('15434','other'),
+    seats+'&eventId=15466',
+    seats+'&session=private',
     booking+'&account=private'].join('\n');
   const links=sharing.chatMerchantLinks(answer);
   assert.deepEqual(links,[{seller:'MIXEL Shop',url:product},{seller:'Opernhaus Zürich',url:booking},
-    {seller:'Opernhaus Zürich',url:seats},{seller:'MediaMarkt',url:mediamarkt}]);
+    {seller:'Opernhaus Zürich',url:englishBooking},{seller:'MediaMarkt',url:mediamarkt}]);
   assert.deepEqual(sharing.chatCatalogProducts(links).map(product=>product.mpn),['65P7K']);
   assert.equal(sharing.hasChatPriceConflict(answer,links),true);
   assert.equal(sharing.hasChatPriceConflict('CHF 629.00 und CHF 5.00 Versand '+product,links),false);
