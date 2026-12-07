@@ -78,3 +78,33 @@ Entscheid für den ersten Testauftrag. Ein explizit aktivierter, exakter Katalog
 3. P1 erst gegen die Geräteprobe erweitern. Für P3 danach die erste kontrollierte Prüfung mit einem gespeicherten Wunsch und einem freigegebenen Konto durchführen. Der gehostete Lauf wird anhand des serverseitigen Prüfzeitpunkts, eines belegten Änderungsereignisses und einer Wiederholungsprobe abgenommen.
 
 Der erwähnte tägliche Projektcheck liess sich im zugänglichen Automationsverzeichnis und unter den zugehörigen Chats nicht eindeutig zuordnen. Die CI- und Deployment-Nachweise sind hier direkt verlinkt und stehen für den bestehenden Check zum Abgleich bereit.
+
+## Lokale Fortsetzung · Liederabend und MIXEL-Kategorie
+
+Ausgangspunkt `5affc29879a84d72379f57ce7f78ac521316a317`. ADB erkannte weiterhin kein physisches Pixel. Der Produktentwurf liegt im bestehenden Arbeitscheckout auf `udi/local-source-qualification`. Die App bleibt im Feld die signierte Version 1.4.2. Für den veröffentlichten Worker gilt der zuvor rückgelesene Betriebsnachweis.
+
+### Liederabend und Tonhalle
+
+- `e1d1a54619d3b8d87e9543fe6767e7e8b07bb3dd` ordnet den ausdrücklichen Liederabend-Wunsch am Opernhaus einem eigenen Kalenderprofil zu. Die Gegenprobe lieferte vor der Änderung einen Produktfehler. Der neue Test prüft Liederabend, die bestehende Konzert- und Kammerkonzertsuche sowie das Profil der alten APK. Ein spezifischer Tonhalle-Wunsch endet mit `coverage` vor jedem Händler- oder Anbieterabruf. Im geprüften App-Ablauf bleibt der Suchwunsch im Feld erhalten und der offizielle Tonhalle-Kalender ist direkt erreichbar. [Tonhalle-Kalender](https://www.tonhalle-orchester.ch/konzerte/kalender/).
+- Im lokalen Worker mit synthetischer Anmeldung lieferte «Tickets Liederabend am Opernhaus Zürich» aus dem echten Veranstalterkalender HTTP 200 in 2’927 ms. Bryn Terfel am 14.12.2026 um 19.30, Jakub Józef Orliński am 15.03.2027 um 19.00 und Julie Fuchs am 31.05.2027 um 19.00 spielen jeweils auf der Hauptbühne. UDI behält die offiziellen Ticketlinks und zeigt «Verfügbarkeit offen», weil ein Kalenderlink den Platzbestand nicht belegt. Ticketpreis und Pflichtkosten bleiben offen. [Kalender](https://www.opernhaus.ch/spielplan/kalendarium/?filter=3) · [Terfel](https://tickets.opernhaus.ch/webshop/webticket/shop?event=15434&language=de) · [Orliński](https://tickets.opernhaus.ch/webshop/webticket/shop?event=15435&language=de) · [Fuchs](https://tickets.opernhaus.ch/webshop/webticket/shop?event=15436&language=de).
+- Die bisherige SSD-Suche lieferte live in 985 ms dieselbe MPN `MZ-V9P2T0BW` zu CHF 439.00 bei DQ und CHF 450.90 bei MIXEL. Beide Seiten bestätigten verfügbaren Bestand. Pflichtkosten für CH/3000 blieben offen. Keine der Proben verwendete Anbieter-Credits. Die gemessene Laufzeit stammt aus dem lokalen App-Client und Worker. Gerätezeit und Handgriffe bleiben offen.
+
+### Kandidaten aus dem öffentlichen Händlerverzeichnis
+
+`262a3812dda1764008e54120d7389de0551b1980` fügt eine lokale Betreiberprobe hinzu. Sie liest bereits heruntergeladene Kategorie-HTML und gibt höchstens drei passende Direktlinks je Eingabe aus. Die Produktliste und der TV-Direktlink müssen plausibel sein. Diagonale und gewählter Paneltyp müssen in Link und Titel übereinstimmen. Fremdlinks, Variantenparameter und Zubehör scheiden aus. Die Kategorienprobe hat keine Händlerberechtigungen für neue URLs in der App freigeschaltet.
+
+```powershell
+node scripts/mixel-tv-candidates.mjs ./mixel-category.html 65 oled
+node scripts/mixel-tv-candidates.mjs ./mixel-category.html 65 mini-led
+node scripts/mixel-tv-candidates.mjs ./mixel-category.html 55
+```
+
+Die echte Seite enthielt 529’256 Byte, SHA-256 `f143d19a26b744a8cd2f8b81059a42cba2acad9e117dce6fe6c8f880244d3945`. Daraus kamen ein 65-Zoll-OLED, zwei 65-Zoll-Mini-LED und zwei 55-Zoll-TVs. Die nachfolgenden Einzelabrufe um 13.35 MEZ bestätigten die folgenden Fakten. Alle drei Detailseiten meldeten exakte Versandkosten erst im Checkout. [MIXEL-Kategorie](https://shop.mixel.ch/c/audio-tv/tv-heimkino).
+
+| Diagonale und Panel | Modell und GTIN | Artikelpreis und Bestand | Detailabruf |
+|---|---|---|---:|
+| 65 Zoll OLED | LG `OLED65C67LA.AVS` · `8806096762233` | CHF 2’338.90 · verfügbar. [Original](https://shop.mixel.ch/product/lg-tv-oled65c67la-65-3840-x-2160-ultra-hd-4k-oled-2127478) | 205 ms |
+| 55 Zoll OLED | Samsung `QE55S90HAEXZU` · `8806099064723` | CHF 1’609.90 · verfügbar. [Original](https://shop.mixel.ch/product/samsung-tv-qe55s90h-55-3840-x-2160-ultra-hd-4k-oled-2026-2113296) | 194 ms |
+| 65 Zoll Mini LED | Hisense `65UR8DS` · `6942351436593` | CHF 1’441.90 · ausverkauft. Eine allgemeine Lieferzeit überstimmt den negativen Lagerstatus nicht. [Original](https://shop.mixel.ch/product/hisense-tv-65ur8ds-65-3840-x-2160-ultra-hd-4k-mini-led-2164012) | 167 ms |
+
+274 Tests, Typprüfung, Build, Chromium-Smoke, Layout und Wrangler-Dry-Run bestanden. Chromium prüfte den offiziellen Direktlink und offenen Platzstatus in Deutsch und Englisch im geschützten Testprofil. Wrangler meldete weiterhin ausschliesslich `OFFER_BUDGET`. Der Abschlusscommit auf `development/udi` transportiert den Nachweis. Die lokalen Produktcommits können nach dem physischen P0-Beleg gegen die passende Client- und Worker-Fassung geprüft werden.
