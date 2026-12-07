@@ -1258,6 +1258,21 @@ try {
       await until(()=>evaluate("!document.querySelector('#suche').hidden"),'return to the pilot search');
       for(const query of [openWish,'Flug nach Osaka']) {
         await evaluate(`document.querySelector('#search-query').value=${JSON.stringify(query)};document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))`);
+        await evaluate(`(()=>{
+          const readings=window.qaOpenTiming={};
+          const results=document.querySelector('#web-results');
+          const watch=new MutationObserver(()=>{
+            if(results.querySelector('[data-cancel-search]')&&readings.feedback===undefined)readings.feedback=performance.now()-readings.start;
+            if(!results.querySelector('[data-cancel-search]')&&readings.feedback!==undefined) {
+              readings.reply=performance.now()-readings.start;
+              watch.disconnect();
+            }
+          });
+          document.querySelector('.primary-search').addEventListener('click',()=>{
+            readings.start=performance.now();
+            watch.observe(results,{childList:true});
+          },{once:true,capture:true});
+        })()`);
         await pointerClick('.primary-search');
         const label=language==='de'?'MIXEL-Stichprobe':'MIXEL sample';
         await until(()=>evaluate(`document.querySelector('#web-results').textContent.includes(${JSON.stringify(label)})`),'source coverage is visible');
@@ -1266,6 +1281,9 @@ try {
           const price=language==='de'?'Endpreis noch offen':'Final price still unknown';
           assert(await evaluate(`[...document.querySelectorAll('#web-results article a')].some(a=>a.href===${JSON.stringify(mixelUrl)}&&a.textContent.trim()===${JSON.stringify(name)})`),'the exact offer URL has a visible action label');
           assert(await evaluate(`document.querySelector('#web-results').textContent.includes(${JSON.stringify(price)})`));
+          const {feedback,reply}=await evaluate('window.qaOpenTiming');
+          assert(feedback>=0&&reply>=feedback,'the visible progress state precedes the offer');
+          console.log(JSON.stringify({platform,scope:'Chromium fixture',feedbackMs:Math.round(feedback),replyMs:Math.round(reply)}));
           await evaluate("document.documentElement.style.fontSize='200%'");
           await noOverflow();
           await evaluate("document.documentElement.style.fontSize=''");

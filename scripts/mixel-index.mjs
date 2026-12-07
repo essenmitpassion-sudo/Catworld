@@ -3,7 +3,7 @@ import {isMixelProduct,matchesMixelWish,mixelIntent,normalizeMixelProductText} f
 
 const compact=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,'');
 
-export function createMixelIndex({urls,source,complete,capturedAt}={}) {
+export function compileMixelIndex({urls,source,complete,capturedAt}={}) {
   if(!Array.isArray(urls)||urls.length>50_000)throw new Error('Invalid bounded MIXEL index');
   const records=new Map();
   for(const raw of urls) {
@@ -14,14 +14,14 @@ export function createMixelIndex({urls,source,complete,capturedAt}={}) {
     const title=url.pathname.slice('/product/'.length).replace(/-\d+$/,'').replaceAll('-',' ');
     records.set(url.href,{url:url.href,title,compactTitle:compact(title)});
   }
-  const postings=new Map();
-  for(const record of [...records.values()].sort((left,right)=>left.title.length-right.title.length)) {
+  const sorted=[...records.values()].sort((left,right)=>left.title.length-right.title.length);
+  const indexedUrls=Object.fromEntries(sorted.map(({url},position)=>[url,position]));
+  const postings=Object.create(null);
+  sorted.forEach((record,position)=>{
     for(const term of new Set(merchantWords(normalizeMixelProductText(record.title)))) {
-      let entries=postings.get(term);
-      if(!entries)postings.set(term,entries=[]);
-      entries.push(record);
+      (postings[term]??=[]).push(position);
     }
-  }
+  });
   const coverage={source:'MIXEL',indexedLinks:records.size};
   if(typeof source==='string'&&/^https:\/\/shop\.mixel\.ch\/sitemap-products-\d{1,2}\.xml$/.test(source)) {
     coverage.snapshotSource=source;
@@ -29,21 +29,32 @@ export function createMixelIndex({urls,source,complete,capturedAt}={}) {
     const captured=Date.parse(capturedAt);
     if(Number.isFinite(captured))coverage.capturedAt=new Date(captured).toISOString();
   }
+  return {records:sorted,indexedUrls,postings,coverage};
+}
+
+// Construction of the postings stays outside Worker startup.
+export function openMixelIndex({records,indexedUrls,postings,coverage}) {
   return {
-    scope:{mixelCandidates:new Set(records.keys())},coverage,
+    scope:{mixelCandidates:{has:url=>Object.hasOwn(indexedUrls,url)}},coverage,
     find(query) {
       const intent=mixelIntent(query);
       if(!intent||intent.identifiers.length>1)return {candidates:[]};
       const part=intent.identifiers[0]??'';
       const terms=intent.terms.length?intent.terms:merchantWords(part);
       if(!terms.length)return {candidates:[]};
-      const posting=terms.map(term=>postings.get(term)??[]).reduce((left,right)=>left.length<=right.length?left:right);
+      const posting=terms.map(term=>Object.hasOwn(postings,term)?postings[term]:[])
+        .reduce((left,right)=>left.length<=right.length?left:right);
       const candidates=[];
-      for(const {url,title,compactTitle} of posting.slice(0,256)) {
+      for(const position of posting.slice(0,256)) {
+        const {url,title,compactTitle}=records[position];
         if((!part||compactTitle.includes(compact(part)))&&matchesMixelWish(intent.text,title,part))candidates.push({url,title});
         if(candidates.length===3)break;
       }
       return {intent:intent.text,part,candidates};
     },
   };
+}
+
+export function createMixelIndex(snapshot) {
+  return openMixelIndex(compileMixelIndex(snapshot));
 }
