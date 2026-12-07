@@ -1,6 +1,9 @@
 {
   "name": "udi",
-  "main": "./protected-worker.mjs",
+  "main": "./open-product-worker.mjs",
+  "build": {
+    "command": "node scripts/compile-mixel-index.mjs scripts/cloudflare/mixel-pilot-snapshot.json"
+  },
   "compatibility_date": "2026-12-04",
   "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
   "workers_dev": false,

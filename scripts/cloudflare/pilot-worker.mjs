@@ -72,6 +72,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
         || requested.some(name => !['authorization', 'content-type', 'accept'].includes(name))) return reject(403, 'access-denied');
       headers.set('Access-Control-Allow-Methods', 'POST');
       headers.set('Access-Control-Allow-Headers', 'authorization, content-type, accept');
+      if (mixelIndex) headers.set('X-UDI-Search-Profile', 'open-products');
       return new Response(null, { status: 204, headers });
     }
     if (request.method !== 'POST') return reject(405, 'invalid');

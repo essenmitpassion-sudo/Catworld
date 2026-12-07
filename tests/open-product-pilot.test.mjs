@@ -74,3 +74,20 @@ test('TV wording stays interchangeable while size and television type stay bindi
   assert.deepEqual(index.find('OLED Fernseher 55 Zoll').candidates,[]);
   assert.deepEqual(index.find('Mini LED TV 65 Zoll').candidates,[]);
 });
+
+test('an indexed deployment reports the app profile without authorizing or spending a search',async()=>{
+  const unexpected=()=>assert.fail('preflight must not authorize or access a merchant');
+  const preflight=(origin='https://localhost')=>new Request(endpoint,{method:'OPTIONS',headers:{
+    Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization, content-type, accept',
+  }});
+  const plain=createPilotWorker({authenticate:unexpected,reserve:unexpected,fetchMerchant:unexpected});
+  const indexed=createPilotWorker({authenticate:unexpected,reserve:unexpected,fetchMerchant:unexpected,
+    mixelIndex:createMixelIndex({urls:[link]})});
+  const ready=await indexed(preflight());
+  assert.equal(ready.status,204);
+  assert.equal(ready.headers.get('X-UDI-Search-Profile'),'open-products');
+  assert.equal((await plain(preflight())).headers.get('X-UDI-Search-Profile'),null);
+  const denied=await indexed(preflight('https://other.example.test'));
+  assert.equal(denied.status,403);
+  assert.equal(denied.headers.get('X-UDI-Search-Profile'),null);
+});
