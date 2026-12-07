@@ -16,9 +16,9 @@ import { costs, priceStatus } from './costs.mjs';
 import { setupInstall } from './install.mjs';
 import { setupSharing, readSharedSearch, setupResearchBrief, setupChatReview } from './share.mjs';
 import {runtimePlatform,discoverOffers,loadObservations} from './runtime.mjs';
-import {searchContext} from './markets.mjs';
+import {activeMarket,searchContext} from './markets.mjs';
 import {pilotSourceDomains,sourceFor} from './sources.mjs';
-import { m,t,setText,uiError,initializeLanguage,setLanguage,formatMoney,formatDate } from './i18n.mjs';
+import { m,t,setText,uiError,initializeLanguage,setLanguage,getLanguage,formatMoney,formatDate } from './i18n.mjs';
 
 const get = id => document.getElementById(id);
 const storageKey = 'udi.watchlist.v1';
@@ -680,6 +680,9 @@ function renderWebResults(result, query) {
   }
   const testDataNote = result.testData
     ? element('p',m('TESTDATEN – keine aktuellen Kaufangebote. Es wurde kein Anbieter geprüft.'),'fixture-price-note') : null;
+  const indexNote=result.sourceMode==='index'
+    ? element('p',m('MIXEL-Stichprobe · {count} Produktseiten im Index',
+      ()=>({count:new Intl.NumberFormat(activeMarket.formatLocales[getLanguage()]).format(result.indexLinks)})),'muted'):null;
   if (result.kind === 'results' && !result.items.length && result.missingCompleteCosts > 0) {
     const note = message(m('Kein Gesamtpreis bestätigt'), m('Bei den passenden Angeboten fehlen Kostenangaben oder ein Beleg für den Endpreis.'));
     const review = element('button', m('Kostenfilter prüfen'), 'text-button');
@@ -690,6 +693,7 @@ function renderWebResults(result, query) {
     });
     note.append(review);
     if(testDataNote)note.prepend(testDataNote);
+    if(indexNote)note.append(indexNote);
     if(result.unconfirmed>0)note.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
     appendUnverifiedCriteria(note,result);
     target.replaceChildren(note);
@@ -716,6 +720,7 @@ function renderWebResults(result, query) {
         ? m('Die geprüften Angebote erfüllen deine Kaufkriterien nicht. Du kannst dein Budget oder den Zustand anpassen.')
         : result.unconfirmed ? m('Wir konnten die gefundenen Angebote gerade nicht aktuell bestätigen. Versuche es später erneut.')
         : result.testData ? m('Keine passenden Testangebote gefunden.')
+        : indexNote ? m('In der MIXEL-Stichprobe ist kein passendes verfügbares Angebot bestätigt.')
         : m('Keine passenden aktuellen Angebote gefunden. Ändere deinen Suchwunsch oder versuche es später erneut.'),
       expired: m('Die Angebotsprüfung ist abgelaufen. Suche erneut für den aktuellen Stand.'),
     };
@@ -734,14 +739,23 @@ function renderWebResults(result, query) {
     const note=failed?message(priceLabels.unverifiable,messages[result.kind]):element('div',null,'surface');
     if(!failed)note.append(element('p',messages[result.kind]??messages.unavailable,'muted'));
     if(testDataNote)note.prepend(testDataNote);
+    if(indexNote)note.append(indexNote);
     if(result.kind==='results' && result.excluded>0 && result.unconfirmed>0) {
       note.append(element('p',m('Weitere Quellen blieben ungeprüft.'),'muted'));
     }
     appendUnverifiedCriteria(note,result);
     const retry=failed && outcomeDraft && !['disabled','native-unavailable','configuration-error'].includes(result.kind);
-    const next=element('button',m(retry?'Erneut versuchen':'Suche anpassen'),'text-button');
+    const research = Boolean(indexNote&&!failed&&!result.excluded);
+    const next=element('button',m(retry?'Erneut versuchen':research?'Mit KI weitersuchen':'Suche anpassen'),'text-button');
     next.type='button';
-    next.addEventListener('click',()=>retry?void submit(query,outcomeDraft.scope):backToSearch());
+    next.addEventListener('click',()=>{
+      if(retry)void submit(query,outcomeDraft.scope);
+      else if(research) {
+        const panel=get('research-brief');
+        panel.open=true;
+        backFrom('suche',panel.querySelector('summary'));
+      } else backToSearch();
+    });
     note.append(next);
     if(result.kind==='native-unavailable')appendManualKeyMerchants(note,digitalKey);
     target.replaceChildren(note);
@@ -776,6 +790,7 @@ function renderWebResults(result, query) {
     intro.append(refine);
   }
   if (result.sourceMode === 'catalog' && !result.testData && !usbCatalogMode) intro.append(element('p', m('Prüfung der bekannten Katalogquellen'), 'muted'));
+  if(indexNote)intro.append(indexNote);
   if(result.unconfirmed>0)intro.append(element('p',m('Teilweise geprüfte Quellen'),'muted'));
   appendUnverifiedCriteria(intro,result);
   const previousCard = get('results').querySelector('.surface');
@@ -1293,7 +1308,9 @@ function renderRoute(focus = false) {
     pendingFocus=null;
     if(!destination.matches('button, a, textarea, input, select, summary, [tabindex]'))destination.tabIndex=-1;
     destination.focus({preventScroll:true});
-    if(destination===get('search-query')||destination===get('search-outcome-title'))destination.scrollIntoView({block:'nearest'});
+    if(destination===get('search-query')||destination===get('search-outcome-title')||destination.closest('#research-brief')) {
+      destination.scrollIntoView({block:'nearest'});
+    }
   }
 }
 

@@ -1,5 +1,5 @@
 import { catalog } from '../../src/catalog.mjs';
-import { additionalSourcesAccept } from '../../src/deal-contract.mjs';
+import { additionalSourcesAccept,openProductsAccept } from '../../src/deal-contract.mjs';
 import { createOfferSearch } from '../offer-search.mjs';
 import { readServiceRequest, serializeScanReply } from '../service-contract.mjs';
 import { pilotSourceDomains, sourceFor, sources } from '../sources.mjs';
@@ -7,7 +7,10 @@ import { inspectMerchantPage } from './merchant-html.mjs';
 import { readText } from './read-body.mjs';
 import { tavilyMerchant, TavilySearchFailure } from './tavily-search.mjs';
 import { operaCalendar, scheduleAccept, scheduleMode } from '../../src/opera-schedule.mjs';
-import { criteriaFor } from '../../src/criteria.mjs';
+import { acceptsOffer,criteriaFor,offerForDelivery } from '../../src/criteria.mjs';
+import { digitalKeyRequest } from '../../src/digital-key.mjs';
+import { matchesMixelWish } from '../../src/mixel-open.mjs';
+import { maxObservationAge } from '../../src/costs.mjs';
 import { readOperaCalendar } from './opera-calendar.mjs';
 
 const productSources = new Map(catalog.flatMap(product => product.sources)
@@ -22,7 +25,7 @@ const schedulePages = {
   chamber: operaCalendar,
 };
 
-async function checkMerchant(item, fetchMerchant, signal) {
+async function checkMerchant(item, fetchMerchant, signal, scope) {
   try {
     const response = await fetchMerchant(item.url, {
       method: 'GET', redirect: 'manual', credentials: 'omit', cache: 'no-store',
@@ -31,18 +34,18 @@ async function checkMerchant(item, fetchMerchant, signal) {
     });
     if (response.status !== 200 || response.redirected || !/^text\/html(?:\s*;|$)/i.test(response.headers.get('content-type') ?? '')) {
       void response.body?.cancel().catch(() => {});
-      return inspectMerchantPage(item, { status: response.status, reason: 'unsupported-response' });
+      return inspectMerchantPage(item, { status: response.status, reason: 'unsupported-response' },Date.now(),scope);
     }
     const html = await readText(response, 1_048_576);
-    return inspectMerchantPage(item, { status: 200, html });
+    return inspectMerchantPage(item, { status: 200, html },Date.now(),scope);
   } catch {
-    return inspectMerchantPage(item, { reason: 'fetch-failed' });
+    return inspectMerchantPage(item, { reason: 'fetch-failed' },Date.now(),scope);
   }
 }
 
 // The operator supplies authentication and a global source admission check.
 // This module has no listener, credentials or default live deployment.
-export function createPilotWorker({ authenticate, reserve, fetchMerchant = globalThis.fetch, webSearch = null } = {}) {
+export function createPilotWorker({ authenticate, reserve, fetchMerchant = globalThis.fetch, webSearch = null,mixelIndex=null } = {}) {
   if (typeof authenticate !== 'function' || typeof reserve !== 'function' || typeof fetchMerchant !== 'function') {
     throw new Error('Pilot authentication, source budget and transport are required');
   }
@@ -118,8 +121,13 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
     }
 
     const admission = new Map();
+    const accept=request.headers.get('accept');
+    const allowIndex=accept===openProductsAccept;
+    const indexCriteria=allowIndex&&mixelIndex&&criteriaFor(envelope.input);
+    const indexAvailable=indexCriteria&&envelope.input.scope!=='secondhand'&&indexCriteria.condition!=='used'
+      && digitalKeyRequest(envelope.input.query)===undefined;
     const search = createOfferSearch({
-      excludedSources, webSearch,
+      excludedSources, webSearch:indexAvailable?null:webSearch,
       verify: async (item) => {
         const sourceId = productSources.get(item.url) ??
           (webSearch && sourceFor(new URL(item.url))?.id === tavilyMerchant ? tavilyMerchant : null);
@@ -140,8 +148,39 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
       },
     });
     try {
-      const additionalSources = request.headers.get('accept') === additionalSourcesAccept;
-      const result = await search(envelope.input, { subject, requestId: envelope.requestId, signal, additionalSources });
+      const additionalSources=allowIndex||accept===additionalSourcesAccept;
+      let result=await search(envelope.input,{subject,requestId:envelope.requestId,signal,additionalSources});
+      if(indexAvailable&&result.kind==='outside-catalog') {
+        const {candidates,intent,part}=mixelIndex.find(envelope.input.query);
+        const {marketId,deliveryCountry,currency}=envelope.input;
+        result={kind:'results',sourceMode:'index',indexLinks:mixelIndex.coverage.indexedLinks,marketId,deliveryCountry,currency,
+          criteria:indexCriteria,items:[],unconfirmed:0,excluded:0,completedAt:new Date().toISOString()};
+        if(candidates.length) {
+          const item={url:candidates[0].url,source:'MIXEL Shop',sourceId:'shop.mixel.ch',marketId,
+            type:'shop',status:'partial',...(part&&{mpn:part})};
+          if(!await reserve({sourceId:item.sourceId,subject,requestId:envelope.requestId,signal})) {
+            headers.set('Retry-After','60');
+            return reject(429,'busy');
+          }
+          signal.throwIfAborted();
+          const check=await checkMerchant(item,fetchMerchant,signal,mixelIndex.scope);
+          signal.throwIfAborted();
+          const now=Date.now();
+          result.completedAt=new Date(now).toISOString();
+          if(!check.httpStatus||check.httpStatus>=500||[403,429].includes(check.httpStatus))return reject(502,'unavailable');
+          if(check.availability!=='inactive') {
+            if(check.status!=='partial'||check.availability!=='active'||!check.gtin||!check.price
+              ||!matchesMixelWish(intent,check.productName??'',check.mpn??''))result.unconfirmed=1;
+            else if(!acceptsOffer(check,indexCriteria)) {
+              result.excluded=1;
+              if(indexCriteria.completeCostsOnly&&acceptsOffer(check,{...indexCriteria,completeCostsOnly:false}))result.missingCompleteCosts=1;
+            } else {
+              result.items.push({...item,title:check.productName,mpn:check.mpn,check:offerForDelivery(check,indexCriteria),
+                expiresAt:new Date(Date.parse(check.checkedAt)+maxObservationAge).toISOString()});
+            }
+          }
+        }
+      }
       if (result.kind === 'outside-catalog') return uncovered(result.reason);
       if (result.kind === 'unavailable') {
         const statuses = [...admission.values()];
@@ -154,7 +193,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
         }
         return reject(502);
       }
-      const payload = JSON.stringify(serializeScanReply(result, envelope));
+      const payload = JSON.stringify(serializeScanReply(result,envelope,Date.now(),allowIndex));
       if (encoder.encode(payload).byteLength > 65536) return reject(502);
       return new Response(payload, { status: 200, headers });
     } catch (error) {

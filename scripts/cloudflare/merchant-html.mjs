@@ -6,6 +6,7 @@ const ignored = new Set(['style', 'nav', 'footer', 'noscript', 'script']);
 function mixelSpecifications() {
   const elements = [];
   const parts = [];
+  const gtins = [];
   return {
     open(name) {
       const parent = elements.at(-1);
@@ -13,25 +14,27 @@ function mixelSpecifications() {
       const main = (name === 'main' && noScript) || parent?.main;
       const list = (name === 'dl' && main) || parent?.list;
       const term = name === 'dt' && parent?.list;
-      const entry = name === 'dd' && parent?.list ? parent.nextPart : null;
-      if (parent?.list) parent.nextPart = null;
+      const entry = name === 'dd' && parent?.list ? parent.nextField : null;
+      if (parent?.list) parent.nextField = null;
       const text = term || entry != null ? [] : parent?.text;
-      elements.push({ noScript, main, list, term, entry, text, nextPart: null });
+      elements.push({ noScript, main, list, term, entry, text, nextField: null });
     },
     text(value) {
       elements.at(-1)?.text?.push(value);
     },
     close() {
       const element = elements.pop();
-      if (element?.term && element.text.join('').trim() === 'Hersteller-Artikel-Nr.') {
-        elements.at(-1).nextPart = parts.length;
-        parts.push(null);
+      if (element?.term) {
+        const heading=element.text.join('').trim();
+        const values=heading==='Hersteller-Artikel-Nr.'?parts:heading==='EAN / GTIN'?gtins:null;
+        if(values)elements.at(-1).nextField={values,index:values.push(null)-1};
       }
-      if (element?.entry != null) parts[element.entry] = element.text.join('');
+      if (element?.entry != null) element.entry.values[element.entry.index]=element.text.join('').trim();
     },
     part() {
       return parts.length === 1 ? parts[0] : null;
     },
+    gtins,
   };
 }
 
@@ -62,9 +65,9 @@ function extractMerchantEvidence(html, source) {
     },
   });
   parser.end(html);
-  return { structuredData: scripts.map(chunks => chunks.join('')), visibleText: visible.join(''), mixelMpn: mixel?.part() };
+  return { structuredData: scripts.map(chunks => chunks.join('')), visibleText: visible.join(''), mixelMpn: mixel?.part(),mixelGtins:mixel?.gtins };
 }
 
-export function inspectMerchantPage(item, page, now = Date.now()) {
-  return inspectOfferEvidence(item, page, extractMerchantEvidence, now);
+export function inspectMerchantPage(item, page, now = Date.now(), scope) {
+  return inspectOfferEvidence(item, page, extractMerchantEvidence, now,scope);
 }

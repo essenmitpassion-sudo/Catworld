@@ -17,7 +17,8 @@ export function nativePilotProfile(env) {
   });
   const connectSrc=authOrigin+' '+approvedOrigin;
   const deviceSearches=approvedOrigin==='https://udi.soundweave.stream'?' data-device-searches=""':'';
+  const openProducts=env.UDI_NATIVE_OPEN_PRODUCTS==='1'?' data-open-products=""':'';
   // The validator accepts canonical HTTPS origins and a public key alphabet.
-  const meta=`<meta name="udi-native-pilot" data-sign-in="magic-link" data-auth-origin="${authOrigin}" data-publishable-key="${publishableKey}" data-approved-origin="${approvedOrigin}"${deviceSearches}>`;
+  const meta=`<meta name="udi-native-pilot" data-sign-in="magic-link" data-auth-origin="${authOrigin}" data-publishable-key="${publishableKey}" data-approved-origin="${approvedOrigin}"${deviceSearches}${openProducts}>`;
   return {connectSrc,meta};
 }

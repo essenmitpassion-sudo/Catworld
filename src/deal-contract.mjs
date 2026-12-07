@@ -6,8 +6,10 @@ import {sourceFor} from './sources.mjs';
 import {digitalKeyRequest,matchesDigitalKey} from './digital-key.mjs';
 import {catalog,conflictsWithCatalogRamGeneration,maxObservationAge,partNumbers} from './deals.mjs';
 import {scheduleMode,validateEvents} from './opera-schedule.mjs';
+import {canonicalMixelGtin,isMixelProduct,matchesMixelWish,mixelIntent,mixelSource,validMixelPart} from './mixel-open.mjs';
 
 export const additionalSourcesAccept = 'application/vnd.udi.deals.v1+json; profile=additional-sources';
+export const openProductsAccept = 'application/vnd.udi.deals.v1+json; profile=open-products';
 /** @typedef {import('./deal-types.d.ts').SearchInput} SearchInput */
 /** @typedef {import('./deal-types.d.ts').DealReply} DealReply */
 /** @typedef {import('./deal-types.d.ts').Offer} Offer */
@@ -58,8 +60,8 @@ export async function parseUsbDealReply(raw,input,requestId,signal) {
   return parseDealReply(raw,input,Date.now(),false,requestId);
 }
 
-/** @param {unknown} raw @param {SearchInput} input @param {number} now @param {boolean} allowTestData @param {string} requestId @returns {DealReply} */
-export function parseDealReply(raw,input,now,allowTestData,requestId) {
+/** @param {unknown} raw @param {SearchInput} input @param {number} now @param {boolean} allowTestData @param {string} requestId @param {boolean} [allowOpenProducts] @returns {DealReply} */
+export function parseDealReply(raw,input,now,allowTestData,requestId,allowOpenProducts=false) {
   const data=record(raw),context=searchContext(input),criteria=criteriaFor(input);
   const [requestedMpn]=partNumbers(input.query);
   const digitalKey=digitalKeyRequest(input.query);
@@ -88,11 +90,18 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
     || typeof missingCompleteCosts !== 'number' || !Number.isSafeInteger(missingCompleteCosts)
     || missingCompleteCosts < 0 || missingCompleteCosts > Number(data.excluded ?? 0))) throw new Error('Invalid incomplete-cost count');
   if(now-Date.parse(completedAt)>=300000)return {kind:'expired'};
-  if(data.sourceMode!==undefined&&!['catalog','web'].includes(/** @type {string} */(data.sourceMode)))throw new Error('Invalid source mode');
+  const fromIndex=data.sourceMode==='index';
+  if(data.sourceMode!==undefined&&!['catalog','web','index'].includes(/** @type {string} */(data.sourceMode)))throw new Error('Invalid source mode');
+  const indexLinks=data.indexLinks;
+  if(fromIndex?(!allowOpenProducts||data.items.length>1||typeof indexLinks!=='number'||!Number.isInteger(indexLinks)
+    ||indexLinks<1||indexLinks>50000||digitalKey!==undefined||input.scope==='secondhand'||criteria.condition==='used')
+    : indexLinks!==undefined)throw new Error('Invalid indexed result');
+  const indexedIntent=fromIndex?mixelIntent(input.query):null;
   /** @type {Offer[]} */const items=[];const seen=new Set();let stale=0,excluded=0,unverified=0;
   const receivedOfferUrls = new Set();
   for(const rawItem of data.items) {
-    const item=record(rawItem),check=record(item.check),url=new URL(text(item.url,1000)),source=sourceFor(url);
+    const item=record(rawItem),check=record(item.check),url=new URL(text(item.url,1000));
+    const source=fromIndex?(isMixelProduct(url)?mixelSource:null):sourceFor(url);
     if(!source||url.hash||item.sourceId!==source.id||item.marketId!==context.marketId||item.status!=='partial'||item.type!==('marketplace' in source?'listing':'shop'))throw new Error('Invalid offer source');
     if([...url.searchParams].some(([k,v])=>source.domain!=='digitec.ch'||!['supplier','shid'].includes(k)||!/^\d{1,15}$/.test(v)))throw new Error('Invalid offer URL');
     if(check.url!==url.href||check.sourceId!==source.id||check.marketId!==context.marketId||check.currency!=='CHF'||check.status!=='http-200'||check.productMatch!==true||check.availability!=='active')throw new Error('Unconfirmed offer');
@@ -101,6 +110,9 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
       unverified++;continue;
     }
     if(item.mpn!==undefined&&item.mpn!==check.mpn)throw new Error('Wrong variant');
+    if(fromIndex&&(!indexedIntent||check.seller!==source.name||!validMixelPart(check.mpn)||!canonicalMixelGtin(check.gtin)
+      ||typeof check.productName!=='string'||check.productName!==item.title
+      ||!matchesMixelWish(indexedIntent.text,check.productName,check.mpn)))throw new Error('Invalid indexed evidence');
     const knownProduct=catalog.find(product=>product.sources.some(entry=>{
       const known=new URL(entry.url);return known.hostname.replace(/^www\./,'')===url.hostname.replace(/^www\./,'')&&known.pathname===url.pathname;
     }));
@@ -122,6 +134,7 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
       shipping:/** @type {number|null} */(check.shipping),taxes:/** @type {number|null} */(check.taxes),imports:/** @type {number|null} */(check.imports),fees:/** @type {number|null} */(check.fees),
       delivery:check.delivery==null?null:text(check.delivery,500),deliveryDestination:destination,
       ...(check.discount==null?{}:{discount:/** @type {number} */(check.discount)}),
+      ...(fromIndex?{gtin:text(check.gtin,13),productName:text(check.productName)}:{}),
       ...(confirmation==null?{}:{priceConfirmation:/** @type {import('./deal-types.d.ts').PriceConfirmation} */({...record(confirmation)})}),
       total:summary.total,minimum:/** @type {number} */(summary.minimum),missing:summary.missing,
       ...(check.mpn===undefined?{}:{mpn:text(check.mpn,100)}),...(digitalKey?{digitalKey}:{})};
@@ -162,5 +175,6 @@ export function parseDealReply(raw,input,now,allowTestData,requestId) {
   return {kind:'results',...base,items,completedAt,unconfirmed:stale+unverified+/** @type {number} */(data.unconfirmed??0),excluded:excluded+/** @type {number} */(data.excluded??0),
     ...(unverifiedCriteria.length?{unverifiedCriteria}:{}),
     ...(invalidations===undefined?{}:{invalidations}),...(missingCompleteCosts?{missingCompleteCosts}:{}),
-    ...(data.sourceMode?{sourceMode:/** @type {'catalog'|'web'} */(data.sourceMode)}:{})};
+    ...(fromIndex&&typeof indexLinks==='number'?{indexLinks}:{}),
+    ...(data.sourceMode?{sourceMode:/** @type {'catalog'|'web'|'index'} */(data.sourceMode)}:{})};
 }

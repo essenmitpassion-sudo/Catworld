@@ -32,7 +32,7 @@ export function configuredPilotSession(document,platform) {
   if(!profile)return null;
   const magicLink=profile.dataset.signIn==='magic-link';
   if(magicLink&&typeof globalThis.Capacitor?.Plugins?.App?.addListener!=='function')return null;
-  const options={...profile.dataset,magicLink};
+  const options={...profile.dataset,magicLink,openProductSearch:profile.hasAttribute('data-open-products')};
   const store=globalThis.Capacitor?.Plugins?.PilotVault;
   if(magicLink&&['read','write','clear'].every(method=>typeof store?.[method]==='function')) {
     return restoreNativePilotSession({...options,vault:{

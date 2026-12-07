@@ -32,22 +32,29 @@ function requestedProduct(value) {
   return text.replace(germanRequest,'').replace(englishRequest,'');
 }
 
-// Only require terms which the shop actually identifies on the concrete product.
-export function matchesMerchantProduct(query, name, mpn) {
-  if (typeof name !== 'string' || typeof mpn !== 'string') return false;
-  const words = value => tokens(value.toLowerCase().normalize('NFC')
+export function merchantWords(value) {
+  return tokens(value.toLowerCase().normalize('NFC')
     .replace(/\busb[ -]?([abc])\b/g, 'usb$1')
     .replace(/\b(?:portable|extern(?:e|en|er|es)?)\b/g, 'portable')
     .replace(/\b(?:mit|with)\b/g, ' '));
+}
+
+export function merchantProductIntent(query) {
   const productRequest = requestedProduct(withoutRefinements(query));
-  if (/(?:^|[^\p{L}\d])[-−][\p{L}\d]/u.test(productRequest)) {
-    return false;
-  }
-  if (/\b(?:ohne|kein[a-z]*|nicht|without|not|no|excluding|except|oder|or|statt)\b/u.test(productRequest)) return false;
-  const identifiers = partNumbers(productRequest);
-  if (identifiers.some(part => part !== mpn.toUpperCase())) return false;
-  const needed = words(identifiers.length ? productRequest.replaceAll(mpn.toLowerCase(),' ') : productRequest);
-  const proved = new Set(words(name));
+  if (/(?:^|[^\p{L}\d])[-−][\p{L}\d]/u.test(productRequest)
+    || /\b(?:ohne|kein[a-z]*|nicht|without|not|no|excluding|except|oder|or|statt)\b/u.test(productRequest)) return null;
+  const identifiers = [...new Set(partNumbers(productRequest))];
+  const terms = merchantWords(identifiers.reduce((remaining,part)=>remaining.replaceAll(part.toLowerCase(),' '),productRequest));
+  return {identifiers,terms};
+}
+
+// Only require terms which the shop actually identifies on the concrete product.
+export function matchesMerchantProduct(query, name, mpn) {
+  if (typeof name !== 'string' || typeof mpn !== 'string') return false;
+  const intent=merchantProductIntent(query);
+  if(!intent||intent.identifiers.some(part=>part!==mpn.toUpperCase()))return false;
+  const {identifiers,terms:needed}=intent;
+  const proved = new Set(merchantWords(name));
   return (needed.length > 0 || identifiers.length > 0) && needed.every(word => proved.has(word));
 }
 

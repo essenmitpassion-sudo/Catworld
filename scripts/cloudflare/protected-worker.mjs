@@ -49,7 +49,7 @@ export class OfferBudget {
 }
 
 export function createProtectedPilot(env, {
-  fetchUser = globalThis.fetch, fetchMerchant = globalThis.fetch, fetchSearch = globalThis.fetch,
+  fetchUser = globalThis.fetch, fetchMerchant = globalThis.fetch, fetchSearch = globalThis.fetch,mixelIndex=null,
 } = {}) {
   try {
     if (typeof env.OFFER_BUDGET?.getByName !== 'function') throw new Error('Missing durable budget');
@@ -69,7 +69,7 @@ export function createProtectedPilot(env, {
       reserve: signal => reserve('/reserve/search', signal),
     });
     return createPilotWorker({
-      authenticate, fetchMerchant, webSearch,
+      authenticate, fetchMerchant, webSearch,mixelIndex,
       reserve: ({ sourceId, signal }) => reserve('/reserve', signal, { 'X-UDI-Source': sourceId }),
     });
   } catch {

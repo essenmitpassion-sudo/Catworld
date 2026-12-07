@@ -1,20 +1,11 @@
-import { sourceFor, sources } from './sources.mjs';
-import { catalog, validManufacturerPart } from '../src/deals.mjs';
-const mixelSource=sources.find(source=>source.id==='shop.mixel.ch');
-export function isMixelProduct(url) {
-  return url.origin==='https://shop.mixel.ch'&&!url.username&&!url.password&&!url.search&&!url.hash
-    && /^\/product\/[a-z0-9]+(?:-[a-z0-9]+)*-\d{5,10}$/.test(url.pathname);
-}
+import { sourceFor } from './sources.mjs';
+import { catalog } from '../src/deals.mjs';
+import {canonicalMixelGtin,isMixelProduct,mixelSource,validMixelPart} from '../src/mixel-open.mjs';
+export {isMixelProduct};
 export function offerSource(url,{mixelCandidates}={}) {
   return sourceFor(url)??(isMixelProduct(url)&&mixelCandidates?.has(url.href)?mixelSource:null);
 }
 
-function canonicalGtin(value) {
-  if(typeof value!=='string'||!/^\d{12,13}$/.test(value))return null;
-  const padded=value.padStart(14,'0');
-  const sum=[...padded].reduce((total,digit,index)=>total+Number(digit)*(index%2===0?3:1),0);
-  return sum%10===0?padded:null;
-}
 const hasType = (node, type) => [node?.['@type']].flat().some(value =>
   value === type || value === 'https://schema.org/' + type || value === 'http://schema.org/' + type);
 const schemaName = value => typeof value === 'string'
@@ -104,10 +95,9 @@ export function inspectOfferEvidence(item, page, extract, now, scope) {
       if (scope?.mixelCandidates?.has(item.url)) discoveredGtin=product.gtin13;
     } else {
       const gtins=[...mixelGtins,product.gtin13,product.gtin12,product.gtin].filter(value=>value!==undefined);
-      const identities=new Set(gtins.map(canonicalGtin));
+      const identities=new Set(gtins.map(canonicalMixelGtin));
       if(!scope?.mixelCandidates?.has(item.url)||mixelGtins.length>1||identities.size!==1||identities.has(null)
-        ||mixelMpn.length>100||!/^[A-Z0-9./_-]+(?: [A-Z0-9./_-]+)*$/i.test(mixelMpn)
-        ||!validManufacturerPart(mixelMpn.replaceAll(' ','')))return check;
+        ||!validMixelPart(mixelMpn))return check;
       discoveredGtin=gtins[0];
     }
   }

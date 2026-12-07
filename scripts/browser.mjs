@@ -1140,6 +1140,8 @@ try {
   if(!live&&!layoutOnly)for(const [platform,language,magicLink=false] of [
     ['android','de'],['ios','en'],['android','de',true],['ios','en',true]
   ]) {
+    const openWish='Suche eine schwarze Filterkaffeemaschine unter CHF 100';
+    const mixelUrl='https://shop.mixel.ch/product/tristar-filterkaffeemaschine-cm-1246-schwarz-1935335';
     await closeTestServer();
     app=server(appOptions);
     app.listen(0,'127.0.0.1');
@@ -1172,6 +1174,7 @@ try {
         if(${magicLink}) {
           meta.dataset.signIn='magic-link';
           meta.dataset.deviceSearches='';
+          meta.dataset.openProducts='';
         }
         document.head.append(meta);
         attach.disconnect();
@@ -1199,6 +1202,21 @@ try {
         }
         const search=JSON.parse(options.body);
         const status=window.qaPilotSearchStatus;
+        if(search.query===${JSON.stringify(openWish)}||search.query==='Flug nach Osaka') {
+          const {openProductsAccept}=await import(new URL('/deal-contract.mjs',location.origin));
+          if(options.headers.Accept!==openProductsAccept)throw Error('Expected the open-product profile');
+          const {criteriaFor}=await import(new URL('/criteria.mjs',location.origin));
+          const {requestId,marketId,deliveryCountry,currency}=search;
+          const url=${JSON.stringify(mixelUrl)};
+          const now=Date.now(),completedAt=new Date(now).toISOString();
+          const sourceId='shop.mixel.ch',title='Tristar Filterkaffeemaschine CM-1246 Schwarz',mpn='CM-1246';
+          const offer={url,sourceId,marketId,title,mpn,type:'shop',status:'partial',expiresAt:new Date(now+60000).toISOString(),
+            check:{url,sourceId,marketId,currency,seller:'MIXEL Shop',productName:title,mpn,gtin:'8713016047977',
+              availability:'active',status:'http-200',productMatch:true,checkedAt:completedAt,price:3590,
+              condition:null,shipping:null,taxes:0,imports:0,fees:0,total:null}};
+          return Response.json({kind:'results',schemaVersion:1,dataMode:'live',requestId,marketId,deliveryCountry,currency,
+            criteria:criteriaFor(search),sourceMode:'index',indexLinks:8775,completedAt,items:search.query==='Flug nach Osaka'?[]:[offer]});
+        }
         if(status===200) {
           const {criteriaFor}=await import(new URL('/criteria.mjs',location.origin));
           const {requestId,marketId,deliveryCountry,currency}=search;
@@ -1238,7 +1256,34 @@ try {
       assert.deepEqual(await evaluate('window.qaPilotCalls'),['/auth/v1/otp','/auth/v1/token'],'the search-only Worker never receives a saved-search request');
       await pointerClick('nav a[href="#suche"]');
       await until(()=>evaluate("!document.querySelector('#suche').hidden"),'return to the pilot search');
+      for(const query of [openWish,'Flug nach Osaka']) {
+        await evaluate(`document.querySelector('#search-query').value=${JSON.stringify(query)};document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))`);
+        await pointerClick('.primary-search');
+        const label=language==='de'?'MIXEL-Stichprobe':'MIXEL sample';
+        await until(()=>evaluate(`document.querySelector('#web-results').textContent.includes(${JSON.stringify(label)})`),'source coverage is visible');
+        if(query===openWish) {
+          const name=language==='de'?'Angebotsseite öffnen':'Open offer page';
+          const price=language==='de'?'Endpreis noch offen':'Final price still unknown';
+          assert(await evaluate(`[...document.querySelectorAll('#web-results article a')].some(a=>a.href===${JSON.stringify(mixelUrl)}&&a.textContent.trim()===${JSON.stringify(name)})`),'the exact offer URL has a visible action label');
+          assert(await evaluate(`document.querySelector('#web-results').textContent.includes(${JSON.stringify(price)})`));
+          await evaluate("document.documentElement.style.fontSize='200%'");
+          await noOverflow();
+          await evaluate("document.documentElement.style.fontSize=''");
+        } else {
+          assert.equal(await evaluate("document.querySelectorAll('#web-results article').length"),0);
+          assert.equal(await evaluate("document.querySelector('#web-results button').textContent"),
+            language==='de'?'Mit KI weitersuchen':'Continue with AI');
+          await pointerClick('#web-results button');
+          await until(()=>evaluate("!document.querySelector('#search-outcome').getClientRects().length"
+            +" && document.querySelector('#research-brief').open && document.querySelector('#research-text').value.includes('Flug nach Osaka')"),
+            'the retained draft reaches the optional AI research brief in one tap');
+          continue;
+        }
+        await pointerClick('#outcome-edit');
+        assert.equal(await evaluate("document.querySelector('#search-query').value"),query);
+      }
       const wish='Samsung T7 Shield 4 TB';
+      await evaluate("document.querySelector('#search-query').value='';document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))");
       await pointerClick('#search-query');
       await type(wish);
       const states=[
