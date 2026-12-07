@@ -2,7 +2,7 @@
   "name": "udi",
   "main": "./open-product-worker.mjs",
   "build": {
-    "command": "node scripts/compile-mixel-index.mjs scripts/cloudflare/mixel-pilot-snapshot.json"
+    "command": "node scripts/compile-mixel-index.mjs scripts/cloudflare/mixel-pilot-snapshot.json scripts/cloudflare/officemarkt-pilot-snapshot.json"
   },
   "compatibility_date": "2026-12-04",
   "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],

@@ -8,7 +8,9 @@ const dayLength = 86_400_000;
 const budgetName = 'dq-solutions.ch'; // Keep the existing durable namespace key.
 const providerBudget = { key: 'tavily-budget', sources: ['tavily'], limit: 4, interval: 0 };
 // Leave a full ten-second source pause even when the previous request takes 8 s.
-const merchantBudget = { key: 'budget', sources: [...new Set([...pilotSourceDomains,...comparisonSourceIds,'opernhaus.ch'])], limit: 24, interval: 20_000 };
+const merchantBudget = { key: 'budget', sources: [...pilotSourceDomains,'opernhaus.ch'], limit: 24, interval: 20_000 };
+const comparisonOnlySources = comparisonSourceIds.filter(id => !merchantBudget.sources.includes(id));
+const comparisonCooldownsKey = 'comparison-cooldowns';
 
 // One private object with separate daily caps for provider and merchant attempts, including
 // interrupted requests. Merchant pauses remain independent. No account or query data is stored.
@@ -25,7 +27,8 @@ export class OfferBudget {
     }
     const policy = path === '/reserve/search' ? providerBudget : merchantBudget;
     const sourceId = policy === providerBudget ? 'tavily' : request.headers.get('X-UDI-Source') ?? budgetName;
-    if (!policy.sources.includes(sourceId)) return new Response(null, { status: 400 });
+    const comparisonSource = policy === merchantBudget && comparisonOnlySources.includes(sourceId);
+    if (!comparisonSource && !policy.sources.includes(sourceId)) return new Response(null, { status: 400 });
     const now = this.now();
     const day = Math.floor(now / dayLength);
     const granted = await this.storage.transaction(async transaction => {
@@ -37,12 +40,21 @@ export class OfferBudget {
         || Object.entries(nextBySource).some(([key, value]) => !policy.sources.includes(key) || !Number.isSafeInteger(value)))) {
         throw new Error('Invalid persisted budget');
       }
-      if ((previous && day < previous.day) || now < (nextBySource[sourceId] ?? 0)) return false;
+      // Keep the shared counter readable by the previous worker on rollback.
+      const nextByComparisonSource = comparisonSource ? await transaction.get(comparisonCooldownsKey) ?? {} : null;
+      if (nextByComparisonSource && (typeof nextByComparisonSource !== 'object' || Array.isArray(nextByComparisonSource)
+        || Object.entries(nextByComparisonSource).some(([id, value]) => !comparisonOnlySources.includes(id) || !Number.isSafeInteger(value)))) {
+        throw new Error('Invalid comparison cooldowns');
+      }
+      const next = (nextByComparisonSource ?? nextBySource)[sourceId] ?? 0;
+      if ((previous && day < previous.day) || now < next) return false;
       const attempts = previous?.day === day ? previous.attempts : 0;
       if (attempts >= policy.limit) return false;
-      await transaction.put(policy.key, {
-        day, attempts: attempts + 1, nextBySource: { ...nextBySource, [sourceId]: now + policy.interval },
-      });
+      if (nextByComparisonSource) {
+        await transaction.put(comparisonCooldownsKey, { ...nextByComparisonSource, [sourceId]: now + policy.interval });
+      }
+      await transaction.put(policy.key, { day, attempts: attempts + 1,
+        nextBySource: comparisonSource ? nextBySource : { ...nextBySource, [sourceId]: now + policy.interval } });
       return true;
     });
     return new Response(null, { status: granted ? 204 : 429 });
@@ -50,7 +62,8 @@ export class OfferBudget {
 }
 
 export function createProtectedPilot(env, {
-  fetchUser = globalThis.fetch, fetchMerchant = globalThis.fetch, fetchSearch = globalThis.fetch,mixelIndex=null,lookups=[],
+  fetchUser = globalThis.fetch, fetchMerchant = globalThis.fetch, fetchSearch = globalThis.fetch,
+  mixelIndex = null, lookups = [], comparisonIndex = false,
 } = {}) {
   try {
     if (typeof env.OFFER_BUDGET?.getByName !== 'function') throw new Error('Missing durable budget');
@@ -69,8 +82,9 @@ export function createProtectedPilot(env, {
       apiKey: env.UDI_TAVILY_RESEARCHER_KEY, fetchSearch,
       reserve: signal => reserve('/reserve/search', signal),
     });
-    const compareEnabled=env.UDI_COMPARE_PRODUCTS==='1';
-    const webCandidates=compareEnabled?createTavilySearch({
+    const webComparison = env.UDI_COMPARE_PRODUCTS === '1';
+    const compareEnabled = webComparison || (comparisonIndex && env.UDI_COMPARE_PRODUCTS !== '0');
+    const webCandidates=webComparison?createTavilySearch({
       apiKey:env.UDI_TAVILY_RESEARCHER_KEY,fetchSearch,publicWeb:true,
       reserve:signal=>reserve('/reserve/search',signal),
     }):null;

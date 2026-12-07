@@ -39,12 +39,15 @@ export function compileMixelIndex({urls,source,complete,capturedAt}={}) {
   return {...index,coverage};
 }
 
-export function compileOfficemarktIndex({urls,source,capturedAt}={}) {
+export function compileOfficemarktIndex({urls,source,capturedAt,category}={}) {
   if(typeof source!=='string'||!/^https:\/\/officemarkt\.ch\/product-sitemap\d{1,5}\.xml$/.test(source)
     ||!Number.isFinite(Date.parse(capturedAt)))throw new Error('Expected an official Officemarkt product sitemap snapshot');
-  const index=compileIndexedProducts(urls,url=>comparisonSource(url)?.id==='officemarkt.ch'
+  if(category&&(!/^https:\/\/officemarkt\.ch\/(?:[a-z0-9-]+\/){4}$/.test(category.source??'')
+    ||!Number.isFinite(Date.parse(category.capturedAt))||!Array.isArray(category.urls)))throw new Error('Invalid public Officemarkt category snapshot');
+  const index=compileIndexedProducts(category?[...urls,...category.urls]:urls,url=>comparisonSource(url)?.id==='officemarkt.ch'
     ?url.pathname.slice('/produkte/'.length,-1).replaceAll('-',' '):null);
-  return {...index,coverage:{source:'Officemarkt.ch',indexedLinks:index.records.length,snapshotSource:source,capturedAt}};
+  return {...index,coverage:{source:'Officemarkt.ch',indexedLinks:index.records.length,snapshotSource:source,capturedAt,
+    ...(category&&{categorySource:category.source,categoryCapturedAt:category.capturedAt})}};
 }
 
 // Construction of the postings stays outside Worker startup.

@@ -77,6 +77,7 @@ export function createPilotWorker({ authenticate, reserve, fetchMerchant = globa
       headers.set('Access-Control-Allow-Methods', 'POST');
       headers.set('Access-Control-Allow-Headers', 'authorization, content-type, accept');
       if (mixelIndex) headers.set('X-UDI-Search-Profile', 'open-products');
+      if (compareEnabled) headers.set('X-UDI-Comparison-Profile', 'compare-products');
       return new Response(null, { status: 204, headers });
     }
     if (request.method !== 'POST') return reject(405, 'invalid');

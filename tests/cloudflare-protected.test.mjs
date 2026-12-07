@@ -74,6 +74,53 @@ test('the former single-merchant reservation remains charged after the upgrade',
   assert.equal((await reserve(budget, 'shop.mixel.ch')).status, 429);
 });
 
+test('new merchant reservations preserve the legacy budget format and the global cap', async () => {
+  const state = budgetState();
+  await state.storage.transaction(transaction => transaction.put('budget', {
+    day: midnight / 86_400_000, attempts: 22, nextBySource: { 'dq-solutions.ch': midnight + 20_000 },
+  }));
+  const budget = new OfferBudget(state, {}, () => midnight);
+  assert.equal((await reserve(budget, 'officemarkt.ch')).status, 204);
+  assert.equal((await reserve(budget, 'officemarkt.ch')).status, 429);
+  assert.equal((await reserve(budget, 'galaxus.ch')).status, 204);
+  assert.equal((await reserve(budget, 'shop.mixel.ch')).status, 429);
+  const legacy = await state.storage.transaction(transaction => transaction.get('budget'));
+  assert.deepEqual(legacy, {
+    day: midnight / 86_400_000, attempts: 24, nextBySource: { 'dq-solutions.ch': midnight + 20_000 },
+  });
+});
+
+test('the deployed index enables comparison with an existing account but no paid discovery', async () => {
+  const account = '12345678-90ab-cdef-1234-567890abcdef';
+  const env = {
+    UDI_AUTH_ORIGIN: 'https://abcdefghijklmnopqrst.supabase.co',
+    UDI_AUTH_PUBLISHABLE_KEY: 'sb_publishable_localfixture123',
+    UDI_PILOT_ACCOUNTS: account,
+    UDI_TAVILY_RESEARCHER_KEY: 'tvly-dev-fixture-value-only',
+    OFFER_BUDGET: { getByName: () => new OfferBudget(budgetState()) },
+  };
+  let providerCalls = 0;
+  const options = { comparisonIndex: true,
+    fetchUser: async () => Response.json({
+      id: account, role: 'authenticated', is_anonymous: false, email_confirmed_at: '2026-12-04T00:00:00Z',
+    }),
+    fetchSearch: async () => { providerCalls++; return Response.json({ results: [] }); },
+  };
+  const request = () => new Request('https://udi.example.com/api/v1/search', {
+    method: 'POST', headers: { Authorization: 'Bearer test.jwt.claim', 'Content-Type': 'application/json',
+      Accept: 'application/vnd.udi.deals.v1+json; profile=compare-products',
+    },
+    body: JSON.stringify({ schemaVersion: 1, requestId: '3'.repeat(32), query: 'Schwarze Filterkaffeemaschine unter CHF 100',
+      marketId: 'CH', deliveryCountry: 'CH', currency: 'CHF',
+    }),
+  });
+  const response = await createProtectedPilot(env, options)(request());
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).coverage.web, 'disabled');
+  assert.equal(providerCalls, 0);
+  assert.equal((await createProtectedPilot({ ...env, UDI_COMPARE_PRODUCTS: '0' }, options)(request())).status, 422);
+});
+
 test('the protected wrapper fails closed without config or a permitted verified account and reserves before fetching', async () => {
   const account = '12345678-90ab-cdef-1234-567890abcdef';
   const host = 'https://abcdefghijklmnopqrst.supabase.co';

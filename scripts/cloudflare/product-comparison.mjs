@@ -83,7 +83,7 @@ export async function compareProducts(input,{lookups=[],webCandidates,mixelIndex
   const known=await catalogSearch({...input,domains:comparisonSourceIds});
   addCandidates([...known,...indexed]);
   await Promise.all(lookups.map(async find=>{
-    const rows=await withDeadline(()=>Promise.resolve().then(()=>find(input,{signal})).catch(()=>[]),signal,[]);
+    const rows=await withDeadline(()=>Promise.resolve().then(()=>find(input,{signal,indexed})).catch(()=>[]),signal,[]);
     addCandidates(rows);
   }));
   const publicRows=await webLookup;
