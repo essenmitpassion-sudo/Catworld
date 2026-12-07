@@ -145,3 +145,27 @@ Im Folgelauf akzeptierte derselbe APK-Client mit korrigiertem lokalen Worker und
 Artikelpreise und Bestand stammen aus den Originalseiten. Die Pflichtkosten für CH/3000 bleiben offen. Der Lauf verwendete keine Anbieter-Credits. APK-SHA-256 `e153ad49cf4002da811531690ec4de73e66c5ab11d91b06c45a77c037cac523b`. Die Prüfung mit dem Client aus der APK, die öffentliche HTTPS-Vorprüfung und ein physischer Mobilfunklauf werden getrennt geführt. 272 Tests, Typprüfung, Build, Chromium-Smoke, Layout und Wrangler-Dry-Run bestanden.
 
 Produktcommit `5aa8759c503bf1323e54c846fc3bd43827981703` wurde auf `origin/development/udi` zurückgelesen. Um 14.20 MEZ meldete Workers Builds Erfolg für Version `64e52ab0-4526-45e3-907f-cc242bd08680`. Die öffentliche Route bestand danach alle fünf HTTPS- und Sitzungs-Vorprüfungen je App-Origin. Der positive Suchnachweis stammt vom APK-Client mit lokalem Worker und echten Händlerseiten. Die Eingabe am Nutzergerät bleibt für die Zuordnung des erneut gemeldeten Falls offen. [Deployment](https://github.com/essenmitpassion-sudo/Catworld/runs/146664112794) · [UDI CI](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47829328321) · [Native CI](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47829328306).
+
+## Offene Produktwünsche aus einem Händlerindex
+
+Der eingebaute Katalog im Ausgangsstand `355918b` enthält neun Produktvarianten. Dazu kommt ein eigener Opernhaus-Kalenderpfad. Der vorhandene optionale allgemeine Anbieteranschluss ist auf DQ Solutions begrenzt. Die Zahl der Tests ist unabhängig von der Zahl der live sichtbaren Produkte. Der letzte veröffentlichte Suchfix `5aa8759` bestand inzwischen alle vier nativen Profile. [Native CI](https://github.com/essenmitpassion-sudo/Catworld/actions/runs/47829328306).
+
+Der lokale Entwurf `b0ab34ea58a6ca1a7f2ed1d84c7300f3f7988466` im Branch `udi/local-open-source` lädt separat einen öffentlichen Händlerindex als Kandidatenquelle. Der offizielle Teilindex 4 wurde bei 8 MB abgebrochen. Der reproduzierbare Sampler schrieb 8’775 passende, eindeutige Direktlinks. Die Erfassung am 07.12.2026 um 15.29 MEZ enthält einen Ausschnitt eines Händlers. Bei einer Suche wird die lokale Datei genutzt. Je Suchwunsch werden bis zu drei Kandidaten ausgewählt und höchstens ein Originalabruf bei MIXEL ausgeführt. Keine Anbieter-Credits. [Indexliste](https://shop.mixel.ch/sitemap.xml) · [Teilindex](https://shop.mixel.ch/sitemap-products-4.xml).
+
+| Eingabe | Originalbeleg |
+|---|---|
+| Logitech Maus Signature M650 | Rosa, MPN `910-006254`, verfügbar zu CHF 38.90 Artikelpreis, lokale Antwort in 233 ms. [Original](https://shop.mixel.ch/product/logitech-maus-signature-m650-rosa-1305731) |
+| Gastroback Filterkaffeemaschine Essential | Essential S Schwarz/Silber, MPN `42701 S`, verfügbar zu CHF 74.90, 268 ms. [Original](https://shop.mixel.ch/product/gastroback-filterkaffeemaschine-essential-s-schwarz-silber-1780502) |
+| Garmin Approach S50 | Elfenbein/Cremegold, MPN `010-03010-01`, verfügbar zu CHF 367.90, 256 ms. [Original](https://shop.mixel.ch/product/garmin-gps-sportuhr-approach-s50-elfenbein-cremegold-band-20mm-1855497) |
+| Suche eine schwarze Filterkaffeemaschine unter CHF 100 | Drei Kandidaten. Die direkte Prüfung bestätigte die Tristar `CM-1246` in Schwarz zu CHF 35.90 Artikelpreis und als verfügbar. Der Budgetstatus bleibt mit offenen Pflichtkosten ungeklärt. [Original](https://shop.mixel.ch/product/tristar-filterkaffeemaschine-cm-1246-schwarz-1935335) |
+| Suche einen Bosch Zamo Laser-Distanzmesser | Der Index fand einen Direktlink. Der Originalabruf bestätigte kein verfügbares Angebot. Keine Karte. [Original](https://shop.mixel.ch/product/bosch-laser-distanzmesser-zamo-set-25-m-1726303) |
+| Flug von Zürich nach Osaka am Freitag | Ausserhalb des getesteten Händlerindex. Kein Quellenabruf und keine Karte. |
+
+Alle Artikelpreise und Lagerstände stammen von den konkreten Originalseiten. Gesamtpreise für CH/3000 bleiben offen. Der neue Prüfpfad akzeptiert die auf der Detailseite bestätigte Herstellerkennung mit innerem Leerzeichen und gültige 12- oder 13-stellige Artikelkennungen. Datensätze mit widersprüchlichen Kennungen, falschem Modell, abgelaufenem Preis oder fehlender Verfügbarkeit bleiben ohne Karte. Die bisherige feste Quellenprüfung verwendet weiter ihre bestehende Liste. [GS1 Artikelkennungen](https://support.gs1.org/support/solutions/articles/43000734386-are-all-gtins-unique-numbers-).
+
+```powershell
+node scripts/mixel-index-sample.mjs 4 ../mixel-bounded-open-search.json
+node scripts/mixel-open-search.mjs ../mixel-bounded-open-search.json 'Suche eine schwarze Filterkaffeemaschine unter CHF 100' 3000
+```
+
+279 Tests, Typprüfung, Build, Chromium-Smoke, die separat wiederholte Layout-Prüfung und Wrangler-Dry-Run bestanden. Die Parallelprobe des Layouts endete zunächst in einem Chromium-Navigations-Timeout. Der Entwurf liegt getrennt vom veröffentlichten Worker. Die signierte APK 1.4.2 beschränkt neue MIXEL-Direktlinks auf ihre mitgelieferten Produktpfade. Für die App-Anbindung sind ein passendes Antwortprofil, das bestehende globale Händlerbudget und eine Messung des Indexabrufs im vorgesehenen Hosting nötig. Die Produktergebnisse stammen aus einer Quelle. Weitere Händler und Veranstalter brauchen eigene verifizierbare Adapter.
