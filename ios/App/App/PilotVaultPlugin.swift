@@ -72,6 +72,11 @@ public final class PilotVaultPlugin: CAPPlugin, CAPBridgedPlugin {
             newItem[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
             status = SecItemAdd(newItem as CFDictionary, nil)
         }
+        #if targetEnvironment(simulator)
+        if fixture {
+            NSLog("UDI fixture vault write OSStatus: %d", status)
+        }
+        #endif
         guard status == errSecSuccess else {
             call.reject("Pilot session could not be stored")
             return

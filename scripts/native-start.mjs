@@ -259,6 +259,17 @@ if (platform === 'android') {
     }
     console.log('iOS runner result: '+JSON.stringify({status:result.status,signal:result.signal,error:result.error?.code}));
     const succeeded=!result.error&&result.status===0;
+    if(fixture) {
+      const marker='UDI fixture vault write OSStatus:';
+      try {
+        const vaultLog=run('xcrun',['simctl','spawn',device.udid,'log','show','--last','15m','--style','compact',
+          '--predicate','process == "App" AND eventMessage BEGINSWITH "'+marker+'"'],15000);
+        const writes=vaultLog.match(/UDI fixture vault write OSStatus: -?\d{1,10}(?=\s|$)/g)??[];
+        console.log(writes.length?writes.slice(-8).join('\n'):'iOS fixture vault: no write status captured');
+      } catch {
+        console.log('iOS fixture vault: simulator log unavailable');
+      }
+    }
     let captured=false;
     if(!fixture||!succeeded) {
       try {
