@@ -87,6 +87,16 @@ test('chat review identifies a catalogued variant once from either exact retaile
   assert.deepEqual(sharing.chatCatalogProducts(sharing.chatMerchantLinks(digital+' '+unrelated)),[]);
 });
 
+test('chat review shows new comparison sources once, as links without claims',()=>{
+  const office='https://officemarkt.ch/produkte/tristar-filterkaffeemaschine-cm-1246-schwarz/';
+  const galaxus='https://www.galaxus.ch/de/s2/product/tristar-kaffeemaschine-cm-1246-filterkaffeemaschine-20134487';
+  const text=['CHF 5.00 '+office+'?utm_source=chat',office,galaxus+'#price',galaxus,
+    galaxus.replace('galaxus.ch','galaxus.ch.example'),'https://www.galaxus.ch/de/s2/category/coffee'].join('\n');
+  const links=sharing.chatMerchantLinks(text);
+  assert.deepEqual(links,[{seller:'Officemarkt.ch',url:office},{seller:'Galaxus',url:galaxus}]);
+  assert.deepEqual(sharing.chatCatalogProducts(links),[]);
+});
+
 test('chat preview flags repeated price disagreement and keeps only official ticket routes',()=>{
   const product='https://shop.mixel.ch/product/tcl-tv-65p7k-65-3840-x-2160-ultra-hd-4k-qled-1965139';
   const booking='https://tickets.opernhaus.ch/webshop/webticket/shop?event=15434&language=de';

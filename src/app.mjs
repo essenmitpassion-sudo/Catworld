@@ -1430,7 +1430,7 @@ const verifyChatProduct=platform==='web'||pilotSession||usbCatalog?(query,criter
 const showSharedChat=setupChatReview(get('chat-review'),link,verifyChatProduct,draftInput,input=>{
   try {return describeCriteria(criteriaFor(input));}
   catch {return '';}
-});
+},Boolean(pilotSession&&document.querySelector('meta[name="udi-native-pilot"][data-product-comparison]')));
 let lastImportedSearch;
 function importSharedSearch() {
   try {

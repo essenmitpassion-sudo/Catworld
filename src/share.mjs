@@ -1,6 +1,7 @@
 import { criteriaFor, refinementFields } from './criteria.mjs';
 import {searchContext,legacySearchMarket} from './markets.mjs';
 import {pilotSourceDomains,sourceFor} from './sources.mjs';
+import {comparisonSource} from './product-comparison.mjs';
 import {catalog} from './catalog.mjs';
 import {operaLink,scheduleMode} from './opera-schedule.mjs';
 import {formatMoney,m,t,setText,uiError} from './i18n.mjs';
@@ -135,6 +136,15 @@ export function chatMerchantLinks(text) {
       if(found.size===6)break;
       continue;
     }
+    const direct=new URL(url);
+    direct.search='';
+    direct.hash='';
+    const comparison=comparisonSource(direct);
+    if(comparison&&['officemarkt.ch','galaxus.ch'].includes(comparison.id)) {
+      found.set(direct.href,{seller:comparison.name,url:direct.href});
+      if(found.size===6)break;
+      continue;
+    }
     const manual=reviewMerchants.find(entry=>(
       url.hostname===entry.host || (entry.host.startsWith('www.') && url.hostname===entry.host.slice(4))
     )&&entry.path.test(url.pathname));
@@ -177,7 +187,7 @@ export function hasChatPriceConflict(answer,links) {
   return false;
 }
 
-export function setupChatReview(panel, link, checkProduct, readDraft, describeCriteria) {
+export function setupChatReview(panel, link, checkProduct, readDraft, describeCriteria, compareProducts=false) {
   const form=panel.querySelector('form'), input=form.querySelector('textarea');
   const status=panel.querySelector('[role="status"]'), list=panel.querySelector('ul');
   const preview=panel.querySelector('[data-chat-preview]');
@@ -229,10 +239,11 @@ export function setupChatReview(panel, link, checkProduct, readDraft, describeCr
     const products=chatCatalogProducts(links);
     const draft=readDraft();
     const event=links.some(({seller})=>seller==='Opernhaus Zürich');
-    if(checkProduct&&(products.length||event)) {
+    const canCompare=compareProducts&&links.some(({url})=>comparisonSource(new URL(url)));
+    if(checkProduct&&(products.length||event||canCompare)) {
       model.replaceChildren(...products.map(product=>new Option(product.name+' · '+product.mpn,product.mpn)));
       model.parentElement.hidden=products.length<2;
-      query.value=products[0]?.mpn??(scheduleMode(draft.query)?draft.query:'Ticket Konzert Zürich Oper');
+      query.value=products[0]?.mpn??(event?(scheduleMode(draft.query)?draft.query:'Ticket Konzert Zürich Oper'):draft.query);
       budget.value=draft.maxPrice??'';
       location.value=draft.deliveryLocation??'';
       setText(preview.querySelector('[data-chat-criteria]'),describeCriteria(draft));

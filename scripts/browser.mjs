@@ -1204,6 +1204,7 @@ try {
           return Response.json({schemaVersion:1,items:saved});
         }
         const search=JSON.parse(options.body);
+        window.qaLastPilotSearch=search;
         const status=window.qaPilotSearchStatus;
         if(search.query===${JSON.stringify(openWish)}||search.query==='Flug nach Osaka') {
           const {openProductsAccept}=await import(new URL('/deal-contract.mjs',location.origin));
@@ -1317,6 +1318,28 @@ try {
         }
         await pointerClick('#outcome-edit');
         assert.equal(await evaluate("document.querySelector('#search-query').value"),query);
+      }
+      if(comparisonProfile){
+        const pasted='CHF 5.00 laut Chat '+officeUrl+'?utm_source=chat\n'+officeUrl;
+        await evaluate(`(()=>{
+          document.querySelector('#research-brief').open=false;
+          const wish=document.querySelector('#search-query');
+          wish.value=${JSON.stringify(openWish)};
+          wish.dispatchEvent(new Event('input',{bubbles:true}));
+        })()`);
+        await pointerClick('#chat-review summary');
+        await evaluate(`document.querySelector('#chat-answer').value=${JSON.stringify(pasted)}`);
+        await pointerClick('#chat-review form button');
+        assert.equal(await evaluate("document.querySelector('[data-chat-query]').value"),openWish);
+        assert.equal(await evaluate("document.querySelectorAll('#chat-review ul a').length"),1);
+        assert.equal(await evaluate("document.querySelector('#chat-review ul a').href"),officeUrl);
+        await pointerClick('[data-chat-check]');
+        await until(()=>evaluate("document.querySelector('#web-results article a')?.href==="+JSON.stringify(officeUrl)),
+          'AI review continues through the approved product comparison');
+        assert.equal(await evaluate('window.qaLastPilotSearch.query'),openWish);
+        assert.equal(await evaluate('JSON.stringify(window.qaLastPilotSearch).includes("https://")'),false);
+        assert.equal(await evaluate("document.querySelector('#web-results').textContent.includes('5.00')"),false);
+        await pointerClick('#outcome-edit');
       }
       const wish='Samsung T7 Shield 4 TB';
       await evaluate("document.querySelector('#search-query').value='';document.querySelector('#search-query').dispatchEvent(new Event('input',{bubbles:true}))");
